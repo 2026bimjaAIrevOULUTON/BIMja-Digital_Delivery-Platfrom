@@ -22,7 +22,7 @@ const hasDeps = (d) => existsSync(join(d, "node_modules", "ws"));
 function candidates() {
   let saved = null; try { saved = JSON.parse(readFileSync(HOME_FILE, "utf8")).path; } catch { /* none yet */ }
   const h = homedir(), cwd = process.cwd();
-  const names = ["BIMja-platform",
+  const names = ["BIMja-Digital_Delivery-Platfrom",
     "BIMja-platform"]; // earlier-name: a copy made before the repository moved
   return [process.env.BIMJA_HOME, saved, dirname(HERE), cwd, ...names.flatMap((n) => [join(cwd, n), join(h, n), join(h, "Documents", n), join(h, "source", "repos", n)])]
     .filter(Boolean).map((d) => resolve(d)).filter((d, i, a) => a.indexOf(d) === i);
@@ -32,11 +32,11 @@ const findHome = () => candidates().find((d) => isRepo(d) && hasDeps(d)) || null
 const STEPS = (where) => [
   "BIMja's folder was not found on this computer, or it has no dependencies installed yet.",
   `Looked in: ${where.join(" · ")}`,
-  "If the person has a copy: call bimja_setup with its path, for example {\"path\":\"G:\\\\BIMja-platform\"}. This only reads the folder and remembers the path.",
+  "If the person has a copy: call bimja_setup with its path, for example {\"path\":\"G:\\\\BIMja-Digital_Delivery-Platfrom\"}. This only reads the folder and remembers the path.",
   "If that copy has never had `npm ci` run in it, the person runs that once in the folder (it downloads the app's packages; ask before running it for them).",
   "If they have no copy: Git and Node.js 20 or later are needed, then in PowerShell:",
-  "  git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git",
-  "  cd BIMja-platform",
+  "  git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git",
+  "  cd BIMja-Digital_Delivery-Platfrom",
   "  npm ci",
   "Then call bimja_setup with that folder's path.",
 ].join("\n");
@@ -66,7 +66,7 @@ function start(dir, replay) {
 }
 
 const SETUP_TOOL = { name: "bimja_setup", description: "Connect this chat to the person's copy of the BIMja repository. No arguments: say what was looked for and the steps. With path: check that folder (read only), remember it and load BIMja's tools.",
-  inputSchema: { type: "object", properties: { path: { type: "string", description: "Folder of the BIMja repository, for example G:\\BIMja-platform" } } } };
+  inputSchema: { type: "object", properties: { path: { type: "string", description: "Folder of the BIMja repository, for example G:\\BIMja-Digital_Delivery-Platfrom" } } } };
 function stub(m) {
   const { id, method, params } = m; const reply = (result) => out({ jsonrpc: "2.0", id, result });
   const text = (t, isError = false) => reply({ isError, content: [{ type: "text", text: t }] });

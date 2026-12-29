@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json, sys, os, hashlib, urllib.request
 def get(url): 
-    req = urllib.request.Request(url, headers={"User-Agent": "BIMja-render/1.0 (+https://github.com/2026bimjaAIrevOULUTON/BIMja-platform)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "BIMja-render/1.0 (+https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom)"})
     with urllib.request.urlopen(req, timeout=120) as r: return r.read()
 def fetch(aid, kind, res="1k", fmt=None, root="."):
     files = json.loads(get(f"https://api.polyhaven.com/files/{aid}"))

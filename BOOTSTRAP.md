@@ -8,8 +8,8 @@ BIMja is one static web app plus a small local MCP server. People and agents use
 
 ## 2. Get the server
 ```bash
-git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git
-cd BIMja-platform
+git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git
+cd BIMja-Digital_Delivery-Platfrom
 npm ci --omit=dev        # installs the pinned versions from package-lock.json; there is no postinstall step
 ```
 

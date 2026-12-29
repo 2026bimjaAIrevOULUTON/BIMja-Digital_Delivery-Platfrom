@@ -2,10 +2,10 @@
 
 All routes start from a clone of the repo:
 ```bash
-git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git
-cd BIMja-platform && npm ci --omit=dev     # Node 20+; pinned versions, no postinstall step
+git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git
+cd BIMja-Digital_Delivery-Platfrom && npm ci --omit=dev     # Node 20+; pinned versions, no postinstall step
 ```
-In the snippets, `/abs/BIMja-platform` is that clone's absolute path (MCP clients often start servers outside the project folder).
+In the snippets, `/abs/BIMja-Digital_Delivery-Platfrom` is that clone's absolute path (MCP clients often start servers outside the project folder).
 
 ## Modes
 - **Attached** (default): The first command finds the BIMja tab you already have open. If none is open, it starts the local app (when this clone has its dev dependencies, `npm ci`; otherwise it uses the hosted app) and opens it. The first time pairs that browser; later, open tabs connect by themselves. Call `bimja_connect` to check, and `bimja_batch` to run many commands in one call. The bar at the top left of the view shows who is connected. Agent writes arrive as proposals the person applies under **Activity**, unless they set changes to **apply directly** in that bar; the person can pause agents. Use when someone is watching. Chrome may ask to allow local-network access: choose Allow (the server listens on 127.0.0.1 only).
@@ -23,14 +23,14 @@ Project file `.mcp.json` (already in the repo):
 ```toml
 [mcp_servers.bimja]
 command = "node"
-args = ["/abs/BIMja-platform/mcp/bimja-mcp.mjs"]   # no browser: "--headless", "--apply"
+args = ["/abs/BIMja-Digital_Delivery-Platfrom/mcp/bimja-mcp.mjs"]   # no browser: "--headless", "--apply"
 ```
-Or `codex mcp add bimja -- node /abs/BIMja-platform/mcp/bimja-mcp.mjs --headless --apply`. In the TUI, `/mcp` lists active servers. Skills: copy or link `skills/bimja` into `.codex/skills/` (repo) or `~/.codex/skills/`.
+Or `codex mcp add bimja -- node /abs/BIMja-Digital_Delivery-Platfrom/mcp/bimja-mcp.mjs --headless --apply`. In the TUI, `/mcp` lists active servers. Skills: copy or link `skills/bimja` into `.codex/skills/` (repo) or `~/.codex/skills/`.
 
 ## Cursor
 `.cursor/mcp.json` in the project (commit it for the team) or `~/.cursor/mcp.json`:
 ```json
-{ "mcpServers": { "bimja": { "command": "node", "args": ["/abs/BIMja-platform/mcp/bimja-mcp.mjs"] } } }
+{ "mcpServers": { "bimja": { "command": "node", "args": ["/abs/BIMja-Digital_Delivery-Platfrom/mcp/bimja-mcp.mjs"] } } }
 ```
 Known limits: the Cursor CLI agent has had trouble reading the project-level file (use the global one); Cursor cloud agents load MCP servers from cursor.com/agents settings, not local files — use `--headless --apply` there. Skills: `~/.cursor/skills/bimja/`.
 

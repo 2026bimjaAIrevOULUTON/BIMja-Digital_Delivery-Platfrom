@@ -42,7 +42,7 @@ A chat reaches BIMja only where its program runs on the same PC. In ChatGPT that
 
 1. The person runs INSTALL-BIMJA.cmd from the BIMja package, says yes for the ChatGPT desktop app, and restarts it.
 2. They start a new chat that runs on this PC, type @ and choose bimjaagent.
-3. Without installing anything, in the desktop app: open BIMja on the web in the app's built-in browser, https://2026bimjaairevouluton.github.io/BIMja-platform/. The page offers the same three tools itself (site tools), where the account and the model have them.
+3. Without installing anything, in the desktop app: open BIMja on the web in the app's built-in browser, https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/. The page offers the same three tools itself (site tools), where the account and the model have them.
 4. For ChatGPT on the web they can start CONNECT-CHATGPT-WEB.cmd, which uses OpenAI's own tunnel, if their plan allows it.
 
 ## What needs the internet

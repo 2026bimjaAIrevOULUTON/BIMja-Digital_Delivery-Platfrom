@@ -6,7 +6,7 @@ Everything BIMja can do is a **command**: 261 of them, each with typed arguments
 |---|---|---|
 | **Runner** (no browser) | Batch jobs, your own pipelines, producing files | `node skills/bimja/scripts/bimja.mjs plan.json --out out/` |
 | **MCP server** | Any AI agent (Claude, Codex, Copilot, Cursor) driving BIMja | `node mcp/bimja-mcp.mjs --headless --apply` (or `--open` to watch and approve in the app) |
-| **Browser** | Working visually; approving agents' proposals | https://2026bimjaairevouluton.github.io/BIMja-platform/ or `npm run dev`; in the console, `await bimja.run("describe")` |
+| **Browser** | Working visually; approving agents' proposals | https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/ or `npm run dev`; in the console, `await bimja.run("describe")` |
 
 The 220 commands that do not need the 3D view work in all three. The other 41 (camera, render preview, live sensors and so on) need the browser.
 
@@ -22,7 +22,7 @@ This file maps each capability to a runnable example. All the examples are teste
 Needs Node 22 or later. The examples share one base model: `00-house.json` builds a single-storey house and saves it, and every other example loads it.
 
 ```bash
-git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git && cd BIMja-platform && npm ci
+git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git && cd BIMja-Digital_Delivery-Platfrom && npm ci
 node skills/bimja/scripts/bimja.mjs examples/capabilities/00-house.json --out out/00 --save out/house.bimja.json
 node skills/bimja/scripts/bimja.mjs examples/capabilities/05-project-controls.json --project out/house.bimja.json --out out/05
 ```

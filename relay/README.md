@@ -15,7 +15,7 @@ the limit, requests fail, nothing is charged;
 [pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), read 23 December 2026). It is
 deployed with your own Cloudflare sign-in; no key goes into this repository.
 
-1. Open <https://deploy.workers.cloudflare.com/?url=https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/tree/main/relay>
+1. Open <https://deploy.workers.cloudflare.com/?url=https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/tree/main/relay>
    and sign in to Cloudflare (make a free account if you have none). It needs a GitHub or GitLab account to copy
    this folder into.
 2. Leave the names it proposes and let it deploy. Cloudflare copies this folder into a repository of your own and

@@ -3,7 +3,7 @@
 //   deployedVersion  reads version.txt next to the app: the commit that is live on this address right now
 //   fetchRepoStatus  reads the public GitHub API: latest commits, release, deploy run, open pull requests, feature requests
 // Nothing about the visitor is sent: these are plain reads of public data, without a token or a cookie.
-export const REPO = "2026bimjaAIrevOULUTON/BIMja-platform";
+export const REPO = "2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom";
 export const API = "https://api.github.com";
 export const BUILD = Object.freeze(typeof __BIMJA_BUILD__ !== "undefined" && __BIMJA_BUILD__ ? __BIMJA_BUILD__ : { version: "dev", sha: "", time: "" });
 

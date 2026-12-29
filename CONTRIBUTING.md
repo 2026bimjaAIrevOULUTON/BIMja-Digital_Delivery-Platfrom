@@ -6,7 +6,7 @@ Thank you for helping improve BIMja. The most useful contributions are:
 - **Feature requests.** Describe the project task you are trying to finish (for example "issue a fire strategy drawing at RIBA Stage 4"), not only the button you want.
 - **Drawing and standards feedback.** If a drawing does not match ISO 19650, US NCS or IS/NBC practice, show the sheet and say which rule it breaks.
 
-Use [Issues](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/issues/new/choose) for all of these.
+Use [Issues](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/issues/new/choose) for all of these.
 
 ## Code contributions
 BIMja's source code is public but not open source (see [LICENSE](LICENSE)). Before you open a pull request, please open an issue so we can agree the change first.

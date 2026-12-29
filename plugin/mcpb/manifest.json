@@ -6,7 +6,7 @@
   "description": "Work on a building model in BIMja from the chat: model, check, schedule, price and document, in the app open in your browser.",
   "long_description": "Connects the chat to the BIMja app running on this computer. It needs your copy of the BIMja repository with `npm ci` run once. Your models stay on your computer.",
   "author": { "name": "Angad Tiwari (BIMja)" },
-  "homepage": "https://github.com/2026bimjaAIrevOULUTON/BIMja-platform",
+  "homepage": "https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom",
   "server": {
     "type": "node",
     "entry_point": "launch.mjs",

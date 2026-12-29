@@ -42,7 +42,7 @@ assert.deepEqual(files, [
   ["file_selected", { kind: "dwg" }], ["file_selected", { kind: "dxf" }]
 ]);
 
-const url = "https://x.github.io/BIMja-platform/?model=https://private/a.ifc#private";
+const url = "https://x.github.io/BIMja-Digital_Delivery-Platfrom/?model=https://private/a.ifc#private";
 const sdk = {
   token: "phc_test", distinct_id: "random", $session_id: "session", $process_person_profile: false,
   $current_url: url, $referrer: "https://www.linkedin.com/private/?trk=1", $title: "private.ifc — BIMja",
@@ -57,7 +57,7 @@ for (const [event, props] of [["$pageview", {}], ["$pageleave", {}], ...sent, ..
   assert.equal(out.timestamp, 42);
   assert.deepEqual(out.properties, {
     token: "phc_test", distinct_id: "random", $session_id: "session", $process_person_profile: false,
-    $current_url: "https://x.github.io/BIMja-platform/", $host: "x.github.io", $pathname: "/BIMja-platform/",
+    $current_url: "https://x.github.io/BIMja-Digital_Delivery-Platfrom/", $host: "x.github.io", $pathname: "/BIMja-Digital_Delivery-Platfrom/",
     $referrer: "https://www.linkedin.com", $referring_domain: "www.linkedin.com", $browser: "Chrome", ...props
   });
 }

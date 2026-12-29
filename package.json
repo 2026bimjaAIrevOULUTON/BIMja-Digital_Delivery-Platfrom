@@ -17,13 +17,13 @@
     "5d",
     "construction-drawings"
   ],
-  "homepage": "https://2026bimjaairevouluton.github.io/BIMja-platform/",
+  "homepage": "https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/",
   "bugs": {
-    "url": "https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/issues"
+    "url": "https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git"
+    "url": "git+https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git"
   },
   "license": "SEE LICENSE IN LICENSE",
   "author": "Angad Tiwari (BIMja)",

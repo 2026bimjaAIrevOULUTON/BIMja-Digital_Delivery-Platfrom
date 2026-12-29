@@ -64,7 +64,7 @@ Node.js 22 is reported by [others](https://simonwillison.net/2026/Jan/26/chatgpt
 ## Route 1: ChatGPT's desktop app, with the package
 
 1. Close Navisworks, Revit, AutoCAD and ChatGPT. Extract `BIMja-windows.zip` from the
-   [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/releases/latest) and double-click
+   [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/releases/latest) and double-click
    `INSTALL-BIMJA.cmd`. No administrator rights, nothing is downloaded, and it works with none of the three programs too.
 2. The installer puts the plugin **without a server** into the app and replaces the one from an earlier run. Then it asks
    whether to use the plugin with a local server instead. The answer is no unless you type `y`; if your workspace does not
@@ -147,7 +147,7 @@ Windows 10 version 17763.0 or later ([source](https://help.openai.com/en/article
 
 ChatGPT's desktop app has a browser in which a web page can offer tools to the chat (site tools, OpenAI's form of the
 proposed WebMCP standard, [source](https://learn.chatgpt.com/docs/webmcp)). The BIMja page offers its three tools there: open
-<https://2026bimjaairevouluton.github.io/BIMja-platform/> in that browser and ask the chat to work in the page. Nothing is
+<https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/> in that browser and ask the chat to work in the page. Nothing is
 installed and no plugin is needed. Files a command makes go to the browser's downloads; a file to open is chosen by the
 person with Import. OpenAI says that site tools need a supported model and can be switched off by a workspace. Other browsers
 get no such tools: the page checks for `document.modelContext` and otherwise loads nothing (`src/app/site-tools.js`).

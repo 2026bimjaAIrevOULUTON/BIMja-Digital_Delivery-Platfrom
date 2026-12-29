@@ -20,7 +20,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { openPage } from "./window.mjs";
 
 export const DEFAULT_PORT = 47615;
-export const HOSTED_APP = "https://2026bimjaairevouluton.github.io/BIMja-platform/";
+export const HOSTED_APP = "https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/";
 export const LOCAL_APP = "http://localhost:5173/";
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

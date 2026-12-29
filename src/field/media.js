@@ -6,7 +6,7 @@ import qrcode from "qrcode-generator";
 import { createHash } from "../im/hash.js";
 
 const fail = (m, code = "bad_arg") => { throw Object.assign(new Error(m), { code }); };
-export const APP_URL = "https://2026bimjaairevouluton.github.io/BIMja-platform/";
+export const APP_URL = "https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/";
 
 export function installMedia(bus) {
   const F = () => (bus.extra.field ||= { records: {}, seq: {}, contract: null, project: null });

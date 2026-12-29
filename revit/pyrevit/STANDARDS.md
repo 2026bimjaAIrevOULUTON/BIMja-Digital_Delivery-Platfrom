@@ -7,7 +7,7 @@ One file holds the project standard. **Run project standardisation** compares th
 ## Install
 Needs Revit 2022 or later and [pyRevit](https://github.com/pyrevitlabs/pyRevit/releases) with its default IronPython engine. No admin rights.
 
-1. Download `BIMja-windows.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/releases/latest) and extract it.
+1. Download `BIMja-windows.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/releases/latest) and extract it.
 2. Close Revit and run `INSTALL-BIMJA.cmd`. It installs these buttons and the BIMja add-in, all on one BIMja tab. For these buttons alone, use `INSTALL-BIMJA-IN-REVIT.cmd` in the main folder of this repository.
 3. Restart Revit. The **BIMja** tab has a panel **Project Standards**. The panel **Revit handover** ([guide](README.md)) comes with it.
 

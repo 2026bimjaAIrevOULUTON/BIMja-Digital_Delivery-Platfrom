@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto"; import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path"; import { fileURLToPath } from "node:url";
 import { inflateRawSync } from "node:zlib"; import { packApp } from "./pack-app.mjs"; import { packInside } from "./pack-inside.mjs"; import { zip } from "./pack-plugin.mjs"; import { APPS, appName, catalogue, describe, where } from "../agent/server/tasks.mjs";
-const REPO = fileURLToPath(new URL("..", import.meta.url)), AGENT = join(REPO, "agent"), OUT = join(REPO, "dist-agent"), REPOSITORY = "https://github.com/2026bimjaAIrevOULUTON/BIMja-platform";
+const REPO = fileURLToPath(new URL("..", import.meta.url)), AGENT = join(REPO, "agent"), OUT = join(REPO, "dist-agent"), REPOSITORY = "https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom";
 export const VERSION = readFileSync(join(AGENT, "version.txt"), "utf8").trim();
 const lf = (f) => Buffer.from(readFileSync(f, "utf8").replace(/\r\n/g, "\n")), json = (v) => Buffer.from(`${JSON.stringify(v, null, 1)}\n`);
 const walk = (dir, prefix = "") => readdirSync(dir).filter((n) => n !== "__pycache__").sort().flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p, `${prefix}${n}/`) : [{ name: `${prefix}${n}`, data: /\.(png|ico|wasm|html)$/.test(n) ? readFileSync(p) : lf(p) }]; });

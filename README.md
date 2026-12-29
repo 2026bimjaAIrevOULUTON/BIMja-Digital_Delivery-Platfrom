@@ -1,12 +1,12 @@
-<p align="center"><a href="https://2026bimjaairevouluton.github.io/BIMja-platform/"><img src="docs/images/bimja-banner.jpg" alt="BIMja. It's not AI BIM. It's agentic BIM." width="100%"></a></p>
+<p align="center"><a href="https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/"><img src="docs/images/bimja-banner.jpg" alt="BIMja. It's not AI BIM. It's agentic BIM." width="100%"></a></p>
 
 # BIMja
 
 ### Agentic BIM delivery, from brief to handover, in your browser.
 
-**Windows, nothing to install:** download `BIMja-windows.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/releases/latest), extract it and run `INSTALL-BIMJA.cmd`. It is one package: the whole BIMja app, which works without the internet; the BIMja tab for Navisworks, Revit, pyRevit and AutoCAD ([guide](docs/AGENT-CONTROL.md)); and the ChatGPT plugin bimjaagent, which the installer puts into ChatGPT's desktop app and brings up to date ([guide](docs/CHATGPT.md)). For ChatGPT and BIMja only, `BIMja-chatgpt-plugin.zip` is that plugin with the whole web app inside it. The green **Code, Download ZIP** button gives the source code only, which needs Node.js and `npm ci`.
+**Windows, nothing to install:** download `BIMja-windows.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/releases/latest), extract it and run `INSTALL-BIMJA.cmd`. It is one package: the whole BIMja app, which works without the internet; the BIMja tab for Navisworks, Revit, pyRevit and AutoCAD ([guide](docs/AGENT-CONTROL.md)); and the ChatGPT plugin bimjaagent, which the installer puts into ChatGPT's desktop app and brings up to date ([guide](docs/CHATGPT.md)). For ChatGPT and BIMja only, `BIMja-chatgpt-plugin.zip` is that plugin with the whole web app inside it. The green **Code, Download ZIP** button gives the source code only, which needs Node.js and `npm ci`.
 
-**[Open the live app](https://2026bimjaairevouluton.github.io/BIMja-platform/)** · [How it works](#the-seven-delivery-phases) · [Connect an AI agent](#use-it-from-an-ai-agent) · [Run it on your PC](#run-it-on-your-pc) · [Status and limits](docs/STATUS.md) · [Report a problem](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/issues/new/choose)
+**[Open the live app](https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/)** · [How it works](#the-seven-delivery-phases) · [Connect an AI agent](#use-it-from-an-ai-agent) · [Run it on your PC](#run-it-on-your-pc) · [Status and limits](docs/STATUS.md) · [Report a problem](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/issues/new/choose)
 
 BIMja takes one building model through the whole project: brief, site, design, coordination, drawings, 4D programme and 5D cost, construction controls and asset handover. It runs in the browser, works on open standards (IFC, BCF, COBie, ISO 19650), and keeps your models on your own device.
 
@@ -35,7 +35,7 @@ Each delivery phase has a lead agent: Planner, Surveyor, Architect, Coordinator,
 
 ## Try it in one minute
 
-1. Open the [live app](https://2026bimjaairevouluton.github.io/BIMja-platform/).
+1. Open the [live app](https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/).
 2. Open your own model with **Import** (from Revit, use *Export → IFC*).
 3. No model yet? Press **Start a model** and draw walls, doors and columns in plan.
 4. Move through the phases on the bar along the top: **Brief → Site → Design → Coordinate → Document → Construct → Handover**.
@@ -156,11 +156,11 @@ bimja.describe();                              // counts, storeys, issues, bound
 
 ## Inside a ChatGPT chat
 
-All of BIMja as one plugin with no server: the chat runs it in its own workspace, shows pictures of the model and gives back drawings, IFC and the app itself as one HTML file. Download `BIMja-inside-chatgpt.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/releases/latest) and upload it in ChatGPT under Plugins ([how](docs/CHATGPT.md#inside-the-chat-with-no-server)).
+All of BIMja as one plugin with no server: the chat runs it in its own workspace, shows pictures of the model and gives back drawings, IFC and the app itself as one HTML file. Download `BIMja-inside-chatgpt.zip` from the [latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/releases/latest) and upload it in ChatGPT under Plugins ([how](docs/CHATGPT.md#inside-the-chat-with-no-server)).
 
 ## Claude Code plugin
 
-Run BIMja from your Claude Code chat, in any folder. In Claude Code: `/plugin marketplace add 2026bimjaAIrevOULUTON/BIMja-platform`, then `/plugin install bimja@bimja`. It uses your copy of this repository (run `npm ci` in it once) and opens the app in your browser. Details: [docs/SETUP.md](docs/SETUP.md).
+Run BIMja from your Claude Code chat, in any folder. In Claude Code: `/plugin marketplace add 2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom`, then `/plugin install bimja@bimja`. It uses your copy of this repository (run `npm ci` in it once) and opens the app in your browser. Details: [docs/SETUP.md](docs/SETUP.md).
 
 ## Agent chat
 
@@ -171,8 +171,8 @@ Talk to an AI agent inside the app and watch it work on your model, with no API 
 You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com).
 
 ```bash
-git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-platform.git
-cd BIMja-platform
+git clone https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom.git
+cd BIMja-Digital_Delivery-Platfrom
 npm ci
 npm run dev      # open http://localhost:5173
 ```
@@ -224,15 +224,15 @@ Core geometry, exchange and coordination capabilities are tested against indepen
 Drawings and models made with BIMja must be checked by a qualified professional before they are used for design, construction or permit submission.
 
 ## Privacy
-Your models never leave your browser. The live app records anonymous usage stats (page views, the names of features used, the type of file opened) so we can count users; no file names, model data, names or emails. Details and an off switch: [privacy page](https://2026bimjaairevouluton.github.io/BIMja-platform/privacy.html).
+Your models never leave your browser. The live app records anonymous usage stats (page views, the names of features used, the type of file opened) so we can count users; no file names, model data, names or emails. Details and an off switch: [privacy page](https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/privacy.html).
 
 ## Questions, bugs and ideas
-- **Found a bug or want a feature?** [Open an issue](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/issues/new/choose).
+- **Found a bug or want a feature?** [Open an issue](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/issues/new/choose).
 - **Security problem?** Follow [SECURITY.md](SECURITY.md); please don't post it publicly.
 - **Want to contribute?** Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## Licence
-BIMja is **source-available, not open source**. It is free to use, including for paid project work, and everything you create with it is yours. You can use the live app and run the MCP server, agent skills and add-ins as published. You may not copy, modify, reverse engineer, redistribute, host for others, rebrand or build a competing product from BIMja or its code without written permission. The code is public so you can see how it works; seeing it gives no right to reuse it. Full terms: [LICENSE](LICENSE); plain-English summary: [terms page](https://2026bimjaairevouluton.github.io/BIMja-platform/terms.html). Copyright (c) 2026 Angad Tiwari (BIMja).
+BIMja is **source-available, not open source**. It is free to use, including for paid project work, and everything you create with it is yours. You can use the live app and run the MCP server, agent skills and add-ins as published. You may not copy, modify, reverse engineer, redistribute, host for others, rebrand or build a competing product from BIMja or its code without written permission. The code is public so you can see how it works; seeing it gives no right to reuse it. Full terms: [LICENSE](LICENSE); plain-English summary: [terms page](https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/terms.html). Copyright (c) 2026 Angad Tiwari (BIMja).
 
 Third-party components keep their own licences ([NOTICE](NOTICE); the app also serves the text of every bundled package at `licenses/third-party.txt`): [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (MPL-2.0) for IFC parsing, [three.js](https://threejs.org) (MIT) for rendering, and others listed there.
 

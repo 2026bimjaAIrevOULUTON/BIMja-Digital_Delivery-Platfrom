@@ -21,7 +21,7 @@ import { PROVIDERS, MODES, systemPrompt, turnArgs, turnInput, makeParser, handle
 
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : true; };
-const APP = String(opt("app", process.env.BIMJA_APP || "https://2026bimjaairevouluton.github.io/BIMja-platform/"));
+const APP = String(opt("app", process.env.BIMJA_APP || "https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/"));
 const PORT = Number(opt("port", process.env.BIMJA_AGENT_PORT || 0));
 const STATE = String(opt("state", process.env.BIMJA_AGENT_STATE || join(homedir(), ".bimja", "agent")));
 const MODEL = opt("model", process.env.BIMJA_AGENT_MODEL || "") === true ? "" : String(opt("model", process.env.BIMJA_AGENT_MODEL || ""));

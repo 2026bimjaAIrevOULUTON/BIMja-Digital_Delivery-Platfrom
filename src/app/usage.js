@@ -79,7 +79,7 @@ export function usageEvent(ev) {
         properties.$referring_domain = u.hostname;
       } else {
         properties.$host = u.host;
-        properties.$pathname = u.pathname.startsWith("/BIMja-platform/") ? "/BIMja-platform/" : "/";
+        properties.$pathname = u.pathname.startsWith("/BIMja-Digital_Delivery-Platfrom/") ? "/BIMja-Digital_Delivery-Platfrom/" : "/";
         properties.$current_url = u.origin + properties.$pathname;
       }
     } catch { /* direct visit or invalid URL */ }

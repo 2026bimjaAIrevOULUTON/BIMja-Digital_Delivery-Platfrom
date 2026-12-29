@@ -15,7 +15,7 @@ namespace BIMja.Bridge
     public class App : IExternalApplication
     {
         internal static ChangeUpdater Updater;
-        internal const string DefaultAppUrl = "https://2026bimjaairevouluton.github.io/BIMja-platform/";
+        internal const string DefaultAppUrl = "https://2026bimjaairevouluton.github.io/BIMja-Digital_Delivery-Platfrom/";
 
         public Result OnStartup(UIControlledApplication app)
         {

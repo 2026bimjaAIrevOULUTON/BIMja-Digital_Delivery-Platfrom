@@ -7,7 +7,7 @@ The same extension checks and fixes any Revit file against a project standard: [
 **Status:** tested in Python 3 and IronPython 2.7 against a simulated Revit, with every Revit API name checked against the Revit 2025, 2026 and 2027 API. **Not yet run in a real Revit or a real pyRevit.** Try it on a copy in an empty folder first.
 
 ## Install
-Run `INSTALL-BIMJA.cmd` from `BIMja-windows.zip` ([latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-platform/releases/latest)), then restart Revit. By hand:
+Run `INSTALL-BIMJA.cmd` from `BIMja-windows.zip` ([latest release](https://github.com/2026bimjaAIrevOULUTON/BIMja-Digital_Delivery-Platfrom/releases/latest)), then restart Revit. By hand:
 
 1. Copy the folder `Handover.extension` to the PC, for example to `C:\Users\<you>\pyRevit\Handover.extension`.
 2. In Revit: **pyRevit tab → Settings → Custom Extension folders**, add the folder that *contains* `Handover.extension`, then **Save Settings and Reload**.
