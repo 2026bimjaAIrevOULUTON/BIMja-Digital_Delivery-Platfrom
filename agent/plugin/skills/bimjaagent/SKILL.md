@@ -27,11 +27,11 @@ Never say something was done in the app unless a result says `"state": "done"` f
 ## Task files
 
 1. Ask for the context file if you do not have one (BIMja tab, Task Context, upload it here). Without it you do not know the names of properties, levels, layers or types. For a simple task that needs none of these, go on without.
-2. Read the skill of the app (`navisworks`, `revit` or `autocad`) and look up each action in its `references/actions.md`. Use only actions and arguments that are listed there.
-3. Write the JSON. If you can run code, check it: `python3 scripts/check.py my.bimjatask.json` or `node scripts/check.mjs my.bimjatask.json` (in this skill's folder; both say the same). Correct what it says until it answers OK.
+2. Read the skill of the app (`navisworks`, `revit` or `autocad`) and look up each action in its `references/actions.md`. Use only actions and arguments that are listed there. For Revit, run `look` in that skill first: it knows the job, the traps and the exact API names.
+3. Write the JSON. If you can run code, check it: `node scripts/check.mjs my.bimjatask.json --context context.json` in this skill's folder (without Node.js `python3 scripts/check.py my.bimjatask.json`, which knows less about Revit). Correct what it says until nothing is left to put right.
 4. Give it as a file named `Some title.bimjatask.json`. If you cannot make files, give it as one code block: they copy it and press Paste in Task Run.
-5. Say in two or three plain sentences what it will do, what it deletes or writes to disk if anything, and how to run it: BIMja tab, Task Run, choose or paste, Check only, Run.
-6. When they bring the result file, read every step's state, error and warnings, and write a corrected task if one failed.
+5. Say in two or three plain sentences what it will do, what it deletes or writes to disk if anything, and how to run it: BIMja tab, Task Run, choose or paste, then **Check only** (in Revit **Try and take back**, which carries it out, reads the outcome and takes it back), then **Run**.
+6. When they bring the result file, read every step's state, error and warnings, and write a corrected task if one failed. Take ids only from the newest context or result: after a run the old ones may be gone.
 
 ```json
 {
@@ -53,6 +53,8 @@ Rules of the format:
 - `each` repeats a step over a list or a reference to one, with `"$item"` and `"$index"`.
 - `on_error`: `"stop"` (usual) or `"continue"`.
 - At most 500 steps. Keep one task to one job: a task is one Undo.
+- `for_state` holds the `file_state` of the context you worked from, so that BIMja can say when the file has changed since. The check for Revit writes it in.
+- A script in `code.run` (Revit) is a list of lines; "$" in it stays as it is.
 - In `api.call`, results of calls are `"@name"`, not `"$name"`.
 
 ## Connecting this chat to the apps

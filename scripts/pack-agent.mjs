@@ -6,11 +6,12 @@
 //        --dist <folder>                             the built app, when it was built already
 //        --node <node.exe> --node-licence <file>     Node.js for Windows, so that people need not install it
 //        --tunnel <folder>                           OpenAI's tunnel-client.exe with its LICENSE, for ChatGPT on the web (CONNECT-CHATGPT-WEB.cmd)
-//        --compiler <microsoft.net.compilers.toolset.4.11.0.nupkg>   to build the Navisworks add-in on their PC
+//        --compiler <microsoft.net.compilers.toolset.4.11.0.nupkg>   to build the Navisworks add-in on their PC, and to check and run scripts in Revit
+//        dotnet build agent/script -c Release first, for the scripts
 // The chat files are the same bytes for the same input (tests/agent/pack.mjs).
 import { createHash } from "node:crypto"; import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path"; import { fileURLToPath } from "node:url";
-import { packApp } from "./pack-app.mjs"; import { packInside } from "./pack-inside.mjs"; import { zip } from "./pack-plugin.mjs"; import { APPS, appName, catalogue, describe, where } from "../agent/server/tasks.mjs";
+import { inflateRawSync } from "node:zlib"; import { packApp } from "./pack-app.mjs"; import { packInside } from "./pack-inside.mjs"; import { zip } from "./pack-plugin.mjs"; import { APPS, appName, catalogue, describe, where } from "../agent/server/tasks.mjs";
 const REPO = fileURLToPath(new URL("..", import.meta.url)), AGENT = join(REPO, "agent"), OUT = join(REPO, "dist-agent"), REPOSITORY = "https://github.com/2026bimjaAIrevOULUTON/BIMja-platform";
 export const VERSION = readFileSync(join(AGENT, "version.txt"), "utf8").trim();
 const lf = (f) => Buffer.from(readFileSync(f, "utf8").replace(/\r\n/g, "\n")), json = (v) => Buffer.from(`${JSON.stringify(v, null, 1)}\n`);
@@ -19,22 +20,22 @@ const walk = (dir, prefix = "") => readdirSync(dir).filter((n) => n !== "__pycac
 /** The list of actions as a page a chat reads: made from agent/actions, so it is always what the add-in takes. */
 export function actionsPage(app) {
   const c = catalogue(app), groups = new Map(); for (const [n, a] of Object.entries(c.actions)) { const g = n.split(".")[0]; if (!groups.has(g)) groups.set(g, []); groups.get(g).push([n, a]); }
-  const out = [`# What BIMja can do in ${appName(app)}`, "", c.units, "", c.items, "", "`!` after a name: it is needed. Levels: read (only looks), write (Undo takes it back), delete, file (writes or opens files), command (presses something in the app).", ""];
+  const out = [`# What BIMja can do in ${appName(app)}`, "", c.units, "", c.items, "", "`!` after a name: it is needed. Levels: read (only looks), write (Undo takes it back), delete, file (writes or opens files), command (presses something in the app), code (a script that the person reads first).", ""];
   for (const [g, l] of groups) { out.push(`## ${g}`, ""); for (const [n, a] of l) { out.push(`### ${n}  (${a.level})`, a.about + (a.note ? ` ${a.note}` : "") + (where(a) ? ` ${where(a)}` : "")); const w = describe(n, a).with; for (const p of a.args) out.push(`- \`${p.name}${p.required ? "!" : ""}\` ${w[p.name].replace(/^needed, /, "")}`); out.push(""); } }
-  out.push("## What cannot be done, and what to do instead", ""); for (const x of c.gaps) out.push(`- **${x.wanted}**: ${x.why}. Instead: ${x.instead}.`.replace(/\.\./g, "."));
+  out.push("## What cannot be done, and what to do instead", ""); for (const x of c.gaps) out.push(`- **${x.wanted}**: ${x.why}. Instead: ${x.instead}.`.replace(/\.\./g, ".") + (x.fact ? ` More: \`look --fact ${x.fact}\`.` : ""));
   return Buffer.from(`${out.join("\n").trimEnd()}\n`);
 }
 const DESCRIPTION = "Open and work in the BIMja app, Navisworks, Revit and AutoCAD on this PC from the chat; task files for the three in any chat.";
 /** The text of a skill for the plugin that runs inside the chat: without the parts on a connection to the PC, which it does not have. */
 export function insideText(md) {
-  const parts = md.split(/^(?=## )/m), swap = { "## Choose the way": "## The way\n\nThis plugin runs inside the chat and has no connection to the person's PC. Write a task file: it works in every chat, also on the web and on a phone. `node scripts/check.mjs` in this skill's folder checks it.\n\nNever say something was done in the app unless a result says `\"state\": \"done\"` for that step. A task file that you wrote has not run yet.\n\n", "## Connecting this chat to the apps": "", "## Together with the BIMja app": "## Together with the BIMja app\n\nThe BIMja app's own model, coordination and drawings are in this plugin too: skill `bimja-app`. Navisworks clashes grouped by zone go to it as BCF (`coordination_import`) and come back with decisions, and AutoCAD exchanges DXF. Keep the two lists of names apart: `references/actions.md` of each app for task files, `find` in `bimja-app` for BIMja.\n" };
+  const parts = md.split(/^(?=## )/m), swap = { "## Choose the way": "## The way\n\nThis plugin runs inside the chat and has no connection to the person's PC. Write a task file: it works in every chat, also on the web and on a phone. `node scripts/check.mjs <task> --context <context>` in this skill's folder checks it.\n\nNever say something was done in the app unless a result says `\"state\": \"done\"` for that step. A task file that you wrote has not run yet.\n\n", "## Connecting this chat to the apps": "", "## Together with the BIMja app": "## Together with the BIMja app\n\nThe BIMja app's own model, coordination and drawings are in this plugin too: skill `bimja-app`. Navisworks clashes grouped by zone go to it as BCF (`coordination_import`) and come back with decisions, and AutoCAD exchanges DXF. Keep the two lists of names apart: `references/actions.md` of each app for task files, `find` in `bimja-app` for BIMja.\n" };
   const seen = parts.map((x) => { const h = x.split("\n", 1)[0]; return h in swap ? (seenHeads.add(h), swap[h]) : x; }); if (seenHeads.size !== Object.keys(swap).length) throw new Error("agent/plugin/skills/bimjaagent/SKILL.md has other headings than scripts/pack-agent.mjs expects"); seenHeads.clear(); return seen.join("").replace("Decides between direct control and a task file, and says how to write one.", "Says how to write one.");
 }
 const seenHeads = new Set();
 /** `inside`: the folder made by scripts/pack-inside.mjs. Without it bimjaagent.zip is made without BIMja's engine and app (tests of the rest). */
 export function chatFiles({ inside } = {}) {
   const skills = walk(join(AGENT, "plugin", "skills"), "skills/"); for (const app of APPS) skills.push({ name: `skills/${app}/references/actions.md`, data: actionsPage(app) }, { name: `skills/bimjaagent/actions/${app}.json`, data: lf(join(AGENT, "actions", `${app}.json`)) });
-  skills.push({ name: "skills/bimjaagent/scripts/tasks.mjs", data: lf(join(AGENT, "server", "tasks.mjs")) }); skills.sort((a, b) => (a.name < b.name ? -1 : 1));
+  skills.push({ name: "skills/revit/knowledge/script-members.txt", data: lf(join(AGENT, "script", "revit-members.txt")) }, { name: "skills/bimjaagent/scripts/tasks.mjs", data: lf(join(AGENT, "server", "tasks.mjs")) }); skills.sort((a, b) => (a.name < b.name ? -1 : 1));
   const icon = { name: "assets/icon.png", data: readFileSync(join(AGENT, "plugin", "assets", "icon.png")) }, licence = { name: "LICENSE", data: lf(join(REPO, "LICENSE")) };
   const claude = { name: ".claude-plugin/plugin.json", data: json({ name: "bimjaagent", version: VERSION, description: DESCRIPTION, author: { name: "BIMja" }, homepage: REPOSITORY, keywords: ["bim", "navisworks", "revit", "autocad"] }) };
   const base = { name: "bimjaagent", version: VERSION, description: DESCRIPTION, author: { name: "BIMja", url: REPOSITORY }, homepage: REPOSITORY, repository: REPOSITORY, keywords: ["bim", "navisworks", "revit", "autocad"] };
@@ -81,6 +82,13 @@ export function pluginAlone(out, { app, node, licence }) {
   return { files: all.length, bytes: size };
 }
 
+/** What a script step in Revit needs of Microsoft's compiler package: two files and its notices, out of the zip that it is. */
+export function compilerFiles(nupkg) {
+  const z = readFileSync(nupkg), want = { "tasks/netcore/bincore/Microsoft.CodeAnalysis.dll": 1, "tasks/netcore/bincore/Microsoft.CodeAnalysis.CSharp.dll": 1, "ThirdPartyNotices.rtf": 1 }, out = []; const end = z.lastIndexOf(Buffer.from("PK\x05\x06", "latin1")); let at = z.readUInt32LE(end + 16);
+  for (let i = z.readUInt16LE(end + 10); i > 0; i--) { const n = z.readUInt16LE(at + 28), name = z.toString("utf8", at + 46, at + 46 + n), how = z.readUInt16LE(at + 10), size = z.readUInt32LE(at + 20), head = z.readUInt32LE(at + 42); if (want[name]) { const from = head + 30 + z.readUInt16LE(head + 26) + z.readUInt16LE(head + 28), d = z.subarray(from, from + size); out.push([basename(name), how === 8 ? inflateRawSync(d) : d]); } at += 46 + n + z.readUInt16LE(at + 30) + z.readUInt16LE(at + 32); }
+  if (out.length !== 3) throw new Error(`${basename(nupkg)} is not the compiler package this needs.`); return out;
+}
+
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 async function pack() {
   rmSync(OUT, { recursive: true, force: true }); mkdirSync(join(OUT, "chat"), { recursive: true }); const inside = await packInside(join(OUT, "inside")); for (const [n, f] of Object.entries(chatFiles({ inside }))) { const d = zip(f, { small: true }); writeFileSync(join(OUT, "chat", n), d); console.log(`${n}  ${f.length} files, ${d.length} bytes`); }
@@ -93,7 +101,7 @@ async function pack() {
   for (const y of ["2025", "2026", "2027"]) { put(join(REPO, "revit", "BIMja.Bridge", "bin", "Release", y, "BIMja.Bridge.dll"), `addins/revit/${y}/BIMja.Bridge/BIMja.Bridge.dll`); put(join(REPO, "revit", "BIMja.Bridge", "BIMja.Bridge.addin"), `addins/revit/${y}/BIMja.Bridge.addin`); }
   for (const f of ["Handover.extension", "clarity", "sample-standard", "install.ps1", "README.md", "STANDARDS.md"]) put(join(REPO, "revit", "pyrevit", f), `addins/pyrevit/${f}`);
   const nw = join(AGENT, "navisworks"); for (const f of readdirSync(nw).filter((x) => x.endsWith(".cs"))) put(join(nw, f), `addins/navisworks/src/${f}`); put(join(AGENT, "core"), "addins/navisworks/src/core"); put(join(nw, "ribbon"), "addins/navisworks/ribbon"); put(join(AGENT, "actions", "navisworks.json"), "addins/navisworks/actions.navisworks.json");
-  if (arg("--node")) { put(arg("--node"), "tools/node/node.exe"); put(arg("--node-licence"), "tools/node/LICENSE.txt"); } if (arg("--compiler")) put(arg("--compiler"), `tools/${basename(arg("--compiler"))}`);
+  if (arg("--node")) { put(arg("--node"), "tools/node/node.exe"); put(arg("--node-licence"), "tools/node/LICENSE.txt"); } if (arg("--compiler")) { put(arg("--compiler"), `tools/${basename(arg("--compiler"))}`); put(join(AGENT, "script", "bin", "Release", "net8.0", "BIMja.Script.dll"), "tools/script/BIMja.Script.dll"); put(join(REPO, "licenses", "roslyn-LICENSE.txt"), "tools/script/LICENSE-compiler.txt"); for (const [n, d] of compilerFiles(arg("--compiler"))) writeFileSync(join(p, "tools", "script", n), d); }
   if (arg("--tunnel")) { const dir = arg("--tunnel"), papers = readdirSync(dir).filter((x) => /^(licen[cs]e|notice)|licen[cs]es\.txt$/i.test(x)); if (!papers.some((x) => /^licen/i.test(x))) throw new Error(`${dir} has no LICENSE. tunnel-client (Apache 2.0) may be passed on only with it.`); for (const n of ["tunnel-client.exe", ...papers]) put(join(dir, n), `tunnel-client/${n}`); }
   if (arg("--node")) { const alone = join(OUT, `BIMja-plugin-${VERSION}`), r = pluginAlone(alone, { app: join(p, "app"), node: arg("--node"), licence: arg("--node-licence") }); console.log(`${alone}: ${r.files} files, ${Math.round(r.bytes / 1048576)} MB`); }
   // Nothing from Autodesk may be in what people download.

@@ -54,6 +54,7 @@ namespace BIMja.Agent.Revit
                     }
                 case "rfa.summary": return Rfa.Summary(doc); case "rfa.types": return Rfa.Types(doc); case "rfa.styles": return Rfa.Styles(doc);
                 case "rfa.drawn": { var l = Rfa.Pick(doc, a).ToList(); Keep(s, l); var r = D("count", (long)l.Count); foreach (var x in Rfa.List(doc, l, Math.Max(1, a.Int("limit", 300)))) r[x.Key] = x.Value; return r; }
+                case "view.picture": return Photo(a, s);
                 case "titleblock.read": return Rfa.FromProject(doc, a, Math.Max(1, a.Int("limit", 600)));
                 case "api.find": return ApiFind(a.Need("search"), Math.Max(1, a.Int("limit", 40)));
                 default: throw new AgentException($"\"{action}\" is not built into this add-in.");

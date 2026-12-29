@@ -49,6 +49,16 @@ namespace BIMja.Agent
             Directory.CreateDirectory(Folders.Data); var tmp = FileName + ".new"; File.WriteAllText(tmp, Json.Write(d, true));
             if (File.Exists(FileName)) File.Replace(tmp, FileName, null); else File.Move(tmp, FileName);
         }
+        /// <summary>Whether tasks may bring a script (code.run in Revit). A person switches it off with "scripts": false in settings.json; a company for everyone on a PC with the same line in %ProgramData%\BIMja\policy.json, which no person's setting undoes.</summary>
+        public static bool Scripts
+        {
+            get
+            {
+                try { var f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "BIMja", "policy.json"); if (File.Exists(f) && !new Args(Json.ParseObject(File.ReadAllText(f), "The policy")).Bool("scripts", true)) return false; }
+                catch (Exception e) when (!(e is OutOfMemoryException)) { return false; } // a policy that cannot be read is taken at its strictest
+                return Read().Bool("scripts", true);
+            }
+        }
         /// <summary>off, read, ask or auto: how Agent Control starts with this app. Off unless the person chose otherwise.</summary>
         public static string ModeAtStart(string app) { var m = Read().Obj("mode_at_start")?.Str(app); return AgentLink.Modes.Contains(m) ? m : "off"; }
         public static void SetModeAtStart(string app, string mode) { var d = Read().Obj("mode_at_start")?.D ?? new Dictionary<string, object>(); d[app] = mode; Set("mode_at_start", d); }
@@ -90,6 +100,7 @@ namespace BIMja.Agent
                 ["format"] = "bimjacontext", ["version"] = 1L, ["app"] = host.App, ["app_version"] = h.TryGetValue("version", out var v) ? v : null, ["made"] = DateTime.Now, ["document"] = doc, ["document_id"] = h.TryGetValue("document_id", out var id) ? id : null, ["units"] = cat.Units,
             };
             if (!options.Bool("no_actions")) c["how_to_use"] = $"Write a task for this file: JSON with format \"bimjatask\", version 1, app \"{host.App}\", title and steps, named <title>.bimjatask.json. Each step is {{\"id\", \"do\": action, \"with\": {{arguments}}}}; \"$id\" in an argument is the result of an earlier step. Use only the actions listed under actions, with names exactly as they are here. The person opens it with Task Run on the BIMja tab.";
+            if (Runner.StateOf(host) is string state) c["file_state"] = state;
             var contents = host.Context(options, s); c["contents"] = contents; if (options.Bool("no_actions")) return c;
             c["items_argument"] = cat.Items; c["actions"] = cat.Actions.Values.Where(x => !(host is IPicky p) || p.Lists(x, contents)).ToDictionary(x => x.Name, x => (object)(options.Bool("short_actions") ? x.About : x.About + (x.In == "family" ? " In a family file (.rfa) only." : "") + (x.Args.Count == 0 ? "" : " Takes: " + string.Join("; ", x.Args.Select(p => p.Name + (p.Required ? " (needed)" : "") + (p.Choices != null ? " [" + string.Join("|", p.Choices) + "]" : "") + (p.About.Length > 0 ? ": " + p.About : ""))))));
             c["not_possible"] = cat.Gaps; return c;

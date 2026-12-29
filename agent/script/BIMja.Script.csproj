@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The compiler and check behind a script step. The only BIMja file that mentions Microsoft.CodeAnalysis; host/ScriptHost.cs
+       (compiled into the Revit add-in) loads it in a load context of its own and talks to it with text and bytes.
+       One net8.0 build serves Revit 2025, 2026 and 2027. The two compiler files are not copied: they ship from the toolset package. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>BIMja.Script</AssemblyName>
+    <RootNamespace>BIMja.Script</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>BIMja</Company>
+    <Copyright>Copyright (c) 2026 Angad Tiwari (BIMja). All rights reserved.</Copyright>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.11.0" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../core/Json.cs" LinkBase="core" />
+    <EmbeddedResource Include="revit-members.txt" LogicalName="revit-members.txt" />
+  </ItemGroup>
+</Project>

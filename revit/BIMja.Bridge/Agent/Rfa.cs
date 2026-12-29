@@ -67,6 +67,18 @@ namespace BIMja.Agent.Revit
             return l.ToList();
         }
 
+        /// <summary>The elements with these ids. When some are gone, all of them are named at once, with what to do; a step that deletes goes on with the rest (see Gone).</summary>
+        public static List<Element> There(List<string> ids, Func<string, Element> find, RunState s)
+        {
+            var l = ids.Distinct().Select(i => (i, e: find(i))).ToList(); var gone = l.Where(x => x.e == null).Select(x => x.i).ToList(); if (gone.Count == 0) return l.Select(x => x.e).ToList(); var few = string.Join(", ", gone.Take(30)) + (gone.Count > 30 ? $" and {gone.Count - 30} more" : "");
+            if (s.Deleting && gone.Count < l.Count) { s.Warn($"Gone already, so left out: {few}."); return l.Where(x => x.e != null).Select(x => x.e).ToList(); }
+            throw new AgentException($"There is no element with the id{(gone.Count == 1 ? "" : "s")} {few}{(gone.Count < l.Count ? $" (the other {l.Count - gone.Count} are there)" : "")}. An earlier task or a person deleted {(gone.Count == 1 ? "it" : "them")}, or the ids are from another file. Take the ids from the newest context or result of this file, or say which things you mean by what they are (kind, text, style, within; category and where).");
+        }
+        /// <summary>A short mark of numbers in any order.</summary>
+        public static string Mark(IEnumerable<long> n) { ulong x = 0; long c = 0; foreach (var i in n) { unchecked { var h = (ulong)i * 0x9E3779B97F4A7C15UL; h ^= h >> 31; h *= 0xBF58476D1CE4E5B9UL; x += h ^ (h >> 29); } c++; } return $"{c}-{x:x16}"; }
+        /// <summary>A mark of everything a chat is told about the family: what is drawn, where, its words, styles, parameters and types.</summary>
+        public static string State(Document d) { long H(string t) { unchecked { long h = 1469598103934665603; foreach (var c in t) h = (h ^ c) * 1099511628211; return h; } } return Mark(Drawn(d).Select(e => H(Json.Write(Row(d, e)))).Append(H(Json.Write(Types(d)))).Append(H(Json.Write(Styles(d))))); }
+
         static double Turn(XYZ along) => Math.Round(Math.Atan2(along.Y, along.X) * 180 / Math.PI, 2);
         /// <summary>One thing that is drawn, with all a chat needs to move it, change it or draw the next one beside it.</summary>
         public static Dictionary<string, object> Row(Document d, Element e) { try { return RowOf(d, e); } catch (Exception x) when (!(x is OutOfMemoryException)) { return D("id", Id(e), "not_read", x.Message, "box", Box(d, e)); } }

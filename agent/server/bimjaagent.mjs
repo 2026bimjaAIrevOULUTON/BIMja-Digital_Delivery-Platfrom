@@ -12,7 +12,7 @@ import { passOn, passedTools, stopAll } from "./passon.mjs";
 import { PLATFORM, appDir, inPlatform, isPlatform, startChosen, stopPlatform } from "./platform.mjs";
 import { APPS, MAX, appName, catalogue, describe, effect, problems } from "./tasks.mjs";
 
-export const VERSION = "1.8.2";
+export const VERSION = "1.9.0";
 const TEST = process.env.BIMJA_AGENT_TEST === "1", ALL = TEST ? [...APPS, "testapp"] : APPS;
 const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"], MODERN = ["2026-07-28"];
 let client = "the chat";
@@ -31,9 +31,9 @@ export const TOOLS = [
   tool("bimja_context", "Read the open file", "What is open in a connected app: files, sets, tests, levels, layers and so on. The same as a .bimjacontext file.", { app: APP, pid: PID, sections: { type: "array", items: { type: "string" }, description: "Only these parts (the names under contents of an earlier answer)" }, wait_s: WAIT }, ["app"], RO),
   tool("bimja_check", "Check steps without running them", "Checks steps for an app: names, arguments and references, and, when the app is connected, what they would find there. Changes nothing.", { app: APP, pid: PID, title: { type: "string" }, steps: STEPS, wait_s: WAIT }, ["app", "steps"], RO),
   tool("bimja_read", "Look things up in an app", "Runs steps that only read (find, list, count, measure) in a connected app.", { app: APP, pid: PID, title: { type: "string", description: "What this is for, in a few words" }, steps: STEPS, wait_s: WAIT }, ["app", "steps"], RO),
-  tool("bimja_run", "Do something in an app", "Runs steps that change, delete, write files or press commands in a connected app. The app may show the person the steps first. A task is one undo step. Check with bimja_check first when it changes much.", { app: APP, pid: PID, title: { type: "string", description: "What this does, in the person's words: it is what they are asked to allow and what Undo shows" }, steps: STEPS, expect_document: { type: "string", description: "document_id from bimja_apps or bimja_context: nothing runs when another file is open" }, wait_s: WAIT }, ["app", "title", "steps"], { destructiveHint: true }),
+  tool("bimja_run", "Do something in an app", "Runs steps that change, delete, write files or press commands in a connected app. The app may show the person the steps first. A task is one undo step. Check with bimja_check first when it changes much.", { app: APP, pid: PID, title: { type: "string", description: "What this does, in the person's words: it is what they are asked to allow and what Undo shows" }, steps: STEPS, expect_document: { type: "string", description: "document_id from bimja_apps or bimja_context: nothing runs when another file is open" }, try: { type: "boolean", description: "Revit only: carry out every step that can be taken back, read what comes out, and take it all back. The file stays as it was. Do this before a run that changes much" }, wait_s: WAIT }, ["app", "title", "steps"], { destructiveHint: true }),
   tool("bimja_job", "See how a job is going", "The state or the result of something still running, or stops it (after the step it is on).", { app: APP, pid: PID, job: { type: "string" }, stop: { type: "boolean", description: "Stop it" }, wait_s: WAIT }, ["app", "job"], { readOnlyHint: false, idempotentHint: true }),
-  tool("bimja_save_task", "Save a task file", "Saves steps as a task file in Documents\\BIMja\\Tasks. The person opens it with Task Run on the BIMja tab. Use this when the app is not connected, or when they want to keep a task and run it again.", { app: APP, title: { type: "string" }, about: { type: "string", description: "One or two sentences for the person" }, for_document: { type: "string", description: "Name of the file it was made for, as the context gives it" }, steps: STEPS }, ["app", "title", "steps"]),
+  tool("bimja_save_task", "Save a task file", "Saves steps as a task file in Documents\\BIMja\\Tasks. The person opens it with Task Run on the BIMja tab. Use this when the app is not connected, or when they want to keep a task and run it again.", { app: APP, title: { type: "string" }, about: { type: "string", description: "One or two sentences for the person" }, for_document: { type: "string", description: "Name of the file it was made for, as the context gives it" }, for_state: { type: "string", description: "file_state of the context it was made from, if it has one" }, steps: STEPS }, ["app", "title", "steps"]),
   tool("bimja_files", "Read BIMja's files", "Lists or reads the files in Documents\\BIMja: Context (what Task Context saved), Tasks, and Results (what Task Run answered).", { folder: { type: "string", enum: ["Context", "Tasks", "Results"] }, file: { type: "string", description: "File name to read; leave out for the list, newest first" } }, ["folder"], RO),
 ];
 export const INSTRUCTIONS = [
@@ -73,10 +73,10 @@ const DO = {
     const task = good(a), c = catalogue(a.app), w = task.steps.find((s) => c.actions[s.do].level !== "read"); if (w) throw new Error(`Nothing ran. "${w.do}" changes something: use bimja_run.`);
     return go(pick(a.app, a.pid), "run", { task }, a);
   },
-  async bimja_run(a) { const task = good(a); return go(pick(a.app, a.pid), "run", { task, ...(a.expect_document ? { expect_document: a.expect_document } : {}) }, a); },
+  async bimja_run(a) { const task = good(a); return go(pick(a.app, a.pid), "run", { task, ...(a.expect_document ? { expect_document: a.expect_document } : {}), ...(a.try ? { try: true } : {}) }, a); },
   async bimja_job(a) { const l = pick(known(a.app), a.pid); if (a.stop) await ask(l, "cancel", { job: a.job }, { client }); return go(l, "job", { job: a.job }, a); },
   bimja_save_task(a) {
-    const task = { ...asTask(a), made_by: `BIMja agent ${VERSION}` }; if (a.about) task.about = a.about; if (a.for_document) task.for_document = a.for_document;
+    const task = { ...asTask(a), made_by: `BIMja agent ${VERSION}` }; if (a.about) task.about = a.about; if (a.for_document) task.for_document = a.for_document; if (a.for_state) task.for_state = a.for_state;
     const p = problems(task, known(a.app)); if (p.length) throw new Error(`Not saved. ${p.join(" ")}`);
     const dir = made(join(filesDir(), "Tasks")), name = a.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[. ]+$/, "").trim().slice(0, 80) || "Task"; let f = join(dir, `${name}.bimjatask.json`); for (let i = 2; existsSync(f); i++) f = join(dir, `${name} (${i}).bimjatask.json`);
     writeFileSync(f, JSON.stringify(task, null, 1), { flag: "wx" });

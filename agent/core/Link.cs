@@ -135,7 +135,7 @@ namespace BIMja.Agent
                     {
                         var task = p.Obj("task") != null ? TaskFile.Read(p.Obj("task").D, _cat) : Runner.FromSteps(p.Str("title"), p.List("steps") ?? new List<object>(), _cat);
                         if (!task.Good) throw new AgentException("Nothing ran. " + string.Join(" ", task.Problems));
-                        var dry = p.Bool("check_only"); void Permitted() { if (!dry && _mode == "read" && task.Steps.Any(s => !s.Spec.Reads)) throw new AgentException($"Agent Control is on for reading only, and \"{task.Steps.First(s => !s.Spec.Reads).Id}\" changes something. The person can change that with Agent Control on the BIMja tab."); }
+                        var attempt = p.Bool("try"); var dry = attempt || p.Bool("check_only"); void Permitted() { if ((!dry || attempt) && _mode == "read" && task.Steps.Any(s => !s.Spec.Reads)) throw new AgentException($"Agent Control is on for reading only, and \"{task.Steps.First(s => !s.Spec.Reads).Id}\" changes something. The person can change that with Agent Control on the BIMja tab."); }
                         Permitted(); // and again when it runs, by the mode chosen by then
                         var expect = p.Str("expect_document");
                         return Finish(Start(task.Title, "run", task.Steps.Count, j =>
@@ -143,8 +143,9 @@ namespace BIMja.Agent
                             var h = _host.Hello(); if (!(h.TryGetValue("document", out var dn) && dn is string)) throw new AgentException($"No file is open in {TaskFile.AppName(_host.App)}.");
                             if (expect != null && !(h.TryGetValue("document_id", out var di) && di as string == expect)) throw new AgentException($"The open file is now \"{dn}\", not the one this was made for. Nothing ran. Read the context again.");
                             Permitted(); var esc = _host.Escape(); Func<bool> stop = () => j.Cancel || _stop.IsCancellationRequested || esc(); var why = Why(task);
-                            if (!dry && why.Count > 0) { See(task, Runner.Run(_host, task, true, stop)); if (stop()) { j.State = "cancelled"; throw new AgentException("Stopped. Nothing was changed."); } j.State = "waiting_for_person"; if (!_host.Approve(task, Client ?? "the chat", why)) { j.State = "refused"; throw new AgentException("The person refused this. Nothing was changed. Ask them what they want instead of sending it again."); } j.State = "running"; }
-                            if (_stop.IsCancellationRequested) throw new AgentException("Agent Control was turned off. Nothing was changed."); var rep = Runner.Run(_host, task, dry, stop); if (!dry) Activity.Add(_host.App, Client ?? "chat", task.Title, rep.State, task.Steps.Count);
+                            if (attempt && task.Steps.All(s => TaskFile.Code(s) == null)) why.Clear(); // a trial leaves nothing behind; a script is read all the same
+                            if ((!dry || attempt) && why.Count > 0) { See(task, Runner.Run(_host, task, true, stop)); if (stop()) { j.State = "cancelled"; throw new AgentException("Stopped. Nothing was changed."); } j.State = "waiting_for_person"; if (!_host.Approve(task, Client ?? "the chat", why)) { j.State = "refused"; throw new AgentException("The person refused this. Nothing was changed. Ask them what they want instead of sending it again."); } j.State = "running"; }
+                            if (_stop.IsCancellationRequested) throw new AgentException("Agent Control was turned off. Nothing was changed."); var rep = Runner.Run(_host, task, dry, attempt, stop); if (!dry) Activity.Add(_host.App, Client ?? "chat", task.Title, rep.State, task.Steps.Count);
                             var o = rep.ToJson(); o["in_words"] = rep.Words(); if (rep.State == "cancelled") j.State = "cancelled"; return o;
                         }), Wait(p));
                     }

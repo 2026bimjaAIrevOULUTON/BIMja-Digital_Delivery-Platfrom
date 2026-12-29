@@ -72,7 +72,7 @@ Use a copy of the title block, not the one of a live project.
 
 1. Open the copy (.rfa) in Revit. From a project: select the title block on the sheet and press **Edit Family**.
 2. BIMja tab, **Task Context**, Save file. Give the file to the chat and say what to change, for example: "Move everything in the bottom right box up by 5 mm, make the outer frame thicker, and change the note Drawn by to Prepared by."
-3. **Task Run**, choose or paste the task, **Check only**, then **Run**. One Undo takes it back.
+3. **Task Run**, choose or paste the task, **Try and take back**: Revit does every step, writes down what comes out, and takes it back. Then **Run**. One Undo takes it back again. A task with a script shows you the script before it runs.
 4. What a label shows (Sheet Number, Project Name and so on) is Revit's to change by hand: select the label, **Edit Label**. The chat tells you which one and what to pick.
 5. Save it under a new name, or load it into a test project and look at a sheet.
 

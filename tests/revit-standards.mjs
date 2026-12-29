@@ -10,7 +10,7 @@ const sample = path.join(here, "../revit/pyrevit/sample-standard/Sample project 
 const py = (bin, pre, env, script, args, input) => { const r = spawnSync(bin, [...pre, path.join(here, "pyrevit", script), ...args], { input, encoding: "utf8", env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", ...env }, maxBuffer: 1 << 26 }); assert.equal(r.status, 0, `${bin} ${script}\n${r.error || ""}${r.stdout}${r.stderr}`); return r.stdout.trim().split("\n").at(-1); };
 { // one BIMja tab: pyRevit uses the add-in's tab only if the folder has exactly its name, and the skill's button ids are the folder names
   const ext = path.join(here, "../revit/pyrevit/Handover.extension"), tab = /const string Tab = "(.+?)"/.exec(fs.readFileSync(path.join(here, "../revit/BIMja.Bridge/Ribbon.cs"), "utf8"))[1];
-  assert.deepEqual(fs.readdirSync(ext).filter((n) => n.endsWith(".tab")), [`${tab}.tab`]); const ids = [...fs.readFileSync(path.join(here, "../agent/plugin/skills/revit/SKILL.md"), "utf8").matchAll(/`CustomCtrl_%CustomCtrl_%(.+?)%(.+?)%(.+?)`/g)]; assert.equal(ids.length, 5);
+  assert.deepEqual(fs.readdirSync(ext).filter((n) => n.endsWith(".tab")), [`${tab}.tab`]); const ids = [...fs.readFileSync(path.join(here, "../agent/plugin/skills/revit/references/project-standards.md"), "utf8").matchAll(/`CustomCtrl_%CustomCtrl_%(.+?)%(.+?)%(.+?)`/g)]; assert.equal(ids.length, 5);
   for (const [id, t, panel, button] of ids) assert.ok(fs.existsSync(path.join(ext, `${t}.tab`, `${panel}.panel`, `${button}.pushbutton`, "script.py")), id);
 }
 fs.writeFileSync(at("api.json"), api);

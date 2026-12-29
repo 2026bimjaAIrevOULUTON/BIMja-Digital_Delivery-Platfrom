@@ -8,7 +8,7 @@ import re
 import sys
 
 APPS = {"navisworks": "Navisworks", "revit": "Revit", "autocad": "AutoCAD"}
-LEVELS = {"read": "reads", "write": "changes the file", "delete": "deletes", "file": "opens or writes a file", "command": "runs an app command"}
+LEVELS = {"read": "reads", "write": "changes the file", "delete": "deletes", "file": "opens or writes a file", "command": "runs an app command", "code": "runs a script"}
 MAX_STEPS, MAX_REPEATS = 500, 2000
 FOLDERS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "actions")]
 PART = r"((?:\.[A-Za-z0-9_ \-]+)*)"
@@ -63,6 +63,7 @@ def wrong(p, v):
     t = p["type"]
     rules = {
         "string": (lambda: isinstance(v, str), "should be a text"),
+        "code": (lambda: isinstance(v, str) or (isinstance(v, list) and len(v) > 0 and all(isinstance(x, str) for x in v)), "should be a text, or a list of its lines"),
         "number": (lambda: is_num(v), "should be a number"),
         "int": (lambda: is_whole(v), "should be a whole number"),
         "bool": (lambda: isinstance(v, bool), "should be true or false"),
@@ -121,7 +122,7 @@ def problems(task, app):
     if not isinstance(task.get("title"), str) or not task["title"].strip():
         bad('"title" is needed.')
     for k in task:
-        if k not in ("format", "version", "app", "title", "about", "for_document", "steps", "made_by"):
+        if k not in ("format", "version", "app", "title", "about", "for_document", "for_state", "steps", "made_by"):
             bad('"%s" is not part of a task.' % k)
     steps = task.get("steps")
     if not isinstance(steps, list) or not steps:
@@ -187,7 +188,8 @@ def problems(task, app):
             for n in names(e):
                 if n not in known:
                     bad('%s: "each" uses $%s, but no earlier step has that id.' % (at, n))
-        for n in dict.fromkeys(names(w)):
+        script = [p["name"] for p in act["args"] if p["type"] == "code"]  # "$" in a script is the language's own
+        for n in dict.fromkeys(names({k: v for k, v in w.items() if k not in script})):
             if n in known or (each and n in ("item", "index")):
                 continue
             bad('%s: $%s works only in a step with "each".' % (at, n) if n in ("item", "index") else "%s: $%s is used, but no earlier step has that id." % (at, n))
@@ -222,6 +224,8 @@ def main():
     if bad:
         sys.exit("\n".join(bad))
     print("OK. In %s it has %s. Whether the names in it exist in the model shows with Check only in Task Run." % (APPS[app], effect(task, app)))
+    if app == "revit":
+        print("Not looked at here: names of the Revit API, scripts, ids and the drawing of a title block. For that, with Node.js: node ../revit/scripts/revit.mjs check <task file> --context <context file>")
 
 
 if __name__ == "__main__":

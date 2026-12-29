@@ -64,7 +64,7 @@ namespace BIMja.Agent.Ui
         // ------------------------------------------------------------------ Task Run
         void Run()
         {
-            var task = new TaskRunWindow(this).Choose(Owner); if (task == null) return;
+            var task = new TaskRunWindow(this).Choose(Owner); if (task == null || !ReadScripts(task, "You")) return;
             var rep = Runner.Run(Host, task, false, Escape()); Activity.Add(Host.App, "task file", task.Title, rep.State, task.Steps.Count);
             Results(rep);
         }
@@ -74,8 +74,9 @@ namespace BIMja.Agent.Ui
         internal void Results(RunReport rep)
         {
             var text = Json.Write(rep.ToJson(), true); string saved = null;
-            if (!rep.Dry) try { saved = Folders.Free(Folders.Results, Folders.SafeName(rep.Title) + " " + rep.Ended.ToString("yyyy-MM-dd HHmm"), ".bimjaresult.json"); File.WriteAllText(saved, text, new UTF8Encoding(false)); } catch (IOException) { saved = null; }
-            using (var f = Look.Window(rep.Dry ? "Check" : rep.State == "done" ? "Done" : rep.State == "cancelled" ? "Stopped" : "Not finished", rep.Words(), 760, 480, out var body, out var bar))
+            if (!rep.Dry || rep.Tried) try { saved = Folders.Free(Folders.Results, Folders.SafeName(rep.Title) + (rep.Tried ? " tried " : " ") + rep.Ended.ToString("yyyy-MM-dd HHmm"), ".bimjaresult.json"); File.WriteAllText(saved, text, new UTF8Encoding(false)); } catch (IOException) { saved = null; }
+            var pictures = rep.Steps.Where(s => s.Do == "view.picture" && s.State == "done").Select(s => (s.Result as Dictionary<string, object>)?.TryGetValue("file", out var pf) == true ? pf as string : null).Where(x => x != null).ToList();
+            using (var f = Look.Window(rep.Tried ? "Tried and taken back" : rep.Dry ? "Check" : rep.State == "done" ? "Done" : rep.State == "cancelled" ? "Stopped" : "Not finished", rep.Words(), 760, 480, out var body, out var bar))
             {
                 var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 60 }; var list = Look.List("Step", 150, "Action", 170, "", 80, "Answer", 320); var box = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Font = new Font("Consolas", 9f), BackColor = Color.White };
                 foreach (var s in rep.Steps)
@@ -83,8 +84,8 @@ namespace BIMja.Agent.Ui
                     var words = s.Error ?? (s.Result == null ? "" : s.Result as string ?? Json.Write(s.Result)); var it = new ListViewItem(new[] { s.Id, s.Do, s.State == "not_run" ? "not run" : s.State, words.Length > 200 ? words.Substring(0, 200) : words }) { ForeColor = s.State == "failed" ? Look.Red : s.State == "done" ? Look.Good : Look.Soft, Tag = s }; list.Items.Add(it);
                 }
                 list.SelectedIndexChanged += (o, e) => { if (list.SelectedItems.Count == 1) box.Text = Json.Write(((StepResult)list.SelectedItems[0].Tag).ToJson(), true).Replace("\n", "\r\n"); };
-                split.Panel1.Controls.Add(list); split.Panel2.Controls.Add(box); body.Controls.Add(split); if (saved != null) body.Controls.Add(Look.Words("Saved for the chat: " + saved, DockStyle.Bottom, 24, Look.Soft));
-                var close = Look.Button("Close", (o, e) => f.Close(), true); bar.Controls.Add(close); bar.Controls.Add(Look.Button("Copy result for the chat", (o, e) => Look.Try(f, () => Look.Copy(text)))); f.CancelButton = close;
+                split.Panel1.Controls.Add(list); split.Panel2.Controls.Add(box); body.Controls.Add(split); if (saved != null) body.Controls.Add(Look.Words($"Give this to the chat{(pictures.Count > 0 ? $", with {(pictures.Count == 1 ? "the picture" : $"the {pictures.Count} pictures")} beside it" : "")}: " + saved, DockStyle.Bottom, 24, Look.Soft));
+                var close = Look.Button("Close", (o, e) => f.Close(), true); bar.Controls.Add(close); bar.Controls.Add(Look.Button("Copy result for the chat", (o, e) => Look.Try(f, () => Look.Copy(text)))); f.CancelButton = close; if (saved != null) bar.Controls.Add(Look.Button("Open the folder", (o, e) => Look.Open(Folders.Results)));
                 f.Shown += (o, e) => { split.SplitterDistance = Math.Max(80, split.Height * 6 / 10); var i = rep.Steps.FindIndex(s => s.State == "failed"); if (list.Items.Count > 0) list.Items[Math.Max(0, i)].Selected = true; };
                 f.ShowDialog(Owner);
             }
@@ -116,9 +117,27 @@ namespace BIMja.Agent.Ui
             }
         }
 
+        /// <summary>A script is read by the person before it runs, in full, every time. True when there is none.</summary>
+        internal bool ReadScripts(TaskFile task, string from)
+        {
+            foreach (var s in task.Steps)
+            {
+                var code = TaskFile.Code(s); if (code == null) continue; string says; try { var c = Runner.Run(Host, TaskFile.Only(task, s), true, null).Steps[0]; says = c.Error ?? ((c.Result as Dictionary<string, object>)?.TryGetValue("in_words", out var w) == true ? w as string : "") + ((c.Result as Dictionary<string, object>)?.TryGetValue("uses", out var u) == true && u is List<object> ul ? "\r\nIt uses: " + string.Join(", ", ul) : ""); if (c.Error != null) { Look.Say(Owner, $"The script in step \"{s.Id}\" cannot run, so the task did not start.\n\n{says}\n\nGive these words to the chat and ask it to correct the task."); return false; } } catch (AgentException e) { Look.Say(Owner, e.Message); return false; }
+                using (var f = Look.Window("Read this script first", $"{(from == "You" ? "This task brings" : from + " sends")} its own C# script for {App}. BIMja checked it against a list (no files, network, other programs, saving). What it does to the model is for you to judge.", 860, 600, out var body, out var bar))
+                {
+                    var box = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Font = new Font("Consolas", 10f), BackColor = Color.White, Text = string.Join("\r\n", code.Replace("\r", "").Split('\n').Select((l, i) => $"{i + 1,3}  {l}")) }; var why = new Args(s.With).Str("why"); f.TopMost = from != "You";
+                    var given = new Args(s.With).Obj("inputs"); var foot = new TextBox { Dock = DockStyle.Bottom, Height = 96, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, BackColor = Color.White, Text = says.Replace("\r\n", "\n").Replace("\n", "\r\n") + (given == null ? "" : "\r\nValues it gets: " + Json.Write(given.D)) }; body.Controls.Add(box); body.Controls.Add(foot); body.Controls.Add(Look.Words("What the chat says it is for: " + why, DockStyle.Top, 40, Look.Warn));
+                    var yes = Look.Button("I have read it, go on", null, true); yes.DialogResult = DialogResult.Yes; var no = Look.Button("Do not run", null); no.DialogResult = DialogResult.No; bar.Controls.Add(yes); bar.Controls.Add(no); f.CancelButton = no; f.Shown += (o, e) => { box.Select(0, 0); no.Focus(); f.Activate(); };
+                    if (f.ShowDialog(Owner) != DialogResult.Yes) return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>A change an agent asked for, shown before it runs.</summary>
         public bool Approve(TaskFile task, string from, IList<string> why)
         {
+            if (!ReadScripts(task, from)) return false;
             using (var f = Look.Window("Allow this?", $"{from} wants to do this in {App}: {task.Title}", 720, 440, out var body, out var bar))
             {
                 var list = Look.List("Step", 110, "What it does", 190, "", 110, "How much", 130, "With", 160); f.TopMost = true;
@@ -161,17 +180,17 @@ namespace BIMja.Agent.Ui
             {
                 var split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 }; var files = Look.List("Tasks in Documents\\BIMja\\Tasks", 230); files.HeaderStyle = ColumnHeaderStyle.Nonclickable; var title = Look.Words("Choose a task on the left, open a file, or paste what the chat wrote.", DockStyle.Top, 46); title.Font = Look.Text(10f, FontStyle.Bold); var note = Look.Words("", DockStyle.Bottom, 62, Look.Soft); var steps = Look.List("Step", 110, "What it does", 270, "", 130, "With", 260);
                 split.Panel1.Controls.Add(files); split.Panel2.Controls.Add(steps); split.Panel2.Controls.Add(title); split.Panel2.Controls.Add(note); body.Controls.Add(split);
-                var run = Look.Button("Run", (o, e) => { go = true; f.Close(); }, true); var check = Look.Button("Check only", null); Button copy = null; run.Enabled = check.Enabled = false;
+                var run = Look.Button("Run", (o, e) => { go = true; f.Close(); }, true); var check = Look.Button("Check only", null); Button copy = null; run.Enabled = check.Enabled = false; var trial = _ui.Host is ITry ? Look.Button("Try and take back", null) : null; if (trial != null) trial.Enabled = false;
                 void Show(string text)
                 {
-                    steps.Items.Clear(); task = null; run.Enabled = check.Enabled = false;
+                    steps.Items.Clear(); task = null; run.Enabled = check.Enabled = false; if (trial != null) trial.Enabled = false;
                     try { task = TaskFile.Read(text, _ui.Cat); } catch (AgentException e) { title.Text = "This is not a task BIMja can read"; note.Text = e.Message; note.ForeColor = Look.Red; return; }
                     title.Text = task.Title ?? "Task";
                     foreach (var s in task.Steps) steps.Items.Add(new ListViewItem(new[] { s.Id, s.Note ?? s.Spec.About, ActionSpec.LevelWords(s.Spec.Level), Json.Write(s.With) + (s.Each != null ? "  for each of " + Json.Write(s.Each) : "") }) { ToolTipText = s.Spec.Name + ": " + Json.Write(s.With), ForeColor = s.Spec.Level == "delete" ? Look.Red : s.Spec.Reads ? Look.Soft : s.Spec.Level == "write" ? SystemColors.WindowText : Look.Warn });
                     if (!task.Good) { note.ForeColor = Look.Red; note.Text = "It cannot run yet. " + string.Join(" ", task.Problems.Take(3)) + (task.Problems.Count > 3 ? $" And {task.Problems.Count - 3} more." : "") + " Copy the problems and give them to the chat."; copy.Visible = true; return; }
                     copy.Visible = false; var other = task.ForDocument != null && doc != null && !string.Equals(task.ForDocument, doc, StringComparison.OrdinalIgnoreCase);
                     note.ForeColor = other || doc == null ? Look.Red : Look.Soft; note.Text = (doc == null ? $"No file is open in {app}. Open one first. " : other ? $"This was written for \"{task.ForDocument}\", and \"{doc}\" is open. " : $"It runs on \"{doc}\". ") + (task.About ?? "") + (task.Steps.Any(s => s.Spec.Level == "delete") ? " It deletes something (red)." : "");
-                    run.Enabled = check.Enabled = doc != null;
+                    run.Enabled = check.Enabled = doc != null; if (trial != null) { trial.Enabled = doc != null; if (task.Steps.Any(s => TaskFile.Code(s) != null)) { note.Text += " It brings its own script, which you read before it runs."; ((ITry)_ui.Host).GetReady(); } }
                 }
                 copy = Look.Button("Copy the problems", (o, e) => Look.Try(f, () => Look.Copy("BIMja could not run this task:\r\n- " + string.Join("\r\n- ", task?.Problems ?? new List<string>()) + "\r\nPlease correct the task file."))); copy.Visible = false;
                 check.Click += (o, e) => Look.Try(f, () => _ui.Results(Runner.Run(_ui.Host, task, true, null)));
@@ -179,7 +198,8 @@ namespace BIMja.Agent.Ui
                 var open = Look.Button("Open file", (o, e) => Look.Try(f, () => { using (var d = new OpenFileDialog { Title = "Open a task", Filter = "BIMja tasks (*.bimjatask;*.json;*.txt)|*.bimjatask;*.json;*.txt|All files|*.*", InitialDirectory = Folders.Tasks }) if (d.ShowDialog(f) == DialogResult.OK) { if (new FileInfo(d.FileName).Length > TaskFile.MaxText) throw new AgentException("That file is larger than 5 MB, so it is not a task."); files.SelectedItems.Clear(); Show(File.ReadAllText(d.FileName)); } }));
                 files.SelectedIndexChanged += (o, e) => { if (files.SelectedItems.Count == 1) Look.Try(f, () => Show(File.ReadAllText((string)files.SelectedItems[0].Tag))); };
                 foreach (var t in Folders.TaskList()) files.Items.Add(new ListViewItem(t.Name.Replace(".bimjatask.json", "").Replace(".bimjatask", "")) { Tag = t.FullName, ToolTipText = t.LastWriteTime.ToString("g") });
-                var no = Look.Button("Close", (o, e) => { task = null; f.Close(); }); foreach (var b in new[] { run, check, no, copy, paste, open }) bar.Controls.Add(b); f.CancelButton = no;
+                var no = Look.Button("Close", (o, e) => { task = null; f.Close(); }); if (trial != null) trial.Click += (o, e) => Look.Try(f, () => { if (_ui.ReadScripts(task, "You")) _ui.Results(Runner.Run(_ui.Host, task, true, true, _ui.Escape())); });
+                foreach (var b in new[] { run, trial, check, no, copy, paste, open }) if (b != null) bar.Controls.Add(b); f.CancelButton = no;
                 f.Shown += (o, e) => split.SplitterDistance = (int)(240 * Look.Dpi(f) / 96);
                 f.ShowDialog(owner);
             }

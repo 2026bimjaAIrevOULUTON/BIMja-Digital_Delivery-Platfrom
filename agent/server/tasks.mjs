@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const APPS = ["navisworks", "revit", "autocad"];
-export const LEVELS = { read: "reads", write: "changes the file", delete: "deletes", file: "opens or writes a file", command: "runs an app command" };
+export const LEVELS = { read: "reads", write: "changes the file", delete: "deletes", file: "opens or writes a file", command: "runs an app command", code: "runs a script" };
 export const appName = (a) => ({ navisworks: "Navisworks", revit: "Revit", autocad: "AutoCAD" })[a] || a || "no app";
 export const MAX = { steps: 500, repeats: 2000, text: 5 * 1024 * 1024 };
 
@@ -37,6 +37,7 @@ const point = (v) => (str(v) && v.startsWith("$")) || (Array.isArray(v) && (v.le
 export function wrong(p, v) {
   switch (p.type) {
     case "string": return str(v) ? null : "should be a text";
+    case "code": return str(v) || (Array.isArray(v) && v.length > 0 && v.every(str)) ? null : "should be a text, or a list of its lines";
     case "number": return num(v) ? null : "should be a number";
     case "int": return Number.isInteger(v) ? null : "should be a whole number";
     case "bool": return typeof v === "boolean" ? null : "should be true or false";
@@ -62,6 +63,11 @@ function distance(a, b) {
 const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 export const near = (cat, name) => Object.keys(cat.actions).map((k) => [distance(k, name || ""), k]).sort((a, b) => a[0] - b[0] || order(a[1], b[1])).slice(0, 3).map((x) => x[1]);
 
+/** The arguments that references are looked for in: all but a script, where "$" is the language's own. */
+const noCode = (act, w) => { const c = act.args.filter((p) => p.type === "code").map((p) => p.name); return c.length ? Object.fromEntries(Object.entries(w).filter(([k]) => !c.includes(k))) : w; };
+/** The script of a step, as text; null when it has none. */
+export const codeOf = (act, w) => { const p = act.args.find((x) => x.type === "code"), v = p && w?.[p.name]; return Array.isArray(v) ? v.join("\n") : str(v) ? v : null; };
+
 /** What is wrong with a task, in words. Empty: it can run. */
 export function problems(task, app) {
   const cat = catalogue(app), out = [], bad = (m) => { if (out.length < 50) out.push(m); };
@@ -70,7 +76,7 @@ export function problems(task, app) {
   if (task.version !== 1) return [Number.isInteger(task.version) && task.version > 1 ? `This task needs a newer BIMja (task version ${task.version}, this add-in reads 1).` : '"version" should be 1.'];
   if (task.app !== cat.app) return [`This task is for ${appName(task.app)}, not for ${appName(cat.app)}.`];
   if (!str(task.title) || !task.title.trim()) bad('"title" is needed.');
-  for (const k of Object.keys(task)) if (!["format", "version", "app", "title", "about", "for_document", "steps", "made_by"].includes(k)) bad(`"${k}" is not part of a task.`);
+  for (const k of Object.keys(task)) if (!["format", "version", "app", "title", "about", "for_document", "for_state", "steps", "made_by"].includes(k)) bad(`"${k}" is not part of a task.`);
   if (!Array.isArray(task.steps) || !task.steps.length) { bad('"steps" should be a list with one or more steps.'); return out; }
   if (task.steps.length > MAX.steps) { bad(`A task has at most ${MAX.steps} steps; this one has ${task.steps.length}.`); return out; }
   const ids = new Set();
@@ -96,7 +102,7 @@ export function problems(task, app) {
       else if (Array.isArray(s.each) && s.each.length > MAX.repeats) bad(`${at}: "each" has more than ${MAX.repeats} entries.`);
       for (const n of names(s.each)) if (!known.has(n)) bad(`${at}: "each" uses $${n}, but no earlier step has that id.`);
     }
-    for (const n of new Set(names(w))) if (!known.has(n) && !(each && (n === "item" || n === "index"))) bad(n === "item" || n === "index" ? `${at}: $${n} works only in a step with "each".` : `${at}: $${n} is used, but no earlier step has that id.`);
+    for (const n of new Set(names(noCode(act, w)))) if (!known.has(n) && !(each && (n === "item" || n === "index"))) bad(n === "item" || n === "index" ? `${at}: $${n} works only in a step with "each".` : `${at}: $${n} is used, but no earlier step has that id.`);
   });
   return out;
 }

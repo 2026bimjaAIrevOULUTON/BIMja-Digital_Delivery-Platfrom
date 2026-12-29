@@ -3,7 +3,8 @@
 //     "steps": [ { "id": "ducts", "do": "sets.create_search", "with": { "name": "Ducts", "where": [["Item", "Layer", "contains", "Duct"]] } } ] }
 // "$id" or "$id.name.0" in an argument is the result of an earlier step; "${id.name}" does the same inside a text; "$$" is a plain $.
 // "each": a list (or a reference to one) repeats the step, with "$item" and "$index".
-// A task holds no program code: only actions from the catalogue. The chat plugin checks tasks with the same rules
+// A task holds only actions from the catalogue. One of them, code.run in Revit, takes a short script: the person reads it before it runs, and
+// agent/script checks it against a list of what a script may use. "$" in a script is left alone. The chat plugin checks tasks with the same rules
 // (agent/server/tasks.mjs); tests/agent/vectors.json is run through both.
 using System;
 using System.Collections.Generic;
@@ -27,7 +28,7 @@ namespace BIMja.Agent
     public sealed class TaskFile
     {
         public const int Version = 1, MaxSteps = 500, MaxRepeats = 2000, MaxText = 5 * 1024 * 1024;
-        public string App, Title, About, ForDocument; public List<TaskStep> Steps = new List<TaskStep>(); public List<string> Problems = new List<string>();
+        public string App, Title, About, ForDocument, ForState; public List<TaskStep> Steps = new List<TaskStep>(); public List<string> Problems = new List<string>();
         public bool Good => Problems.Count == 0;
         static readonly Regex IdRule = new Regex("^[A-Za-z][A-Za-z0-9_]{0,40}$");
         static readonly Regex RefRule = new Regex(@"^\$([A-Za-z][A-Za-z0-9_]*)((?:\.[A-Za-z0-9_ \-]+)*)$"), Inside = new Regex(@"\$\{([A-Za-z][A-Za-z0-9_]*)((?:\.[A-Za-z0-9_ \-]+)*)\}");
@@ -45,10 +46,10 @@ namespace BIMja.Agent
             var a = new Args(d); var r = new TaskFile(); void Bad(string m) { if (r.Problems.Count < 50) r.Problems.Add(m); }
             if (a["format"] as string != "bimjatask") { Bad(a["format"] as string == "bimjacontext" ? "This is a context file (what is open), not a task. Give it to the chat and ask for a task." : "\"format\" should be \"bimjatask\"."); return r; }
             if (!(a["version"] is long v) || v != Version) { Bad(a["version"] is long w && w > Version ? $"This task needs a newer BIMja (task version {w}, this add-in reads {Version})." : "\"version\" should be 1."); return r; }
-            r.App = a["app"] as string; r.Title = a["title"] as string; r.About = a["about"] as string; r.ForDocument = a["for_document"] as string;
+            r.App = a["app"] as string; r.Title = a["title"] as string; r.About = a["about"] as string; r.ForDocument = a["for_document"] as string; r.ForState = a["for_state"] as string;
             if (r.App != cat.App) { Bad($"This task is for {AppName(r.App)}, not for {AppName(cat.App)}."); return r; }
             if (string.IsNullOrWhiteSpace(r.Title)) Bad("\"title\" is needed.");
-            foreach (var k in d.Keys) if (!new[] { "format", "version", "app", "title", "about", "for_document", "steps", "made_by" }.Contains(k)) Bad($"\"{k}\" is not part of a task.");
+            foreach (var k in d.Keys) if (!new[] { "format", "version", "app", "title", "about", "for_document", "for_state", "steps", "made_by" }.Contains(k)) Bad($"\"{k}\" is not part of a task.");
             var steps = a.List("steps"); if (steps == null || steps.Count == 0) { Bad("\"steps\" should be a list with one or more steps."); return r; }
             if (steps.Count > MaxSteps) { Bad($"A task has at most {MaxSteps} steps; this one has {steps.Count}."); return r; }
             var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -78,7 +79,7 @@ namespace BIMja.Agent
                     else if (st.Each is List<object> el && el.Count > MaxRepeats) Bad($"{at}: \"each\" has more than {MaxRepeats} entries.");
                     foreach (var n in Names(st.Each)) if (!known.Contains(n)) Bad($"{at}: \"each\" uses ${n}, but no earlier step has that id.");
                 }
-                foreach (var n in Names(st.With).Distinct()) if (!(sd.ContainsKey("each") ? inEach : known).Contains(n)) Bad(n == "item" || n == "index" ? $"{at}: ${n} works only in a step with \"each\"." : $"{at}: ${n} is used, but no earlier step has that id.");
+                foreach (var n in Names(NoCode(st)).Distinct()) if (!(sd.ContainsKey("each") ? inEach : known).Contains(n)) Bad(n == "item" || n == "index" ? $"{at}: ${n} works only in a step with \"each\"." : $"{at}: ${n} is used, but no earlier step has that id.");
                 r.Steps.Add(st);
             }
             return r;
@@ -97,6 +98,19 @@ namespace BIMja.Agent
             }
             else if (v is Dictionary<string, object> d) { foreach (var x in d.Values) foreach (var n in Names(x)) yield return n; }
             else if (v is List<object> l) foreach (var x in l) foreach (var n in Names(x)) yield return n;
+        }
+
+        /// <summary>The arguments that references are looked for in: all but a script, where "$" is the language's own.</summary>
+        static Dictionary<string, object> NoCode(TaskStep s) { var c = s.Spec.Args.Where(x => x.Type == "code").Select(x => x.Name).ToList(); return c.Count == 0 ? s.With : s.With.Where(x => !c.Contains(x.Key)).ToDictionary(x => x.Key, x => x.Value); }
+        public static Dictionary<string, object> Arguments(TaskStep s, IDictionary<string, object> known) { var r = (Dictionary<string, object>)Fill(NoCode(s), known); foreach (var p in s.Spec.Args) if (p.Type == "code" && s.With.TryGetValue(p.Name, out var v)) r[p.Name] = v is List<object> l ? string.Join("\n", l) : v; return r; }
+        /// <summary>The script of a step, as text; null when it has none.</summary>
+        public static string Code(TaskStep s) { var p = s.Spec?.Args.FirstOrDefault(x => x.Type == "code"); return p != null && s.With != null && s.With.TryGetValue(p.Name, out var v) ? v is List<object> l ? string.Join("\n", l) : v as string : null; }
+
+        /// <summary>The script step of a task by itself, for the check before a person reads it: the values it gets are not known yet, only their names.</summary>
+        public static TaskFile Only(TaskFile t, TaskStep s)
+        {
+            var w = new Dictionary<string, object>(s.With); if (w.TryGetValue("inputs", out var i)) w["inputs"] = i is Dictionary<string, object> d ? d.ToDictionary(x => x.Key, x => (object)"") : new Dictionary<string, object>();
+            return new TaskFile { App = t.App, Title = t.Title, Steps = { new TaskStep { Id = s.Id, Do = s.Do, Spec = s.Spec, With = w } } };
         }
 
         /// <summary>The value with its references filled in from the results so far.</summary>

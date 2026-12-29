@@ -12,7 +12,7 @@ using BIMja.Bridge;
 
 namespace BIMja.Agent.Revit
 {
-    internal sealed partial class Host : IHost, IPicky
+    internal sealed partial class Host : IHost, IPicky, ITry
     {
         public Ui.AgentUi Ui; public Action<Action> Later = w => w(); public string App => "revit"; public bool CanTakeBack => true;
         static UIDocument UiDoc => Panel.App?.ActiveUIDocument ?? throw new AgentException("Open a project or a family in Revit first.");
@@ -62,11 +62,18 @@ namespace BIMja.Agent.Revit
             if (t.Commit() != TransactionStatus.Committed) throw new AgentException("Revit refused this: " + (said.Count > 0 ? string.Join(" ", said.Distinct().Take(3)) : "it gave no reason.")); foreach (var w in said.Distinct().Take(5)) s.Warn(w); return r;
         }
 
+        // ------------------------------------------------------------------ trying a task and taking it back
+        public string CannotTry() { var d = Doc; return d.IsReadOnly ? "This file can only be read, so nothing can be tried in it." : d.IsWorkshared && !d.IsDetached ? "This is a file of a workshared project: trying would borrow elements from colleagues, and Revit does not give those back by itself. Try it in a detached copy." : null; }
+        public string State() { var d = Doc; return d.IsFamilyDocument ? Rfa.State(d) : Rfa.Mark(new FilteredElementCollector(d).WhereElementIsNotElementType().ToElementIds().Concat(new FilteredElementCollector(d).WhereElementIsElementType().ToElementIds()).Select(i => i.Value)); }
+        /// <summary>A family is small: what is in it now goes into the result, so that the next task starts from there and not from an old context.</summary>
+        public Dictionary<string, object> After(RunState s) => Doc.IsFamilyDocument ? Rfa.Parts.Where(k => k != "planes" || !Rfa.IsTitleBlock(Doc)).ToDictionary(k => k, k => Rfa.Part(Doc, k, 600)) : null;
+
         public object Run(string action, Args a, RunState s)
         {
             try
             {
                 var spec = Panel.Ui.Cat.Find(action); if (spec != null && Refuses(spec) is string no) throw new AgentException(no); if (spec != null && spec.Reads) return Reading(action, a, s);
+                if (action == "code.run") return Script(a, s);
                 if (action == "rfa.to_project") return Rfa.ToProject(Doc, a, s); if (Doc.IsFamilyDocument && action == "file.save") return Rfa.Save(Doc, a, s);
                 if (action.StartsWith("rfa.") || Drawing.Contains(action) || Doc.IsFamilyDocument && (action == "items.copy" || action == "family.place")) return s.Dry ? Drafting(action, a, s) : Tx(s, action, () => Drafting(action, a, s));
                 switch (action.Split('.')[0])
@@ -91,6 +98,7 @@ namespace BIMja.Agent.Revit
         static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
         static T Named<T>(IEnumerable<T> all, string name, string what, Func<T, string> of = null) where T : Element { of ??= x => x.Name; var l = all.ToList(); return l.FirstOrDefault(x => of(x) == name) ?? l.FirstOrDefault(x => Same(of(x), name)) ?? throw new AgentException($"There is no {what} \"{name}\". There is: {(l.Count == 0 ? "none" : string.Join(", ", l.Select(of).Distinct().OrderBy(x => x).Take(40)))}."); }
         static Level LevelNamed(string n) => Named(All<Level>(), n ?? throw new AgentException("\"level\" is needed."), "level");
+        static Element ById0(string id) => long.TryParse(id, out var n) ? Doc.GetElement(new ElementId(n)) : Doc.GetElement(id);
         static Element ById(string id) => (long.TryParse(id, out var n) ? Doc.GetElement(new ElementId(n)) : Doc.GetElement(id)) ?? throw new AgentException($"There is no element with the id {id}.");
         static IEnumerable<View> Views => All<View>().Where(v => !v.IsTemplate && v.ViewType != ViewType.ProjectBrowser && v.ViewType != ViewType.SystemBrowser && v.ViewType != ViewType.Internal);
         static View ViewNamed(string n) { if (n == null || Same(n, "active")) return Doc.ActiveView ?? throw new AgentException("No view is open."); return Named(Views, n, "view"); }
@@ -158,7 +166,7 @@ namespace BIMja.Agent.Revit
         {
             if (sel == null) throw new AgentException("\"items\" is needed."); var known = new[] { "ids", "category", "family", "type", "level", "where", "view", "from", "selection", "kind", "text", "within", "style" }; var drawn = Rfa.Keys.Any(sel.Has); if (drawn && !Doc.IsFamilyDocument) throw new AgentException("kind, text, within and style in \"items\" are for a family file. In a project say ids, category, view, from or selection."); if (drawn && new[] { "ids", "from", "selection", "view" }.Any(sel.Has)) throw new AgentException("kind, text, within and style say which things in the family by themselves: leave out ids, from, selection and view."); foreach (var k in sel.D.Keys) if (!known.Contains(k)) throw new AgentException($"\"{k}\" is not known in items. It takes: {string.Join(", ", known)}."); IEnumerable<Element> l;
             if (drawn) { l = Rfa.Pick(Doc, sel); if (sel.Has("category")) { var cs = sel.Strings("category").Select(x => Cat(x).Id).ToList(); l = l.Where(e => e.Category != null && cs.Contains(e.Category.Id)); } }
-            else if (sel.Has("ids")) l = sel.Strings("ids").Select(ById).ToList(); else if (sel.Has("from")) l = s.From(sel.Str("from")).OfType<ElementId>().Select(i => Doc.GetElement(i)).Where(e => e != null).ToList(); else if (sel.Bool("selection")) l = UiDoc.Selection.GetElementIds().Select(i => Doc.GetElement(i)).ToList();
+            else if (sel.Has("ids")) l = Rfa.There(sel.Strings("ids"), ById0, s); else if (sel.Has("from")) l = s.From(sel.Str("from")).OfType<ElementId>().Select(i => Doc.GetElement(i)).Where(e => e != null).ToList(); else if (sel.Bool("selection")) l = UiDoc.Selection.GetElementIds().Select(i => Doc.GetElement(i)).ToList();
             else if (sel.Has("category") || sel.Has("view")) { var c = sel.Has("view") ? new FilteredElementCollector(Doc, ViewNamed(sel.Str("view")).Id) : new FilteredElementCollector(Doc); l = c.WhereElementIsNotElementType(); if (sel.Has("category")) l = c.WherePasses(new ElementMulticategoryFilter(sel.Strings("category").Select(x => Cat(x).Id).ToList())); else if (Doc.IsFamilyDocument) l = l.Where(e => Rfa.Kind(e) != null); else l = l.Where(e => e.Category != null && e.Category.CategoryType == CategoryType.Model && !(e is View)); }
             else throw new AgentException("\"items\" should say which: ids, category, view, from or selection" + (Doc.IsFamilyDocument ? ", or kind, text, within and style" : "") + ".");
             if (sel.Has("family")) l = l.Where(e => Same(Family(e), sel.Str("family"))); if (sel.Has("type")) l = l.Where(e => Same(TypeName(e), sel.Str("type"))); if (sel.Has("level")) { var lv = LevelNamed(sel.Str("level")).Id; l = l.Where(e => LevelOf(e)?.Id == lv); }

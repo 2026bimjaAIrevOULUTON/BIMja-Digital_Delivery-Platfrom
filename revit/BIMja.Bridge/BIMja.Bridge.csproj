@@ -35,6 +35,7 @@
   <ItemGroup>
     <!-- The agent buttons (Agent/): the part shared with the Navisworks and AutoCAD add-ins, and the list of actions a chat reads. -->
     <Compile Include="../../agent/core/**/*.cs" LinkBase="Agent/core" />
+    <Compile Include="../../agent/script/host/*.cs" LinkBase="Agent/script" />
     <EmbeddedResource Include="../../agent/actions/revit.json" LogicalName="actions.revit.json" />
   </ItemGroup>
   <ItemGroup>

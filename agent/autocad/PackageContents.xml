@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tells AutoCAD to load BIMja: %APPDATA%\Autodesk\ApplicationPlugins\BIMjaAutoCAD.bundle. Not for AutoCAD LT. -->
-<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application" Name="BIMja for AutoCAD" Description="The BIMja tab: Task Context, Task Run, Agent Control and MCP Control Centre" AppVersion="1.8.2" Author="BIMja" ProductCode="{6C0C7C1E-52D5-4C0A-9B5E-2F7A3B1D4E60}" UpgradeCode="{B1E0A8D2-3F64-4D7B-8C11-90A6D5E2F371}">
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="AutoCAD" ProductType="Application" Name="BIMja for AutoCAD" Description="The BIMja tab: Task Context, Task Run, Agent Control and MCP Control Centre" AppVersion="1.9.0" Author="BIMja" ProductCode="{6C0C7C1E-52D5-4C0A-9B5E-2F7A3B1D4E60}" UpgradeCode="{B1E0A8D2-3F64-4D7B-8C11-90A6D5E2F371}">
   <CompanyDetails Name="BIMja" />
   <Components Description="BIMja for AutoCAD 2024">
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R24.3" SeriesMax="R24.3" />
-    <ComponentEntry AppName="BIMja" Version="1.8.2" ModuleName="./Contents/2024/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
+    <ComponentEntry AppName="BIMja" Version="1.9.0" ModuleName="./Contents/2024/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
       <Commands GroupName="BIMJA"><Command Local="BIMJATASKCONTEXT" Global="BIMJATASKCONTEXT" /><Command Local="BIMJATASKRUN" Global="BIMJATASKRUN" /><Command Local="BIMJAAGENTCONTROL" Global="BIMJAAGENTCONTROL" /><Command Local="BIMJAMCPCENTRE" Global="BIMJAMCPCENTRE" /><Command Local="BIMJATAB" Global="BIMJATAB" /></Commands>
     </ComponentEntry>
   </Components>
   <Components Description="BIMja for AutoCAD 2025">
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R25.0" SeriesMax="R25.1" />
-    <ComponentEntry AppName="BIMja" Version="1.8.2" ModuleName="./Contents/2025/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
+    <ComponentEntry AppName="BIMja" Version="1.9.0" ModuleName="./Contents/2025/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
       <Commands GroupName="BIMJA"><Command Local="BIMJATASKCONTEXT" Global="BIMJATASKCONTEXT" /><Command Local="BIMJATASKRUN" Global="BIMJATASKRUN" /><Command Local="BIMJAAGENTCONTROL" Global="BIMJAAGENTCONTROL" /><Command Local="BIMJAMCPCENTRE" Global="BIMJAMCPCENTRE" /><Command Local="BIMJATAB" Global="BIMJATAB" /></Commands>
     </ComponentEntry>
   </Components>
   <Components Description="BIMja for AutoCAD 2027">
     <RuntimeRequirements OS="Win64" Platform="AutoCAD*" SeriesMin="R26.0" SeriesMax="R26.0" />
-    <ComponentEntry AppName="BIMja" Version="1.8.2" ModuleName="./Contents/2027/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
+    <ComponentEntry AppName="BIMja" Version="1.9.0" ModuleName="./Contents/2027/BIMja.Agent.AutoCAD.dll" AppType=".Net" LoadOnAutoCADStartup="True" LoadOnCommandInvocation="True">
       <Commands GroupName="BIMJA"><Command Local="BIMJATASKCONTEXT" Global="BIMJATASKCONTEXT" /><Command Local="BIMJATASKRUN" Global="BIMJATASKRUN" /><Command Local="BIMJAAGENTCONTROL" Global="BIMJAAGENTCONTROL" /><Command Local="BIMJAMCPCENTRE" Global="BIMJAMCPCENTRE" /><Command Local="BIMJATAB" Global="BIMJATAB" /></Commands>
     </ComponentEntry>
   </Components>

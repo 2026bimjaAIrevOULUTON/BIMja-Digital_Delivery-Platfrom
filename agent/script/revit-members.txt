@@ -1,0 +1,1203 @@
+# Revit API names a script may use, of the years 2025, 2026, 2027. Names only; agent/script/Rules.cs decides about each overload.
+# Made with: dotnet run -c Release -f net10.0 --project tests/script -- names <RevitAPI.dll> ...   Look at "looked" and "refused" and at the changes here before you keep it.
+Creation.AreaCreationData: - .ctor TagPoint
+Creation.Document: - NewArea NewAreaBoundaryConditions NewAreaBoundaryLine NewAreaTag NewAreas NewCrossFitting NewCurtainSystem NewCurtainSystem2 NewElbowFitting NewExtrusionRoof NewFamilyInstance NewFascia NewFlexDuct NewFlexPipe NewFootPrintRoof NewGutter NewLineBoundaryConditions NewMechanicalSystem NewOpening NewPipingSystem NewPointBoundaryConditions NewRoom NewRoomBoundaryLines NewRoomTag NewRooms2 NewSlabEdge NewSpace NewSpaceBoundaryLines NewSpaceTag NewSpaces2 NewSpotCoordinate NewSpotElevation NewTakeoffFitting NewTeeFitting NewTransitionFitting NewUnionFitting NewZone
+Creation.FamilyInstanceCreationData: - .ctor Axis RotateAngle
+Creation.FamilyItemFactory: - NewAngularDimension NewArcLengthDimension NewBlend NewControl NewCurveByPoints NewDiameterDimension NewExtrusion NewExtrusionForm NewFormByCap NewFormByThickenSingleSurface NewLinearDimension NewLoftForm NewModelText NewOpening NewRadialDimension NewReferencePoint NewRevolution NewRevolveForms NewSweep NewSweptBlend NewSweptBlendForm NewSymbolicCurve
+Creation.ItemFactoryBase: - NewAlignment NewDetailCurve NewDetailCurveArray NewDimension NewFamilyInstance NewFamilyInstances2 NewGroup NewModelCurve NewModelCurveArray NewReferencePlane NewReferencePlane2 PlaceGroup
+DB.APIObject: - Dispose IsReadOnly
+DB.AdaptiveComponentFamilyUtils: - GetNumberOfAdaptivePoints GetNumberOfPlacementPoints GetNumberOfShapeHandlePoints GetPlacementNumber GetPointConstraintType GetPointOrientationType IsAdaptiveComponentFamily IsAdaptivePlacementPoint IsAdaptivePoint IsAdaptiveShapeHandlePoint MakeAdaptivePoint SetPlacementNumber SetPointConstraintType SetPointOrientationType
+DB.AdaptiveComponentInstanceUtils: - CreateAdaptiveComponentInstance GetInstancePlacementPointElementRefIds GetInstancePointElementRefIds GetInstanceShapeHandlePointElementRefIds HasAdaptiveFamilySymbol IsAdaptiveComponentInstance IsAdaptiveFamilySymbol IsInstanceFlipped MoveAdaptiveComponentInstance SetInstanceFlipped
+DB.AddInId: - .ctor Dispose GetAddInName GetAddInNameFromDocument GetGUID IsValidObject RevitApplicationId
+DB.AlphanumericRevisionSettings: - .ctor Dispose GetSequence IsEqual IsValid IsValidObject Prefix SetSequence Suffix
+DB.Analysis.AnalysisDisplayColorEntry: - .ctor Color Dispose HasValue IsEqual IsValidObject Value
+DB.Analysis.AnalysisDisplayColorSettings: - .ctor AreIntermediateColorsValid ColorSettingsType Colors Dispose GetIntermediateColors IsEqual IsValidObject MaxColor MinColor SetIntermediateColors
+DB.Analysis.AnalysisDisplayColoredSurfaceSettings: - .ctor Dispose GridColor GridLineWeight IsEqual IsValidObject ShowContourLines ShowGridLines Transparency
+DB.Analysis.AnalysisDisplayDeformedShapeSettings: - .ctor Dispose GridColor GridLineWeight IsEqual IsValidObject Rounding ShowContourLines ShowGridLines TextLabelType TextTypeId Transparency
+DB.Analysis.AnalysisDisplayDiagramSettings: - .ctor Dispose FenceType IsEqual IsValidObject OutlineColor OutlineLineWeight Rounding TextLabelType TextTypeId Transparency
+DB.Analysis.AnalysisDisplayLegend: - Height
+DB.Analysis.AnalysisDisplayLegendSettings: - .ctor ColorRangeHeight ColorRangeWidth Dispose HeadingTextTypeId IsEqual IsValidObject NumberForScale NumberOfSteps Rounding ScaleHeight ShowDataDescription ShowDataName ShowLegend ShowUnits TextTypeId
+DB.Analysis.AnalysisDisplayMarkersAndTextSettings: - .ctor Dispose IsEqual IsValidObject MarkerSize MarkerType Rounding TextLabelType TextTypeId
+DB.Analysis.AnalysisDisplayStyle: - CreateAnalysisDisplayStyle FindByName GetColorSettings GetColoredSurfaceSettings GetDeformedShapeSettings GetDiagramSettings GetElements GetLegendSettings GetMarkersAndTextSettings GetVectorSettings HasColoredSurfaceSettings HasDeformedShapeSettings HasDiagramSettings HasMarkersAndTextSettings HasVectorSettings IsNameUnique IsTextTypeIdValid SetColorSettings SetColoredSurfaceSettings SetDeformedShapeSettings SetDiagramSettings SetLegendSettings SetMarkersAndTextSettings SetName SetVectorSettings
+DB.Analysis.AnalysisDisplayVectorSettings: - .ctor ArrowLineWeight ArrowheadScale Dispose IsEqual IsValidObject Rounding TextTypeId VectorOrientation VectorPosition VectorTextType
+DB.Analysis.AnalysisResultSchema: - .ctor AnalysisDisplayStyleId CurrentUnits Description Dispose GetNumberOfUnits GetUnitsMultiplier GetUnitsName IsEqual IsValidObject IsVisible Name Scale SetUnits
+DB.Analysis.BuildingEnvelopeAnalyzer: - Create Dispose GetBoundingElements GetBoundingElementsForSpaceVolume GetCenterPointsForConnectedGridCellsInSpaceVolume IsValidObject
+DB.Analysis.BuildingEnvelopeAnalyzerOptions: - .ctor AnalyzeEnclosedSpaceVolumes Dispose GridCellSize IsValidObject OptimizeGridCellSize
+DB.Analysis.BuildingOperatingDaySchedule: - Create GetValueForHour ScheduleName SetValueForHour
+DB.Analysis.BuildingOperatingYearSchedule: - Create GetScheduleForDay ScheduleName SetScheduleForDay
+DB.Analysis.ConceptualConstructionType: - GetAllConceptualConstructionsForCategory GetFloorOrSlabConstructionType GetGBSId GetOpeningConstructionType GetRoofConstructionType GetShadeConstructionType GetWallConstructionType GetWindowOrSkylightConstructionType IsValidConceptualConstructionId IsValidConceptualConstructionIdForCategory IsValidSubcategoryForMassSurfaceDatas IsValidSurfaceSubcategoryForConstruction MassSurfaceSubCategoryId MaterialId
+DB.Analysis.ConceptualSurfaceType: - DefaultConstructionTypeId GetAllMassSubCategoryIds GetByMassSubCategoryId GetConstructionTypeIds MassSubCategoryId
+DB.Analysis.CriticalPathCollector: - .ctor Dispose GetCalculatedFlow GetCalculatedPressureDrop GetCriticalPathCollectorIterator GetEnumerator IsValidObject ToNetworkSegmentIds
+DB.Analysis.CriticalPathIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.Analysis.EnergyAnalysisConstruction: - Absorptance ConstructionName Description GetMaterialIds HeatTransferCoefficient IsSchematic Roughness ThermalMass ThermalResistance ThermalTransmittance
+DB.Analysis.EnergyAnalysisDetailModel: - BuildingTypeId Create ExportCategory ExportMullions GetAnalyticalOpenings GetAnalyticalShadingSurfaces GetAnalyticalSpaces GetAnalyticalSurfaces GetMainEnergyAnalysisDetailModel IncludeShadingSurfaces SimplifyCurtainSystems Tier TransformModel
+DB.Analysis.EnergyAnalysisDetailModelOptions: - .ctor Dispose EnergyModelType ExportMullions IncludeShadingSurfaces IsValidObject SimplifyCurtainSystems Tier
+DB.Analysis.EnergyAnalysisMaterial: - Density Description MaterialName SpecificHeatCapacity ThermalConductivity ThermalResistance Thickness
+DB.Analysis.EnergyAnalysisOpening: - CADLinkUniqueId CADObjectUniqueId Corner GetAnalyticalSurface GetConstruction GetPolyloop GetPolyloops GetWindowType Height OpeningId OpeningName OpeningType OriginatingElementDescription OriginatingElementId OriginatingElementName Type Width
+DB.Analysis.EnergyAnalysisSpace: - Area CADObjectUniqueId ComposedName Description GetAnalyticalSurfaces GetBoundary GetClosedShell Number SpaceName Volume
+DB.Analysis.EnergyAnalysisSurface: - Azimuth CADLinkUniqueId CADObjectUniqueId Corner GetAdjacentAnalyticalSpace GetAnalyticalOpenings GetAnalyticalSpace GetConstruction GetPolyloop GetPolyloops Height Normal OriginatingElementDescription OriginatingElementId OriginatingElementName SurfaceId SurfaceName SurfaceType Tilt Type Width
+DB.Analysis.EnergyAnalysisWindowType: - Description GetSolarHeatGainCoefficientsForSolarIndicientAngles HeatTransferCoefficient IsSchematic SolarHeatGainCoefficient ThermalTransmittance Transmittance WindowTypeName
+DB.Analysis.EnergyAnalysisZone: - AirChangesPerHour CADObjectUniqueId CoolingAirTemperature CoolingSetPoint DehumidificationSetPoint HeatingAirTemperature HeatingSetPoint HumidificationSetPoint OutsideAirPerArea OutsideAirPerPerson UseAirChangesPerHour UseDehumidificationSetPoint UseHumidificationSetPoint UseOutsideAirPerArea UseOutsideAirPerPerson
+DB.Analysis.EnergyDataSettings: - AnalysisType AnalyticalGridCellSize AnalyticalSpaceResolution AnalyticalSurfaceResolution BuildingConstructionClass BuildingEnvelopeDeterminationMethod BuildingHVACSystem BuildingOperatingSchedule BuildingType BuildingTypeId CheckAnalysisType CheckBuildingConstructionClass CheckBuildingEnvelope CheckBuildingHVACSystem CheckBuildingOperatingSchedule CheckBuildingType CheckConstructionSetElement CheckExportCategory CheckExportComplexity CheckGroundPlane CheckProjectPhase CheckProjectReportType CheckRangeOfPercentageGlazing CheckRangeOfPercentageSkylights CheckRangeOfShadeDepth CheckRangeOfSillHeight CheckRangeOfSkylightWidth CheckRangeOfSliverSpaceTolerance CheckServiceType CoreOffset CreateAnalyticalModel DividePerimeter EnergyModel ExportCategory ExportComplexity ExportDefaults GetBuildingConstructionSetElementId GetEnergyDataSettings GetFromDocument GroundPlane IncludeThermalProperties IsDocumentUsingEnergyDataAnalyticalModel IsExportMullionsEnabled IsExportShadingSurfacesEnabled IsExportSimplifiedCurtainSystemsEnabled IsGlazingShaded OutsideAirChangesRatePerHour OutsideAirPerArea OutsideAirPerPerson PercentageGlazing PercentageSkylights ProjectPhase ProjectReportType ServiceType ShadeDepth SillHeight SkylightWidth SliverSpaceTolerance UseAirChangesPerHour UseCurrentViewOnly UseHeatingCredits UseOutsideAirPerArea UseOutsideAirPerPerson
+DB.Analysis.FieldDomainPoints: - Dispose IsValidObject
+DB.Analysis.FieldDomainPointsByParameter: - .ctor
+DB.Analysis.FieldDomainPointsByUV: - .ctor SetGridCoordinates
+DB.Analysis.FieldDomainPointsByXYZ: - .ctor
+DB.Analysis.FieldValues: - .ctor Dispose IsValidObject
+DB.Analysis.GenericZone: - AddSpaces Area ConvertSpaceBasedToSketchBased Create CreateSketchBased CreateSpaceBased GeometricDefinition GetBoundaries GetDomainData GetSketchId GetSpaceIds LevelOffset OccupiedArea OccupiedVolume Perimeter RemoveSpaces Volume
+DB.Analysis.GenericZoneDomainData: - Dispose IsValidObject
+DB.Analysis.HVACLoadBuildingType: - BuildingTypeName ClosingTime Create IsNameUnique IsValidTime OpeningTime UnoccupiedCoolingSetPoint
+DB.Analysis.HVACLoadSpaceType: - Create IsNameUnique IsPlenum SpaceTypeName
+DB.Analysis.HVACLoadType: - AirChangesPerHour AreaPerPerson CoolingSetPoint DehumidificationSetPoint HeatingSetPoint HumidificationSetPoint LatentHeatGainPerPerson LightingLoadDensity OutdoorAirFlowStandard OutdoorAirPerArea OutdoorAirPerPerson PlenumLighting PowerLoadDensity SensibleHeatGainPerPerson
+DB.Analysis.MEPAnalyticalModelData: - Dispose GetMEPAnalyticalModelData GetNodeById GetNodeByIndex GetNumberOfNodes GetNumberOfSegments GetSegmentById GetSegmentByIndex GetSegmentData IsValidNodeId IsValidObject IsValidSegmentId
+DB.Analysis.MEPAnalyticalNode: - Dispose Id IsFlowBlocked IsFocalNode IsSameNode IsValidObject Location
+DB.Analysis.MEPAnalyticalSegment: - Area Comments DemandFlow Dispose DomainType EndNode GetFlowCharacteristics GetFlowConvergenceCharacteristic GetFlowTransitionCharacteristic GetLossCoefficientOverride GetNetworkSegmentId GetPressureDropOverride GetSegment GetSubelement Id InnerDiameter IsSegmentOverridable IsValidObject OverrideType RevitElementId Roughness SegmentType SetComments SetLossCoefficientOverride SetOverrideType SetPressureDropOverride StartNode
+DB.Analysis.MEPNetworkIterator: - .ctor CurrentElementId Dispose End GetAnalyticalModelData GetAnalyticalNode GetAnalyticalSegment GetOtherAnalyticalNode IsValidObject Next Start SystemClassification SystemId
+DB.Analysis.MEPNetworkSegmentData: - .ctor Coefficient Dispose Flow FlowState FrictionFactor GetDownstreamSegments GetUpstreamSegments IsCriticalPath IsValid IsValidObject PressureDrop RelativeRoughness ReynoldsNumber SectionNumber Velocity VelocityPressure
+DB.Analysis.MEPNetworkSegmentId: - .ctor Dispose ElementId IsValid IsValidObject SegmentId
+DB.Analysis.MassLevelData: - ConceptualConstructionId ConceptualConstructionIsByEnergyData IsEmpty IsMassFamilyInstance IsValidConceptualConstructionTypeElement MaterialId MaterialType NExteriorSurfaceArea NLevelFafArea NLevelPerimeter NVolume OwningMassId StrUsage
+DB.Analysis.MassSurfaceData: - Area CategoryIdForConceptualSurfaceType ConceptualConstructionId GetFaceReferences IsConceptualConstructionByEnergyData IsGlazingShaded IsSlab IsUnderground MassLevelDataId MaterialId MaterialType PercentageGlazing PercentageSkylights ReferenceElementId ShadeDepth SillHeight SkylightWidth SurfaceDataSource
+DB.Analysis.PathOfTravel: - Create CreateMapped CreateMultiple FindEndsOfShortestPaths FindShortestPaths FindStartsOfLongestPathsFromRooms GetCurves GetWaypoints InsertWaypoint IsInRevealObstaclesMode LineStyle PathEnd PathMidpoint PathStart RemoveWaypoint SetRevealObstaclesMode SetWaypoint Update UpdateMultiple
+DB.Analysis.Polyloop: - Centroid ComputeArea Direction Dispose GetPoints IsValidObject
+DB.Analysis.RouteAnalysisSettings: - AnalysisZoneBottomOffset AnalysisZoneTopOffset EnableIgnoredCategoryIds GetExcludedCategoryIds GetIgnoredCategoryIds GetRouteAnalysisSettings IgnoreImports IsLargeGeometryAllowed MinimumLength SetIgnoredCategoryIds
+DB.Analysis.SizingCalculator: - .ctor CalculateSizeByFriction CalculateSizeByVelocity Dispose EquivalentDiameter Friction IsValidObject Velocity
+DB.Analysis.SizingOptions: - .ctor Area Density Diameter Dispose DomainType Height IsValid IsValidObject MaxSize MinSize ProfileType Roughness SetEquivalentHeight SetEquivalentWidth SetNextAvailableSize Viscosity Width
+DB.Analysis.SpatialFieldManager: - AddSpatialFieldPrimitive AllowInteractiveSettings Clear CreateSpatialFieldManager CurrentMeasurement GetLegend GetMaximum GetMinimum GetRegisteredResults GetResultSchema GetSpatialFieldManager IsResultSchemaNameUnique IsTextTypeIdValid LegendPosition LegendShowConfigurationName LegendShowDescription LegendTextTypeId NumberOfMeasurements RegisterResult RemoveSpatialFieldPrimitive ResultsVisibleInView SetMeasurementDescriptions SetMeasurementNames SetResultSchema UpdateSpatialFieldPrimitive UseRangeForAllMeasurements
+DB.Analysis.ValueAtPoint: - .ctor
+DB.Analysis.VectorAtPoint: - .ctor
+DB.Analysis.ViewHVACLoadsReport: - Create IsAnalysisCompleted
+DB.AngularDimension: - Create SetAngularRadius
+DB.AnnotationFamilyUtils: - HasExcludeFromLeaderOutline HasLeaderSnapReference IsExcludedFromLeaderOutline IsLeaderSnapReference SetIsExcludedFromLeaderOutline SetIsLeaderSnapReference
+DB.AnnotationLabel: - GetParameterFormatting UseNonBreakingSpaces
+DB.AnnotationLabelParameterFormatting: - Dispose GetParameterDefinition IsValidObject LeadingLineBreak LeadingSpaces Prefix SampleText Suffix
+DB.AnnotationMultipleAlignmentUtils: - Dispose ElementSupportsMultiAlign GetAnnotationCenter GetAnnotationOutlineWithoutLeaders IsValidObject MoveWithAnchoredLeaders
+DB.AnnotationSymbol: - AnnotationSymbolType GetLeaders addLeader duplicate removeLeader
+DB.AnnotationSymbolType: -
+DB.AppearanceAssetElement: - Duplicate GetAppearanceAssetElementByName
+DB.Arc: - Center Create Normal Radius XDirection YDirection
+DB.ArcLengthDimension: - Create
+DB.Architecture.BalusterInfo: - BalusterFamilyId BaseOffset BaseReferenceName Dispose DistanceFromPreviousOrSpace GetReferenceNameForHost GetReferenceNameForTopRail IsValidObject Name Offset TopOffset TopReferenceName
+DB.Architecture.BalusterPattern: - BreakPattern Dispose DistributionJustification DuplicateBaluster EndSpace ExcessLengthFillBalusterId ExcessLengthFillSpacing GetBaluster GetBalusterCount IsValidObject Length PatternAngle RemoveBaluster
+DB.Architecture.BalusterPlacement: - BalusterPattern BalusterPerTreadFamilyId BalusterPerTreadNumber Dispose IsValidObject PostPattern UseBalusterPerTreadOnStairs
+DB.Architecture.BuildingPad: - AssociatedTopographySurfaceId Create GetBoundary HostId SetBoundary
+DB.Architecture.ContinuousRail: - GetEndExtensionPath GetPath GetStartExtensionPath GetSupports HostRailingId Length
+DB.Architecture.ContinuousRailType: - DefaultJoinOption EndOrTopExtensionLength EndOrTopExtensionStyle EndOrTopTermination FilletRadius HandClearance ProfileId Projection StartOrBottomExtensionLength StartOrBottomExtensionStyle StartOrBottomTermination Transition
+DB.Architecture.CutMarkType: - CutLineAngle CutLineDistance CutLineExtension CutLineType CutMarkSymbol CutMarkSymbolSize
+DB.Architecture.Fascia: - AddSegment FasciaType
+DB.Architecture.FasciaType: -
+DB.Architecture.Gutter: - AddSegment GutterType
+DB.Architecture.GutterType: -
+DB.Architecture.HandRail: -
+DB.Architecture.HandRailType: - Height SupportJustification SupportLayout SupportNumber SupportSpacing SupportTypeId
+DB.Architecture.MultistoryStairs: - ActualTreadDepth CanConnectLevel CanDisconnectLevel ConnectLevels Create DisconnectLevels GetAllConnectedLevels GetAllStairsIds GetStairsOnLevel GetStairsPlacementLevels IsAcceptableForMultistoryStairs IsPinned Pin StandardStairsId Unpin
+DB.Architecture.NonContinuousRailInfo: - Dispose Height IsValidNonContinuousRailHeight IsValidNonContinuousRailMaterial IsValidNonContinuousRailName IsValidNonContinuousRailProfile IsValidObject MaterialId Name Offset ProfileId
+DB.Architecture.NonContinuousRailStructure: - AddNonContinuousRail Dispose GetNonContinuousRail GetNonContinuousRailCount IsValidNonContinuousRailProfile IsValidObject RemoveNonContinuousRail
+DB.Architecture.NumberSystemType: -
+DB.Architecture.PostPattern: - CornerPost CornerPostAngle CornerPostCondition Dispose EndPost IsValidObject StartPost
+DB.Architecture.Railing: - CanReset Create Flip Flipped GetHandRails GetMultistoryStairsPlacementLevels GetPath GetSubelementOnLevel HasHost HostId IsDefault IsValidHostForNewRailing IsValidPathForRailing RailingCanBeHostedByElement RemoveHost Reset ResetSupportPosition SetMultistoryStairsPlacementLevels SetPath TopRail
+DB.Architecture.RailingType: - BalusterPlacement PrimaryHandRailPosition PrimaryHandrailHeight PrimaryHandrailLateralOffset PrimaryHandrailType RailStructure SecondaryHandRailPosition SecondaryHandrailHeight SecondaryHandrailLateralOffset SecondaryHandrailType TopRailHeight TopRailType
+DB.Architecture.Room: - BaseOffset ClosedShell IsPointInRoom LimitOffset UnboundedHeight Unplace UpperLimit Volume
+DB.Architecture.RoomFilter: - .ctor
+DB.Architecture.RoomTag: - IsInRoom Room RoomTagType TaggedLocalRoomId TaggedRoomId
+DB.Architecture.RoomTagFilter: - .ctor
+DB.Architecture.RoomTagType: -
+DB.Architecture.SiteSubRegion: - Create Dispose GetBoundary HostId IsValidBoundary IsValidObject SetBoundary TopographySurface
+DB.Architecture.Stairs: - ActualRiserHeight ActualRisersNumber ActualTreadDepth ActualTreadsNumber BaseElevation DesiredRisersNumber GetAssociatedRailings GetStairsLandings GetStairsRuns GetStairsSupports Height IsByComponent IsInEditMode MultistoryStairsId NumberOfStories TopElevation
+DB.Architecture.StairsComponentConnection: - ConnectionType Dispose ElementId IsValidObject PeerConnectionType PeerElementId
+DB.Architecture.StairsLanding: - BaseElevation CanCreateAutomaticLanding CreateAutomaticLanding CreateSketchedLanding CreateSketchedLandingWithSlopeData GetAllSupports GetConnections GetFootprintBoundary GetStairs GetStairsPath IsAutomaticLanding SetSketchedLandingBoundaryAndPath Thickness
+DB.Architecture.StairsLandingType: - IsMonolithic Thickness
+DB.Architecture.StairsPath: - CanCreateOnMultistoryStairs Create CreateOnMultistoryStairs DownText DownTextOffset ShowDownText ShowUpText StairsId StairsPathOffset TextOrientation UpText UpTextOffset
+DB.Architecture.StairsPathType: - ArrowheadTypeId DistanceToCutMark DrawForEachRun EndAtRiser FullStepArrow LineShapeAtCorner ShowArrowheadToCutMark StairsPathDirection StartExtension StartFromRiser StartSymbolTypeId
+DB.Architecture.StairsRun: - ActualRisersNumber ActualRunWidth ActualTreadsNumber BaseElevation BeginsWithRiser CreateSketchedRun CreateSketchedRunWithSlopeData CreateSpiralRun CreateStraightRun EndsWithRiser ExtensionBelowRiserBase ExtensionBelowTreadBase GetAllSupports GetConnections GetFootprintBoundary GetLeftSupports GetNumberSystemReference GetRightSupports GetStairs GetStairsPath Height LocationLineJustification SetLocationPathForSpiralRun SetLocationPathForStraightRun StairsRunStyle TopElevation
+DB.Architecture.StairsRunType: - HasRisers HasTreads IsMonolithic IsSlanted MaterialId NosingLength NosingProfile RiserProfile RiserThickness RiserToTreadConnect StructuralDepth TotalDepth TreadNosingPosition TreadProfile TreadThickness UndersideSurfaceStyle
+DB.Architecture.StairsType: - ConstructionMethod EndConnectionType HasMiddleSupports LandingType LeftLateralOffset LeftSideSupportType MaxRiserHeight MiddleSupportType MiddleSupportsNumber MinRunWidth MinTreadDepth NotchExtension NotchHorizontalGap NotchThickness NotchVerticalGap RightLateralOffset RightSideSupportType RunType
+DB.Architecture.TopRail: -
+DB.Architecture.TopRailType: -
+DB.Architecture.TopographySurface: - AddPoints ArePointsDistinct ArePointsEditable AsSiteSubRegion AssociatedBuildingPadId ChangePointElevation ChangePointsElevation ContainsPoint Create DeletePoints FindPoints GetBoundaryPoints GetHostedSubRegionIds GetInteriorPoints GetPoints IsAssociatedWithBuildingPad IsBoundaryPoint IsSiteSubRegion IsValidFaceSet IsValidRegion MaterialId MovePoint MovePoints
+DB.Area: - AreaScheme IsGrossInterior
+DB.AreaFilter: - .ctor
+DB.AreaScheme: - IsGrossBuildingArea
+DB.AreaTag: - Area AreaTagType
+DB.AreaTagFilter: - .ctor
+DB.AreaTagType: -
+DB.AreaVolumeSettings: - ComputeVolumes GetAreaVolumeSettings GetSpatialElementBoundaryLocation SetSpatialElementBoundaryLocation
+DB.AssemblyCodeTable: - GetAssemblyCodeTable
+DB.AssemblyDifference: - Dispose IsValidObject
+DB.AssemblyDifferenceConfiguration: -
+DB.AssemblyDifferenceMemberCount: - Count1 Count2
+DB.AssemblyDifferenceMemberDifference: - MemberDifference MemberId1 MemberId2
+DB.AssemblyDifferenceNamingCategory: - NamingCategoryId1 NamingCategoryId2
+DB.AssemblyDifferenceNone: -
+DB.AssemblyInstance: - AddMemberIds AllowsAssemblyViewCreation AreElementsValidForAssembly AssemblyTypeName CanRemoveElementsFromAssembly CompareAssemblyInstances Create Disassemble GetCenter GetMemberIds GetTransform IsMember IsValidNamingCategory Location NamingCategoryId PlaceInstance RemoveMemberIds SetMemberIds SetTransform
+DB.AssemblyMemberDifference: - Dispose IsValidObject
+DB.AssemblyMemberDifferentCategory: - CategoryId1 CategoryId2
+DB.AssemblyMemberDifferentGeometry: -
+DB.AssemblyMemberDifferentParameters: -
+DB.AssemblyMemberDifferentType: - TypeId1 TypeId2
+DB.AssemblyType: -
+DB.AssemblyViewUtils: - AcquireAssemblyViews Create3DOrthographic CreateDetailSection CreateMaterialTakeoff CreatePartList CreateSheet CreateSingleCategorySchedule
+DB.BRepBuilder: - .ctor AddCoEdge AddEdge AddFace AddLoop AllowRemovalOfProblematicFaces CanAddGeometry Finish FinishFace FinishLoop GetResult IsPermittedSurfaceType IsResultAvailable IsValidEdgeId IsValidFaceId IsValidLoopId IsValidPersistentIdsMap RemovedSomeFaces SetAllowShortEdges SetFaceMaterialId
+DB.BRepBuilderEdgeGeometry: - Create Dispose IsValidObject
+DB.BRepBuilderGeometryId: - .ctor Dispose InvalidGeometryId IsValidObject
+DB.BRepBuilderPersistentIds: - .ctor AddSubTag Dispose IsAssociatedBRepBuilderValid IsBRepBuilderGeometryIdFaceOrEdge IsValidBRepBuilderGeometryIdForNewCorrespondence IsValidExternalGeometryIdForNewCorrespondence IsValidObject
+DB.BRepBuilderSurfaceGeometry: - Create CreateNURBSSurface Dispose IsValidObject
+DB.BackgroundSettings: - Dispose IsValidObject
+DB.BarTypeDiameterOptions: - .ctor BarMassPerUnitLength BarModelDiameter BarNominalDiameter Dispose IsValidObject StandardBendDiameter StandardHookBendDiameter StirrupTieBendDiameter
+DB.BaseArray: - GetCopiedMemberIds GetOriginalMemberIds Label Name NumMembers
+DB.BasePoint: - Clipped GetProjectBasePoint GetSurveyPoint IsShared Position SharedPosition
+DB.BeamSystem: - BeamBelongsTo BeamSystemType BeamType Create Direction DropBeamSystem Elevation GetBeamIds LayoutRule Level Profile
+DB.BeamSystemType: -
+DB.Binding: -
+DB.BindingMap: - Clear Contains Erase Insert Item ReInsert Remove get_Item set_Item
+DB.Blend: - BottomOffset BottomProfile BottomSketch GetVertexConnectionMap SetVertexConnectionMap TopOffset TopProfile TopSketch
+DB.BooleanOperationsUtils: - CutWithHalfSpace CutWithHalfSpaceModifyingOriginalSolid Dispose ExecuteBooleanOperation ExecuteBooleanOperationModifyingOriginalSolid IsValidObject
+DB.BoundarySegment: - Dispose ElementId GetCurve IsValidObject LinkElementId
+DB.BoundaryValidation: - Dispose IsValidBoundaryOnSketchPlane IsValidBoundaryOnView IsValidHorizontalBoundary IsValidObject
+DB.BoundingBoxContainsPointFilter: - .ctor Point Tolerance
+DB.BoundingBoxIntersectsFilter: - .ctor GetBoundingBox Tolerance
+DB.BoundingBoxIsInsideFilter: - .ctor GetBoundingBox Tolerance
+DB.BoundingBoxUV: - .ctor Bounds Dispose IsSet Max Min get_Bounds
+DB.BoundingBoxXYZ: - .ctor BoundEnabled Bounds Enabled IsSet Max MaxEnabled Min MinEnabled Transform get_BoundEnabled get_Bounds get_MaxEnabled get_MinEnabled set_BoundEnabled set_Bounds set_MaxEnabled set_MinEnabled
+DB.BrowserOrganization: - AreFiltersSatisfied GetCurrentBrowserOrganizationForPanelSchedules GetCurrentBrowserOrganizationForSchedules GetCurrentBrowserOrganizationForSheets GetCurrentBrowserOrganizationForViews GetFolderItems GetSortingParameterIdPath SortingOrder SortingParameterId Type
+DB.BuildingPadType: - CreateDefault ThermalProperties
+DB.CADLinkType: -
+DB.CameraInfo: - Dispose FarDistance HorizontalExtent IsPerspective IsPespective IsValidObject NearDistance RightOffset TargetDistance UpOffset VerticalExtent
+DB.Categories: - Contains ForwardIterator GetEnumerator Insert IsEmpty Item NewSubcategory ReverseIterator Size get_Item set_Item
+DB.Category: - AllowsBoundParameters AllowsVisibilityControl BuiltInCategory CanAddSubcategory CategoryType GetBuiltInCategory GetBuiltInCategoryDisciplines GetBuiltInCategoryTypeId GetCategory GetGraphicsStyle GetHashCode GetLinePatternId GetLineWeight HasMaterialQuantities Id IsBuiltInCategory IsBuiltInCategoryValid IsCuttable IsTagCategory IsValid IsVisibleInUI LineColor Material Name Parent SetLinePatternId SetLineWeight SubCategories Visible get_AllowsVisibilityControl get_Visible set_Visible
+DB.CategoryNameMap: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.CategoryNameMapIterator: - .ctor Current Key MoveNext Reset
+DB.CategorySet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.CategorySetIterator: - .ctor Current MoveNext Reset
+DB.Ceiling: - Create GetCeilingGridLines SketchId
+DB.CeilingAndFloor: -
+DB.CeilingType: - ThermalProperties
+DB.ChangeType: - ConcatenateChangeTypes Contains Dispose IsIdentical IsValidObject
+DB.City: - Latitude Longitude Name TimeZone WeatherStation
+DB.CitySet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.CitySetIterator: - .ctor Current MoveNext Reset
+DB.ClassificationEntry: - .ctor CategoryId Description HasBadCategoryId HasBadLevel HasInvalidKey Level
+DB.ClosestPointsPairBetweenTwoCurves: - .ctor Dispose Distance IsValidObject ParameterOnFirstCurve ParameterOnSecondCurve XYZPointOnFirstCurve XYZPointOnSecondCurve
+DB.Color: - .ctor Blue Green InvalidColorValue IsValid Red
+DB.ColorBackgroundSettings: - Color
+DB.ColorFillLegend: - ColorFillCategoryId Create GetColumnWidths Height Origin SetColumnWidths
+DB.ColorFillScheme: - AddEntry AreEntriesConsistentWithScheme AreaSchemeId CanDefineByRange CanRemoveEntry CanUpdateEntry CategoryId Duplicate GetEntries GetFormatOptions GetSupportedParameterIds IsByRange IsEntryConsistentWithScheme IsLinkedFilesIncluded IsValidParameterDefinitionId IsValidSchemeName ParameterDefinition RemoveEntry SetEntries SetFormatOptions SortEntries StorageType Title UpdateEntry
+DB.ColorFillSchemeEntry: - .ctor CanSetValue Caption Color Dispose FillPatternId GetDoubleValue GetElementIdValue GetIntegerValue GetStringValue IsInUse IsValidObject IsVisible SetDoubleValue SetElementIdValue SetIntegerValue SetStringValue StorageType
+DB.ColorWithTransparency: - .ctor Dispose GetBlue GetColor GetGreen GetRed GetTransparency IsValidObject SetBlue SetColor SetGreen SetRed SetTransparency
+DB.ColumnAttachment: - AddColumnAttachment AttachOffset BaseOrTop CutStyle Dispose GetColumnAttachment IsValidColumn IsValidObject IsValidTarget Justification RemoveColumnAttachment SetJustification TargetId
+DB.CombinableElement: - Combinations
+DB.CombinableElementArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.CombinableElementArrayIterator: - .ctor Current MoveNext Reset
+DB.ComponentRepeater: - CanElementBeRepeated DefaultFamilyType DimensionCount GetEnumerator IsTypeValidForRepeater RemoveRepeaters RepeatElements
+DB.ComponentRepeaterIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.ComponentRepeaterSlot: - FamilyType IsDefault IsEmpty IsTypeValidForSlot MakeDefault MakeEmpty
+DB.CompoundStructure: - AddWallSweep AssociateRegionWithLayer CanLayerBeStructuralMaterial CanLayerBeVariable CanLayerWidthBeNonZero CanSplitAndMergeRegionsBeUsed ChangeRegionWidth ClearWallSweeps CreateSimpleCompoundStructure CreateSingleLayerCompoundStructure CutoffHeight DeleteLayer Dispose EndCap FindEnclosingRegionAndSegments GetAdjacentRegions GetCoreBoundaryLayerIndex GetDeckEmbeddingType GetDeckProfileId GetExtendableRegionIds GetFirstCoreLayerIndex GetLastCoreLayerIndex GetLayerAssociatedToRegion GetLayerFunction GetLayerPriority GetLayerWidth GetLayers GetMaterialId GetMinimumLayerThickness GetNumberOfShellLayers GetOffsetForLocationLine GetPreviousNonZeroLayerIndex GetRegionEnvelope GetRegionIds GetRegionsAlongLevel GetRegionsAssociatedToLayer GetSegmentCoordinate GetSegmentEndPoints GetSegmentIds GetSegmentOrientation GetSimpleCompoundStructure GetWallSweepsInfo GetWidth HasStructuralDeck IsCoreLayer IsEmpty IsEqual IsLayerValid IsRectangularRegion IsSimpleRegion IsStructuralDeck IsValid IsValidLayerPriority IsValidObject IsValidRegionId IsValidSampleHeight IsValidSegmentId IsVerticallyCompound IsVerticallyHomogeneous LayerCount MergeRegionsAdjacentToSegment MinimumSampleHeight OpeningWrapping ParticipatesInWrapping RemoveWallSweep ResetAllLayersPriorities ResetLayerPriority SampleHeight SetDeckEmbeddingType SetDeckProfileId SetExtendableRegionIds SetLayer SetLayerFunction SetLayerPriority SetLayerWidth SetLayers SetMaterialId SetNumberOfShellLayers SetParticipatesInWrapping SplitRegion StructuralMaterialIndex VariableLayerIndex
+DB.CompoundStructureLayer: - .ctor DeckEmbeddingType DeckProfileId Dispose Function IsValidObject LayerCapFlag LayerId LayerPriority MaterialId Width
+DB.ConicalFace: - Axis HalfAngle Origin Radius get_Radius
+DB.ConicalSurface: - Axis Create GetFrameOfReference HalfAngle IsValidConeAngle Origin XDir YDir
+DB.ConnectionValidationInfo: - .ctor Dispose GetWarning IsValidObject IsValidWarningIndex ManyWarnings
+DB.ConnectionValidationWarning: - .ctor Dispose GetParts IsValidObject Reason Resolution
+DB.Connector: - AllRefs AllowsSlopeAdjustments Angle AssignedDuctFlowConfiguration AssignedDuctLossMethod AssignedFixtureUnits AssignedFlow AssignedFlowDirection AssignedFlowFactor AssignedKCoefficient AssignedLossCoefficient AssignedPipeFlowConfiguration AssignedPipeLossMethod AssignedPressureDrop Coefficient ConnectTo ConnectorManager ConnectorType CoordinateSystem Demand Description Direction DisconnectFrom Dispose Domain DuctSystemType ElectricalSystemType EngagementLength Flow GasketLength GetMEPConnectorInfo Height Id IsConnected IsConnectedTo IsMovable IsValidObject MEPSystem Origin Owner PipeSystemType PressureDrop Radius Shape Utility VelocityPressure Width
+DB.ConnectorElement: - AssignAsPrimary ChangeHostReference CoordinateSystem CreateCableTrayConnector CreateConduitConnector CreateDuctConnector CreateElectricalConnector CreatePipeConnector Direction Domain FlipDirection GetLinkedConnectorElement Height IsPrimary IsSystemClassificationValid Origin Radius SetLinkedConnectorElement Shape SystemClassification Width
+DB.ConnectorManager: - Connectors Dispose IsValidObject Lookup Owner UnusedConnectors
+DB.ConnectorSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.ConnectorSetIterator: - .ctor Current MoveNext Reset
+DB.Construction: - Id Name
+DB.ContentNode: - GetTransform
+DB.ContourSetting: - AddContourRange AddSingleContour DisableItem Dispose EnableItem GetContourSettingItems GetItemIndex IsItemEnabled IsValidObject RemoveItem
+DB.ContourSettingItem: - Dispose IsValidObject Start Step Stop SubCategoryId Type
+DB.Control: - Origin Shape View
+DB.CopyPasteOptions: - .ctor Dispose IsValidObject
+DB.CurtainCell: - CurveLoops PlanarizedCurveLoops
+DB.CurtainGrid: - AddGridLine ChangePanelType GetCell GetCurtainCells GetMullionIds GetPanel GetPanelIds GetUGridLineIds GetUnlockedMullionIds GetUnlockedPanelIds GetVGridLineIds Grid1Angle Grid1Justification Grid1Offset Grid2Angle Grid2Justification Grid2Offset NumPanels NumULines NumVLines
+DB.CurtainGridLine: - AddAllSegments AddMullions AddSegment AllSegmentCurves ExistingSegmentCurves FullCurve IsUGridLine Lock RemoveSegment SkippedSegmentCurves
+DB.CurtainGridSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.CurtainGridSetIterator: - .ctor Current MoveNext Reset
+DB.CurtainSystem: - AddCurtainGrid CurtainGrids CurtainSystemType RemoveCurtainGrid
+DB.CurtainSystemBase: -
+DB.CurtainSystemType: -
+DB.Curve: - ApproximateLength Clone ComputeClosestPoints ComputeDerivatives ComputeNormalizedParameter ComputeRawParameter CreateOffset CreateReversed CreateTransformed Distance Evaluate GetEndParameter GetEndPoint GetEndPointReference Intersect IsBound IsClosed IsCyclic IsInside Length MakeBound MakeUnbound Period Project Reference SetGraphicsStyleId Tessellate
+DB.CurveArrArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.CurveArrArrayIterator: - .ctor Current MoveNext Reset
+DB.CurveArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.CurveArrayIterator: - .ctor Current MoveNext Reset
+DB.CurveByPoints: - GetPoints GetVisibility IsReferenceLine ReferenceType SetPoints SetVisibility SketchPlane SortPoints Subcategory Visible
+DB.CurveByPointsArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.CurveByPointsArrayIterator: - .ctor Current MoveNext Reset
+DB.CurveByPointsUtils: - AddCurvesToFaceRegion CreateArcThroughPoints CreateRectangle Dispose GetFaceRegions GetHostFace GetProjectionType GetSketchOnSurface IsValidObject SetProjectionType SetSketchOnSurface ValidateCurveElementIdArrayForFaceRegions
+DB.CurveElement: - CenterPointReference CreateAreaBasedLoadBoundaryLine CreateAreaBasedLoadBoundaryLines CurveElementType GeometryCurve GetAdjoinedCurveElements GetAreaBasedLoadBoundaryLineData GetLineStyleIds GetTangentLock HasTangentJoin HasTangentLocks IsAdjoinedCurveElement LineStyle SetGeometryCurve SetSketchPlaneAndCurve SetTangentLock SketchPlane SupportsTangentLocks
+DB.CurveElementFilter: - .ctor CurveElementType
+DB.CurveExtents: - Dispose EndParameter IsValidObject StartParameter
+DB.CurveIntersectResult: - Dispose GetOverlaps IsValidObject Result
+DB.CurveLoop: - .ctor Append Create CreateViaCopy CreateViaOffset CreateViaThicken CreateViaTransform Dispose Flip GetCurveLoopIterator GetEnumerator GetExactLength GetPlane GetRectangularHeight GetRectangularWidth HasPlane IsCounterclockwise IsOpen IsRectangular IsValidObject NumberOfCurves Transform
+DB.CurveLoopIterator: - Current Dispose IsValidObject MoveNext Reset
+DB.CurveLoopsProfile: - Profile
+DB.CurveNode: - GetCurve
+DB.CurveOverlapPoint: - Dispose FirstParameter IsValidObject Point SecondParameter Type
+DB.CurveUV: - As3DCurveInXYPlane ComputeDerivatives Create Dispose Evaluate GetEndParameter IsBound IsValidObject Transform
+DB.CustomFieldData: - DefaultRowHeightOnSheet Dispose FieldName FieldTooltip GetCustomFieldId GetCustomFieldProperties IsValidObject SetCustomFieldProperties ValidateCustomFieldProperties
+DB.CylindricalFace: - Axis Origin Radius get_Radius
+DB.CylindricalHelix: - BasePoint Create Height IsRightHanded Pitch Radius XVector YVector ZVector
+DB.CylindricalSurface: - Axis Create GetFrameOfReference Origin Radius XDir YDir
+DB.DatumPlane: - AddLeader CanBeVisibleInView GetCurvesInView GetDatumExtentTypeInView GetLeader GetPropagationViews HasBubbleInView HideBubbleInView IsBubbleVisibleInView IsCurveValidInView IsLeaderValid Maximize3DExtents PropagateToViews SetCurveInView SetDatumExtentType SetLeader ShowBubbleInView
+DB.DefaultDivideSettings: - GetDefaultDivideSettings GetSurfaceDistance GetSurfaceLayout GetSurfaceNumber PathDistance PathLayout PathMeasurementType PathNumber SetSurfaceDistance SetSurfaceLayout SetSurfaceNumber
+DB.Definition: - GetDataType GetGroupTypeId Name
+DB.DefinitionBindingMap: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.DefinitionBindingMapIterator: - .ctor Current Key MoveNext Reset
+DB.DeleteElements: - Create
+DB.DeleteWorksetSettings: - .ctor DeleteWorksetOption Dispose IsValidObject WorksetId
+DB.DesignOption: - GetActiveDesignOptionId IsPrimary
+DB.DetailArc: -
+DB.DetailCurve: -
+DB.DetailCurveArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.DetailCurveArrayIterator: - .ctor Current MoveNext Reset
+DB.DetailElementOrderUtils: - AreDetailElements BringForward BringToFront GetDrawOrderForDetails IsDetailElement SendBackward SendToBack
+DB.DetailEllipse: -
+DB.DetailLine: -
+DB.DetailNurbSpline: -
+DB.Dimension: - Above AreReferencesAvailable AreSegmentsEqual Below Curve DimensionShape DimensionType FamilyLabel HasLeader HasOneSegment IsLocked IsTextPositionAdjustable IsValid LeaderEndPosition Name NumberOfSegments Origin Prefix References ResetTextPosition Segments Suffix TextPosition Value ValueOverride ValueString View
+DB.DimensionEqualityLabelFormatting: - .ctor Dispose GetFormatOptions IsValidFormatOptions IsValidObject LabelType LeadingSpaces Prefix SetFormatOptions Suffix
+DB.DimensionSegment: - Above Below IsLocked IsTextPositionAdjustable LeaderEndPosition Origin Prefix ResetTextPosition Suffix TextPosition Value ValueOverride ValueString
+DB.DimensionSegmentArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.DimensionSegmentArrayIterator: - .ctor Current MoveNext Reset
+DB.DimensionType: - AlternateUnits AlternateUnitsPrefix AlternateUnitsSuffix CanHaveEqualityFormula CanHaveOrdinateDimensionSetting GetAlternateUnitsFormatOptions GetEqualityFormula GetOrdinateDimensionSetting GetSpecTypeId GetUnitsFormatOptions Prefix SetAlternateUnitsFormatOptions SetEqualityFormula SetOrdinateDimensionSetting SetUnitsFormatOptions StyleType Suffix
+DB.DirectShape: - AddExternallyTaggedGeometry AddReferenceCurve AddReferencePlane AddReferencePoint AppendShape ApplicationDataId ApplicationId AreOptionsValid AreOptionsValidForTransientDirectShape AreValidDirectShapeReferenceOptions CanCreateParts CreateElement CreateElementInstance CreateGeometryInstance GetExternallyTaggedGeometry GetExternallyTaggedReference GetOptions HasExternalGeometry HasExternallyTaggedReference IsSupportedDocument IsValidCategoryId IsValidGeometry IsValidReferenceCurve IsValidReferencePlaneBoundingBoxUV IsValidShape IsValidTypeId IsValidUsage RemoveAllReferenceObjects RemoveExternallyTaggedGeometry RemoveReferenceObject ResetExternallyTaggedGeometry SetName SetOptions SetShape SetTypeId TypeId UpdateExternallyTaggedGeometry
+DB.DirectShapeLibrary: - AddDefinition AddDefinitionType Contains ContainsType Dispose FindDefinition FindDefinitionType GetDirectShapeLibrary IsValidObject Reset
+DB.DirectShapeOptions: - Dispose IsValidObject ReferencingOption RoomBoundingOption
+DB.DirectShapeReferenceOptions: - .ctor Dispose GetExternalGeometryId IsValidExternalGeometryId IsValidObject IsValidReferenceName Name SetExternalGeometryId
+DB.DirectShapeType: - AddExternallyTaggedGeometry AddReferenceCurve AddReferencePlane AddReferencePoint AppendShape AreOptionsValid AreValidDirectShapeReferenceOptions CanChangeFamilyName CanCreateParts Create GetExternallyTaggedGeometry GetExternallyTaggedReference GetOptions HasExternalGeometry HasExternallyTaggedReference IsValidReferenceCurve IsValidReferencePlaneBoundingBoxUV IsValidShape IsValidUsage RemoveAllReferenceObjects RemoveExternallyTaggedGeometry RemoveReferenceObject ResetExternallyTaggedGeometry SetFamilyName SetOptions SetShape UpdateExternallyTaggedGeometry UserAssignability
+DB.DirectShapeTypeOptions: - .ctor AllowDuplicateNames Dispose IsEqualTo IsValid IsValidObject
+DB.DisableAnalyticalModelCB: -
+DB.DisplacementElement: - CanCategoryBeDisplaced CanElementsBeAddedToDisplacementSet CanElementsBeDisplaced Create GetAbsoluteDisplacement GetAdditionalElementsToDisplace GetChildren GetDisplacedElementIds GetDisplacedElementIdsFromAllChildren GetDisplacementElementId GetDisplacementElementIds GetRelativeDisplacement IsAllowedAsDisplacedElement IsElementDisplacedInView IsNotEmpty IsValidAsParentInView ParentId RemoveDisplacedElement ResetDisplacedElements SetDisplacedElementIds SetRelativeDisplacement
+DB.DisplacementPath: - AncestorIdx Create IsValidParam IsValidReference PathStyle SetAnchorPoint
+DB.DividedPath: - AreCurveReferencesConnected BeginningIndent Create DisplayNodeNumbers DisplayNodes DisplayReferenceCurves Distance EndIndent FixedNumberOfPoints Flip Flipped GetIntersectingElements IsClosedLoop IsCurveReferenceValid IsCyclical IsIntersectorValidForCreation IsIntersectorValidForDividedPath IsValidBeginningIndent IsValidEndIndent IsValidFixedNumberOfPoints IsValidMeasurementType IsValidSpacingRuleJustification IsValidSpacingRuleLayout MaximumDistance MeasurementType MinimumDistance NumberOfPoints SeparateReferencesIntoConnectedReferences SetIntersectingElements SpacingRuleJustification SpacingRuleLayout TotalPathLength
+DB.DividedSurface: - AddIntersectionElement AllGridRotation BorderTile CanBeDivided CanBeIntersectionElement ComponentRotation Create GetAllIntersectionElements GetDividedSurfaceForReference GetGridNodeLocation GetGridNodeReference GetGridNodeUV GetGridSegmentReference GetReferencesWithDividedSurfaces GetTileFamilyInstance GetTileReference Host HostReference IsComponentFlipped IsComponentMirrored IsSeedNode NumberOfUGridlines NumberOfVGridlines RemoveAllIntersectionElements RemoveIntersectionElement UPatternIndent USpacingRule VPatternIndent VSpacingRule
+DB.Document: - ActiveProjectLocation ActiveView AutoJoinElements CanEnableWorksharing CombineElements ConvertDetailToModelCurves ConvertModelToDetailCurves ConvertModelToSymbolicCurves ConvertSymbolicToModelCurves Create CreationGUID Delete DisplayUnitSystem Equals FamilyCreate FamilyManager GetActiveEditMode GetAllUnusedElements GetChangedElements GetDefaultElementTypeId GetDefaultFamilyTypeId GetDocumentPreviewSettings GetDocumentVersion GetElement GetHashCode GetHubId GetPaintedMaterial GetProjectId GetRoomAtPoint GetSpaceAtPoint GetSubelement GetTypeOfStorage GetUnits GetUnusedElements GetWarnings GetWorksetId GetWorksetTable HasAllChangesFromCentral IsBackgroundCalculationInProgress IsDefaultElementTypeIdValid IsDefaultFamilyTypeIdValid IsDetached IsFamilyDocument IsInEditMode IsLinked IsModelInCloud IsModifiable IsModified IsPainted IsReadOnly IsReadOnlyFile IsValidObject IsValidVersionGUID IsWorkshared MassDisplayTemporaryOverride MullionTypes OwnerFamily Paint PanelTypes ParameterBindings PathName Phases PlanTopologies PlanTopology ProjectInformation ProjectLocations ReactionsAreUpToDate Regenerate RemovePaint ResetSharedCoordinates SeparateElements SetDefaultElementTypeId SetDefaultFamilyTypeId SetUnits Settings SiteLocation Title TypeOfStorage UnpostFailure WorksharingCentralGUID get_PlanTopologies get_PlanTopology get_TypeOfStorage
+DB.DocumentDifference: - AreDeletedElementIdsAvailable Dispose GetCreatedElementIds GetDeletedElementIds GetModifiedElementIds IsValidObject
+DB.DocumentPreviewSettings: - Dispose ForceViewUpdate IsValidObject IsViewIdValidForPreview IsViewUpdateForced PreviewViewId
+DB.DocumentValidation: - CanDeleteElement
+DB.DocumentVersion: - Dispose IsEqual IsValidObject NumberOfSaves VersionGUID
+DB.DoubleArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.DoubleArrayIterator: - .ctor Current MoveNext Reset
+DB.DoubleParameterValue: - .ctor Value
+DB.DuplicateTypeNamesHandlerArgs: - Dispose GetTypeIds IsValidObject
+DB.Edge: - ApproximateLength AsCurve AsCurveFollowingFace ComputeDerivatives Evaluate EvaluateOnFace GetCurveUV GetEndPointReference GetFace IsFlippedOnFace Reference Tessellate TessellateOnFace
+DB.EdgeArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.EdgeArrayArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.EdgeArrayArrayIterator: - .ctor Current MoveNext Reset
+DB.EdgeArrayIterator: - .ctor Current MoveNext Reset
+DB.EdgeEndPoint: - .ctor Dispose Edge Equals Evaluate Index IsValidObject
+DB.Electrical.AnalyticalBusData: - CurrentRating TotalConnectedCurrent Voltage
+DB.Electrical.AnalyticalDistributionNodePropertyData: - ConnectedPhases Dispose IsValidObject NumberOfPhases
+DB.Electrical.AnalyticalEquipmentLoadData: - ApparentLoad Current LoadClassification LoadSet LoadType PhasesNumber PowerFactor PowerFactorState TrueLoad Voltage
+DB.Electrical.AnalyticalPowerDistributableNodeData: - AssignedPhasesNumber AssignedVoltage DistributionSystem GetAllAvailableConnectedPhasesOnDownstream GetApparentPerPhaseResults GetConnectedPhasesOnDownstream GetDemandPerPhaseResults SetConnectedPhasesOnDownstream
+DB.Electrical.AnalyticalPowerSourceData: - ApparentPowerRating TotalConnectedCurrent Voltage
+DB.Electrical.AnalyticalTransferSwitchData: - CurrentRating TotalConnectedCurrent Voltage
+DB.Electrical.AnalyticalTransformerData: - ApparentPowerRating SecondaryDistributionSystem
+DB.Electrical.AreaBasedLoadBoundaryLineData: - BottomLevelId Dispose GetLevelIdsInRange IsElevationWithinRange IsLevelWithinRange IsValidObject TopLevelId
+DB.Electrical.AreaBasedLoadData: - AddElectricalLoadArea ApparentLoad ApparentPowerDensity AreaBasedLoadType CanConnectToUpstreamNode CanDisconnectFromUpstreamNode ConnectToUpstreamNode ConnectedPhases Current DisconnectFromUpstreamNode GetElectricalLoadAreas GetUpstreamNodeId LoadClassification LoadDensity LoadType PhasesNumber PowerFactor PowerFactorState RemoveElectricalLoadArea TrueLoad Voltage
+DB.Electrical.AreaBasedLoadType: - ApparentPowerDensity Create LoadClassification LoadDensity PowerFactor PowerFactorState
+DB.Electrical.CableSize: - Comments Create Dispose Duplicate GetCableSize GetCableSizeIdByName GetCableSizeIds GroundConductorSize HotConductorSize Id IsValidObject Name NeutralConductorSize NumberOfGroundConductors NumberOfHotConductors NumberOfNeutralConductors NumberOfOtherConductors OtherConductorSize
+DB.Electrical.CableTray: - Create CurveNormal GetShapeType IsValidCableTrayType IsValidRungSpace RungSpace
+DB.Electrical.CableTrayConduitBase: - IsValidEndPoints IsValidLevelId IsWithFitting RunId
+DB.Electrical.CableTrayConduitRunBase: - Length
+DB.Electrical.CableTrayRun: -
+DB.Electrical.CableTraySettings: - ConnectorSeparator FittingAnnotationSize GetCableTraySettings RiseDropAnnotationSize SizeSeparator SizeSuffix UseAnnotationScaleForSingleLineFittings
+DB.Electrical.CableTraySizeIterator: - Current Dispose GetCurrent HasCurrent IsDone IsValidObject MoveNext Reset
+DB.Electrical.CableTraySizes: - AddSize ClearAll Contains GetCableTraySizes GetCableTraySizesIterator GetEnumerator GetSizeCount RemoveSize
+DB.Electrical.CableTrayType: - BendMultiplier IsValidBendMultiplier IsWithFitting ShapeType
+DB.Electrical.CableType: - ConductorMaterial CoreType Create Duplicate GetCableTypeId GetCableTypeIds GetUsableCableSizeIds InsulationMaterial IsCableSizeUsable SetCableSizeUsable TemperatureRating
+DB.Electrical.CircuitNamingScheme: - Create GetCombinedParameters IsNameUnique IsValidCombinedParameters SetCombinedParameters
+DB.Electrical.CircuitNamingSchemeSettings: - CircuitNamingSchemeId GetCircuitNamingSchemeSettings IsValidCircuitNamingSchemeId
+DB.Electrical.ConductorMaterial: - Create Dispose GetConductorMaterial GetConductorMaterialIdByName GetConductorMaterialIds Id IsValidObject Name
+DB.Electrical.ConductorSize: - Create Diameter Dispose GetConductorSize GetConductorSizeIdByName GetConductorSizeIds Id IsValidObject Name
+DB.Electrical.Conduit: - Create IsValidConduitType
+DB.Electrical.ConduitRun: -
+DB.Electrical.ConduitSettings: - ConnectorSeparator FittingAnnotationSize GetConduitSettings RiseDropAnnotationSize SizePrefix SizeSuffix UseAnnotationScaleForSingleLineFittings
+DB.Electrical.ConduitSize: - .ctor BendRadius Dispose InnerDiameter IsValidObject NominalDiameter OuterDiameter UsedInSizeLists UsedInSizing
+DB.Electrical.ConduitSizeIterator: - Current Dispose GetCurrent HasCurrent IsDone IsValidObject MoveNext Reset
+DB.Electrical.ConduitSizeSettingIterator: - Current Dispose HasCurrent IsDone IsValidObject MoveNext Reset
+DB.Electrical.ConduitSizeSettings: - AddSize CreateConduitStandardTypeFromExisingStandardType DoesConduitStandardTypeExist GetConduitSizeSettings GetConduitSizeSettingsIterator GetEnumerator GetSizeCount RemoveConduitStandardType RemoveSize
+DB.Electrical.ConduitSizes: - Contains Count Dispose GetConduitSizesIterator GetEnumerator IsValidObject
+DB.Electrical.ConduitType: - IsWithFitting
+DB.Electrical.CorrectionFactor: - Factor GetTemperature
+DB.Electrical.CorrectionFactorSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.CorrectionFactorSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.DistributionSysType: - ElectricalPhase ElectricalPhaseConfiguration HighLegPhase IsInUse NumWires VoltageLineToGround VoltageLineToLine
+DB.Electrical.DistributionSysTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.DistributionSysTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.ElectricalAnalyticalLoadSet: - Create GetLoadIds QuantityOnStandBy TotalQuantity
+DB.Electrical.ElectricalAnalyticalNode: - CanConnectToUpstreamNode CanDisconnectFromUpstreamNode ConnectToUpstreamNode Create DisconnectFromUpstreamNode GetAllDownstreamLoadIds GetAnalyticalPropertyData GetDownstreamNodeIds GetUpstreamNodeIds NodeType TotalLoad
+DB.Electrical.ElectricalDemandFactorDefinition: - .ctor AddValue AdditionalLoad ClearValues Create GetApplicableDemandFactor GetValues GetValuesCount IncludeAdditionalLoad RemoveValue RuleType SetValues
+DB.Electrical.ElectricalDemandFactorValue: - .ctor Dispose Factor IsValidObject MaxRange MinRange SetMaxRangeToUnlimited
+DB.Electrical.ElectricalEquipment: - CircuitNamingSchemeId DistributionSystem GetCircuitNamingSchemeType IsSwitchboard IsValidCircuitNamingSchemeId IsValidDistributionSystem MaxNumberOfCircuits SetCircuitNamingSchemeType
+DB.Electrical.ElectricalLoadAreaData: - CreateElectricalLoadAreas GetAreaBasedLoadIds HasCircuitsWithoutElectricalLoadAreas
+DB.Electrical.ElectricalLoadClassification: - Abbreviation ActualElectricalLoadLabel Create DemandFactorId LoadSummaryDemandFactorLabel Motor Other PanelConnectedCurrentLabel PanelConnectedLabel PanelEstimatedCurrentLabel PanelEstimatedLabel SpaceLoadClass Spare
+DB.Electrical.ElectricalPerPhaseData: - CurrentPhaseA CurrentPhaseB CurrentPhaseC Dispose IsValidObject
+DB.Electrical.ElectricalSetting: - AddDistributionSysType AddVoltageType AddWireMaterialType AddWireType CircuitLoadCalculationMethod CircuitNamePhaseA CircuitNamePhaseB CircuitNamePhaseC CircuitPathOffset CircuitRating CircuitSequence DistributionSysTypes GetCircuitNamingSchemeSettings GetElectricalSettings GetSpecificFittingAngleStatus GetSpecificFittingAngles IsValidSpecificFittingAngle RemoveDistributionSysType RemoveVoltageType RemoveWireMaterialType RemoveWireType SetSpecificFittingAngleStatus VoltageTypes WireConduitTypes WireMaterialTypes WireTypes
+DB.Electrical.ElectricalSystem: - AddToCircuit ApparentCurrent ApparentCurrentPhaseA ApparentCurrentPhaseB ApparentCurrentPhaseC ApparentLoad ApparentLoadPhaseA ApparentLoadPhaseB ApparentLoadPhaseC BalancedLoad CableSize CableType CircuitConnectionType CircuitNamingIndex CircuitNumber CircuitPathMode CircuitType Create DisconnectPanel Frame GetCircuitPath GroundConductorSize GroundConductorsNumber HasCustomCircuitPath HasPathOffset HotConductorSize HotConductorsNumber IsBasePanelFeedThroughLugsOccupied IsCircuitPathValid Length LoadClassificationAbbreviations LoadClassifications LoadName NeutralConductorSize NeutralConductorsNumber NewWires OtherConductorSize OtherConductorsNumber PanelName PathOffset PhaseLabel PolesNumber PowerFactor PowerFactorState Rating RemoveFromCircuit RunsNumber SelectPanel SetCircuitPath SlotIndex StartSlot SystemType TrueCurrent TrueCurrentPhaseA TrueCurrentPhaseB TrueCurrentPhaseC TrueLoad TrueLoadPhaseA TrueLoadPhaseB TrueLoadPhaseC Voltage VoltageDrop Ways WireSizeString WireType
+DB.Electrical.GroundConductorSize: - Ampacity ConductorSize MaterialBelongTo
+DB.Electrical.GroundConductorSizeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.GroundConductorSizeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.InsulationMaterial: - Create Dispose GetInsulationMaterial GetInsulationMaterialIdByName GetInsulationMaterialIds Id IsValidObject Name
+DB.Electrical.InsulationType: - IsInUse Name
+DB.Electrical.InsulationTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.InsulationTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.LightingDevice: -
+DB.Electrical.LightingFixture: -
+DB.Electrical.PanelScheduleData: - AddLoadClassification BodyShowsVerticalHeaders BorderAroundSchedule BorderAroundSections GetLoadClassifications GetNumberOfCircuitRows IsAutoShadingForLoadDisplay IsFooterSectionHidden IsHeaderSectionHidden IsPanelSinglePhase IsSummarySectionHidden IsSymmetric IsUnusedPhaseHidden NumberOfSlots PanelConfiguration PhaseLoadType PhasesAsCurrents RemoveLoadClassification ScheduleType SetBorderAroundSchedule SetBorderAroundSections SetLoadClassifications ShowCircuitNumberOnOneRowForMultiphaseCircuits ShowMultipleRowsForMultiphaseCircuits ShowSlotFromDeviceInsteadOfTemplate SummaryShowsGroups SummaryShowsOnlyConnectedLoads SummaryShowsVerticalHeaders UpdateCircuitTableForInstance UpdateCircuitTableForTemplate UpdateIsSectionHidden UpdateLoadSummary UpdateVerticalHeadersInSection
+DB.Electrical.PanelScheduleSheetInstance: - Create GetSchedule Origin ScheduleId SplitSegment
+DB.Electrical.PanelScheduleTemplate: - CopyFrom Create GetPanelScheduleType GetSectionData GetTableData HasSameType IsBranchPanelSchedule IsDataPanelSchedule IsDefault IsSwitchboardSchedule IsValidPanelConfiguration IsValidType SetTableData
+DB.Electrical.PanelScheduleView: - AddSpace AddSpare CanMoveSlotTo CreateInstanceView GenerateInstanceFromTemplate GetApparentPhaseValue GetCellsBySlotNumber GetCircuitByCell GetCircuitIdByCell GetCombinedParamValue GetLoadClassificationConnectedCurrent GetLoadClassificationConnectedLoad GetLoadClassificationDemandCurrent GetLoadClassificationDemandFactor GetLoadClassificationDemandLoad GetLoadClassificationId GetLoadClassificationName GetLoadClassificationParamValue GetPanel GetParamValue GetSectionData GetSlotNumberByCell GetSpareCurrentValue GetSpareLoadValue GetTableData GetTemplate IsCellInPhaseLoads IsColumnInLoadSummary IsPanelScheduleTemplate IsRowInCircuitTable IsSlotGrouped IsSlotLocked IsSpace IsSpare MoveSlotTo RemoveSpace RemoveSpare RenumberIndexes SetLockSlot SetParamValue SetSpareCurrentValue SetSpareLoadValue SwitchPhases
+DB.Electrical.TemperatureRating: - Create Dispose GetTemperatureRating GetTemperatureRatingIdByName GetTemperatureRatingIds Id IsValidObject Name
+DB.Electrical.TemperatureRatingType: - AddCorrectionFactor AddInsulationType AddWireSize CorrectionFactors InsulationTypes IsInUse MaterialType Name RemoveCorrectionFactor RemoveInsulationType RemoveWireSize WireSizes
+DB.Electrical.TemperatureRatingTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.TemperatureRatingTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.VoltageType: - ActualValue IsInUse MaxValue MinValue SetVoltageValue
+DB.Electrical.VoltageTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.VoltageTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.Wire: - AppendVertex AreVertexPointsValid ConnectTo Create GetMEPSystems GetVertex GroundConductorNum HotConductorNum InsertVertex IsVertexPointValid NeutralConductorNum NumberOfVertices RemoveVertex SetVertex WiringType
+DB.Electrical.WireConduitType: - Name
+DB.Electrical.WireConduitTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.WireConduitTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.WireMaterialType: - AddGroundConductorSize AddTemperatureRatingType GroundConductorSizes IsInUse Name RemoveGroundConductorSize RemoveTemperatureRatingType TemperatureRatings
+DB.Electrical.WireMaterialTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.WireMaterialTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.WireSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.WireSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.WireSize: - Ampacity Diameter InUse Size
+DB.Electrical.WireSizeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.WireSizeSetIterator: - .ctor Current MoveNext Reset
+DB.Electrical.WireType: - Conduit Insulation IsInUse MaxSize NeutralMultiplier NeutralRequired NeutralSize TemperatureRating WireMaterial
+DB.Electrical.WireTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Electrical.WireTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Element: - ArePhasesModifiable AssemblyInstanceId BoundingBox CanBeHidden CanBeLocked CanDeleteSubelement CanHaveTypeAssigned Category ChangeTypeId CreatedPhaseId DeleteSubelement DeleteSubelements DemolishedPhaseId DesignOption Dispose Document EvaluateAllParameterValues EvaluateParameterValues Geometry GetChangeTypeAny GetChangeTypeElementAddition GetChangeTypeElementDeletion GetChangeTypeGeometry GetChangeTypeParameter GetDependentElements GetGeneratingElementIds GetGeometryObjectFromReference GetMaterialArea GetMaterialIds GetMaterialVolume GetMonitoredLinkElementIds GetMonitoredLocalElementIds GetOrderedParameters GetParameter GetParameterFormatOptions GetParameters GetPhaseStatus GetSubelements GetTypeId GetValidTypes GroupId HasPhases Id IsCreatedPhaseOrderValid IsDemolishedPhaseOrderValid IsExternalFileReference IsHidden IsModifiable IsMonitoringLinkElement IsMonitoringLocalElement IsPhaseCreatedValid IsPhaseDemolishedValid IsTransient IsValidObject IsValidType LevelId Location LookupParameter Name OwnerViewId Parameter Parameters ParametersMap Pinned UniqueId VersionGuid ViewSpecific WorksetId get_BoundingBox get_Geometry get_Parameter
+DB.ElementArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ElementArrayIterator: - .ctor Current MoveNext Reset
+DB.ElementBinding: - Categories
+DB.ElementCategoryFilter: - .ctor CategoryId
+DB.ElementClassFilter: - .ctor GetElementClass
+DB.ElementDesignOptionFilter: - .ctor DesignOptionId
+DB.ElementFilter: - Dispose Inverted IsValidObject PassesFilter
+DB.ElementId: - .ctor Compare CompareTo Equals GetHashCode IntegerValue InvalidElementId Parse ToString TryParse Value op_Equality op_GreaterThan op_GreaterThanOrEqual op_Inequality op_LessThan op_LessThanOrEqual
+DB.ElementIdParameterValue: - .ctor Value
+DB.ElementIdSetFilter: - .ctor GetIdsToInclude
+DB.ElementIntersectsElementFilter: - .ctor GetElement
+DB.ElementIntersectsFilter: - IsCategorySupported IsElementSupported
+DB.ElementIntersectsSolidFilter: - .ctor GetSolid
+DB.ElementIsCurveDrivenFilter: - .ctor
+DB.ElementIsElementTypeFilter: - .ctor
+DB.ElementLevelFilter: - .ctor LevelId
+DB.ElementLogicalFilter: - GetFilters SetFilters
+DB.ElementMulticategoryFilter: - .ctor GetCategoryIds
+DB.ElementMulticlassFilter: - .ctor
+DB.ElementNode: - ElementId LinkInstanceId
+DB.ElementOwnerViewFilter: - .ctor ViewId
+DB.ElementParameterFilter: - .ctor GetRules
+DB.ElementPhaseStatusFilter: - .ctor GetPhaseStatuses PhaseId
+DB.ElementQuickFilter: -
+DB.ElementRecord: - Dispose GetBoundingBox GetCategoryId GetDesignOptionId GetId GetOwnerViewId HasBoundingBox IsAnElementType IsCurveDriven IsValidObject WorksetId
+DB.ElementSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.ElementSetIterator: - .ctor Current MoveNext Reset
+DB.ElementSlowFilter: -
+DB.ElementStructuralTypeFilter: - .ctor StructuralType
+DB.ElementTransformUtils: - CanMirrorElement CanMirrorElements CopyElement CopyElements GetTransformFromViewToView MirrorElement MirrorElements MoveElement MoveElements RotateElement RotateElements
+DB.ElementType: - CanBeCopied CanBeDeleted CanBeRenamed Duplicate FamilyName GetSimilarTypes IsSimilarType IsValidDefaultFamilyType Name
+DB.ElementWorksetFilter: - .ctor WorksetId
+DB.ElevationMarker: - CreateElevation CreateElevationMarker CreateReferenceElevation CreateReferenceElevationMarker CurrentViewCount GetViewId HasElevations IsAvailableIndex IsReference MaximumViewCount
+DB.Ellipse: - Center CreateCurve Normal RadiusX RadiusY XDirection YDirection
+DB.EmbodiedCarbonAsset: - .ctor CarbonCoefficient CarbonCoefficientUnitType CategoryId CategoryName Dispose EqualsEmbodiedCarbonOnly IsValidObject Name ProviderId ProviderName
+DB.EvaluatedParameter: - AsValueString Definition Dispose HasValue IsValidObject StorageType Value
+DB.ExclusionFilter: - .ctor GetIdsToExclude
+DB.ExportUtils: - GetExportId GetGBXMLDocumentId GetNurbsSurfaceDataForSurface
+DB.ExternalDefinition: - Description Dispose GUID GetGroupTypeId HideWhenNoValue IsValidObject Name UserModifiable Visible
+DB.ExternalGeometryId: - .ctor Dispose Equals GetHashCode Id IsValidExternalGeometryId IsValidObject op_Equality op_Inequality
+DB.ExternallyTaggedBRep: - GetTaggedGeometry
+DB.ExternallyTaggedGeometryObject: - Dispose ExternalId IsValidObject
+DB.ExternallyTaggedGeometryValidation: - IsNonSolid IsSolid LacksSubnodes
+DB.ExternallyTaggedNonBRep: - .ctor SetUsage
+DB.ExternallyTaggedNonBReps: - .ctor Add CanAddExternallyTaggedNonBRep Dispose IsValidObject
+DB.Extrusion: - EndOffset Sketch StartOffset
+DB.ExtrusionAnalyzer: - CalculateFaceAlignment Create Dispose EndParameter ExtrusionDirection GetExtrusionBase IsValidObject StartParameter
+DB.ExtrusionRoof: - CurtainGrids GetProfile
+DB.Face: - Area ComputeDerivatives ComputeNormal ComputeSecondDerivatives EdgeLoops Evaluate GetBoundingBox GetEdgesAsCurveLoops GetRegions GetSurface HasRegions Intersect IsCyclic IsInside IsTwoSided MaterialElementId OrientationMatchesSurfaceOrientation Period Project Reference Triangulate get_IsCyclic get_Period
+DB.FaceArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.FaceArrayIterator: - .ctor Current MoveNext Reset
+DB.FaceDetailNode: - GetInstanceTransform GetLinkTransform LineProperties
+DB.FaceEdgeNode: - GetFaceEdge
+DB.FaceNode: - GetFace
+DB.FaceSecondDerivatives: - Dispose IsValidObject MixedDerivative UUDerivative VVDerivative
+DB.FaceSilhouetteNode: - GetFace
+DB.FaceSplitter: - GetBoundaries SplitElementId
+DB.FaceToposolid: - Create GetReferencedFaces SetFaceReferences UpdateToFace
+DB.FaceWall: - Create IsValidFaceReferenceForFaceWall IsWallTypeValidForFaceWall
+DB.FacetingUtils: - ConvertTrianglesToQuads
+DB.FailureDefinitionId: - .ctor op_Equality op_Inequality
+DB.FailureMessage: - .ctor AddResolution Dispose GetAdditionalElements GetDefaultResolutionCaption GetDescriptionText GetFailingElements GetFailureDefinitionId GetSeverity HasResolutionOfType HasResolutions IsValidObject SetAdditionalElement SetAdditionalElements SetFailingElement SetFailingElements
+DB.FailureMessageAccessor: - CloneFailureMessage Dispose GetAdditionalElementIds GetCurrentResolutionType GetDefaultResolutionCaption GetDescriptionText GetFailingElementIds GetFailureDefinitionId GetNumberOfResolutions GetSeverity HasResolutionOfType HasResolutions IsValidObject SetCurrentResolutionType ShouldMergeWithMessage
+DB.FailureMessageKey: - .ctor Dispose Equals GetHashCode IsEqual IsValid IsValidObject op_Equality op_Inequality
+DB.FailureResolution: - Dispose IsValidObject
+DB.Family: - CanHaveStructuralSection CanLoadFamilies CurtainPanelHorizontalSpacing CurtainPanelTilePattern CurtainPanelVerticalSpacing FamilyCategory FamilyCategoryId FamilyPlacementType GetFamilySymbolIds GetFamilyTypeParameterValues HasLargeSketches IsAppropriateCategoryId IsConceptualMassFamily IsCurtainPanelFamily IsEditable IsInPlace IsOwnerFamily IsParametric IsUserCreated ShowSpatialElementCalculationPoint StructuralCodeName StructuralFamilyNameKey StructuralMaterialType StructuralSectionShape
+DB.FamilyElementVisibility: - .ctor IsShownInCoarse IsShownInFine IsShownInFrontBack IsShownInLeftRight IsShownInMedium IsShownInPlanRCPCut IsShownInTopBottom IsShownOnlyWhenCut VisibilityType
+DB.FamilyInstance: - AddCoping CanFlipFacing CanFlipHand CanFlipWorkPlane CanRotate CanSplit FacingFlipped FacingOrientation FlipFromToRoom FromRoom GetCopingIds GetFamilyPointPlacementReferences GetOriginalGeometry GetReferenceByName GetReferenceName GetReferenceType GetReferences GetSpatialElementCalculationPoint GetSpatialElementFromToCalculationPoints GetSubComponentIds GetSweptProfile HandFlipped HandOrientation HasModifiedGeometry HasSpatialElementCalculationPoint HasSpatialElementFromToCalculationPoints HasSweptProfile Host HostFace HostParameter Invisible IsSlantedColumn IsWorkPlaneFlipped Location MEPModel Mirrored RemoveCoping Room SetCopingIds Space Split StructuralMaterialId StructuralMaterialType StructuralType StructuralUsage SuperComponent Symbol ToRoom flipFacing flipHand get_FromRoom get_Room get_Space get_ToRoom rotate
+DB.FamilyInstanceFilter: - .ctor FamilySymbolId
+DB.FamilyManager: - AddParameter AssociateElementParameterToFamilyParameter CanElementParameterBeAssociated CurrentType DeleteCurrentType GetAssociatedFamilyParameter GetParameter GetParameters IsParameterLockable IsParameterLocked IsUserAssignableParameterGroup MakeInstance MakeNonReporting MakeReporting MakeType NewType Parameter Parameters RemoveParameter RenameCurrentType RenameParameter ReorderParameters ReplaceParameter Set SetDescription SetFormula SetParameterLocked SetValueString SortParameters Types get_Parameter
+DB.FamilyParameter: - AssociatedParameters CanAssignFormula Definition Formula GUID GetUnitTypeId Id IsDeterminedByFormula IsInstance IsReadOnly IsReporting IsShared StorageType UserModifiable
+DB.FamilyParameterSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.FamilyParameterSetIterator: - .ctor Current MoveNext Reset
+DB.FamilyPointLocation: - GetLocation IsValidObject Name
+DB.FamilyPointPlacementReference: - Location Name PointReference
+DB.FamilySizeTable: - AsValueString Dispose GetColumnHeader IsValidColumnIndex IsValidObject NumberOfColumns NumberOfRows
+DB.FamilySizeTableColumn: - Dispose GetSpecTypeId GetUnitTypeId IsValidObject Name
+DB.FamilySizeTableManager: - CreateFamilySizeTableManager Dispose GetAllSizeTableNames GetFamilySizeTableManager GetSizeTable HasSizeTable IsValidObject NumberOfSizeTables RemoveSizeTable
+DB.FamilySymbol: - Activate CanHaveStructuralSection Family GetFamilyPointLocations GetStructuralSection GetThermalProperties HasThermalProperties IsActive Origin SetStructuralSection SetThermalProperties StructuralMaterialType
+DB.FamilySymbolFilter: - .ctor FamilyId
+DB.FamilySymbolProfile: - Angle IsFlipped Profile XOffset YOffset
+DB.FamilyThermalProperties: - .ctor AnalyticConstructionName AnalyticConstructionTypeId Dispose Find HeatTransferCoefficient IsValid IsValidObject SolarHeatGainCoefficient ThermalResistance ThermalTransmittance VisualLightTransmittance
+DB.FamilyType: - AsDouble AsElementId AsInteger AsString AsValueString HasValue Name
+DB.FamilyTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.FamilyTypeSetIterator: - .ctor Current MoveNext Reset
+DB.FamilyUtils: - ConvertFamilyToFaceHostBased FamilyCanConvertToFaceHostBased GetProfileSymbols
+DB.FillGrid: - .ctor Angle CalculateLengthPerArea CalculateLinesPerLength CalculateStrokesPerArea Dispose GetHatchingDirection GetPointLineZone GetSegmentDirection GetSegments IsEqual IsValidObject Offset Origin SetSegments Shift
+DB.FillPattern: - .ctor Dispose ExpandDots GetFillGrid GetFillGrids GridCount HostOrientation IsEqual IsSolidFill IsValidObject LengthPerArea LinesPerLength Name SetFillGrid SetFillGrids StrokesPerArea Target
+DB.FillPatternElement: - Create GetFillPattern GetFillPatternElementByName SetFillPattern
+DB.FilledRegion: - Create CreateMaskingRegion GetBoundaries GetValidLineStyleIdsForFilledRegion IsMasking IsValidFilledRegionTypeId IsValidLineStyleIdForFilledRegion SetLineStyleId
+DB.FilledRegionType: - BackgroundPatternColor BackgroundPatternId ForegroundPatternColor ForegroundPatternId IsMasking IsValidBackgroundPatternId IsValidFillPatternId IsValidForegroundPatternId IsValidLineWeight IsValidMasking IsValidSolidFillPatternId LineWeight
+DB.FilterCategoryRule: - .ctor AllCategoriesFilterable GetCategories SetCategories
+DB.FilterDoubleRule: - .ctor Epsilon RuleValue
+DB.FilterElement: - IsNameUnique
+DB.FilterElementIdRule: - .ctor RuleValue UsesLevelFiltering
+DB.FilterGlobalParameterAssociationRule: - .ctor RuleValue
+DB.FilterIntegerRule: - .ctor RuleValue
+DB.FilterInverseRule: - .ctor GetInnerRule SetInnerRule
+DB.FilterNumericEquals: - .ctor
+DB.FilterNumericGreater: - .ctor
+DB.FilterNumericGreaterOrEqual: - .ctor
+DB.FilterNumericLess: - .ctor
+DB.FilterNumericLessOrEqual: - .ctor
+DB.FilterNumericRuleEvaluator: - Dispose Evaluate IsValidObject
+DB.FilterNumericValueRule: - GetEvaluator SetEvaluator
+DB.FilterOperatorAndTextString: - Dispose FilterOperatorStr IsValidObject OperatorType
+DB.FilterRule: - Dispose ElementPasses GetRuleParameter IsValidObject
+DB.FilterStringBeginsWith: - .ctor
+DB.FilterStringContains: - .ctor
+DB.FilterStringEndsWith: - .ctor
+DB.FilterStringEquals: - .ctor
+DB.FilterStringGreater: - .ctor
+DB.FilterStringGreaterOrEqual: - .ctor
+DB.FilterStringLess: - .ctor
+DB.FilterStringLessOrEqual: - .ctor
+DB.FilterStringRule: - .ctor GetEvaluator RuleString SetEvaluator
+DB.FilterStringRuleEvaluator: - Dispose Evaluate IsValidObject
+DB.FilterValueRule: -
+DB.FilterableValueProvider: - Dispose GetAssociatedGlobalParameterValue GetDoubleValue GetElementIdValue GetIntegerValue GetStringValue IsDoubleValueSupported IsElementIdValueSupported IsIntegerValueSupported IsStringValueSupported IsValidObject
+DB.FilteredElementCollector: - .ctor ContainedInDesignOption Dispose Excluding FirstElement FirstElementId GetElementCount GetElementIdIterator GetElementIterator GetEnumerator IntersectWith IsValidObject IsViewValidForElementIteration OfCategory OfCategoryId OfClass OwnedByView ToElementIds ToElements UnionWith WhereElementIsCurveDriven WhereElementIsElementType WhereElementIsNotElementType WhereElementIsViewIndependent WherePasses
+DB.FilteredElementIdIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.FilteredElementIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.FilteredWorksetCollector: - .ctor Dispose FirstWorkset FirstWorksetId GetEnumerator GetWorksetIdIterator GetWorksetIterator IsValidObject OfKind ToWorksetIds ToWorksets WherePasses
+DB.FilteredWorksetIdIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.FilteredWorksetIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.Floor: - Create FloorType GetDefaultFloorType GetNormalAtVerticalProjectionPoint GetSlabShapeEditor GetSpanDirectionSymbolIds GetVerticalProjectionPoint SketchId SlabShapeEditor SpanDirectionAngle
+DB.FloorType: - IsFoundationSlab StructuralMaterialId ThermalProperties
+DB.FolderItemInfo: - Dispose ElementId GetGroupingParameterIdPath IsValidObject Name
+DB.FootPrintRoof: - CurtainGrids DefinesSlope ExtendIntoWall GetProfiles Offset Overhang SlopeAngle get_DefinesSlope get_ExtendIntoWall get_Offset get_Overhang get_SlopeAngle set_DefinesSlope set_ExtendIntoWall set_Offset set_Overhang set_SlopeAngle
+DB.ForgeTypeId: - .ctor Clear Dispose Empty Equals GetHashCode IsValidObject NameEquals StrictlyEquals TypeId op_Equality op_Inequality op_LessThan
+DB.Form: - AddEdge AddProfile AreProfilesConstrained BaseOffset CanManipulateProfile CanManipulateSubElement ConstrainProfiles CurveLoopReferencesOnProfile DeleteProfile DeleteSubElement GetControlPoints GetCurvesAndEdgesReference GetPathCurveIndexByCurveReference GetProfileAndCurveLoopIndexFromReference HasOneOrMoreReferenceProfiles HasOpenGeometry IsAutoCreaseEdge IsBeginningFace IsConnectingEdge IsCurveReference IsEdgeReference IsEndFace IsFaceReference IsInXRayMode IsProfileEdge IsReferenceOnlyProfile IsSideFace IsVertexReference MoveProfile MoveSubElement PathCurveCount PathCurveReference ProfileCount ProfileCurveLoopCount Rehost RotateProfile RotateSubElement ScaleProfile ScaleSubElement TopOffset get_CurveLoopReferencesOnProfile get_PathCurveReference get_ProfileCurveLoopCount
+DB.FormArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.FormArrayIterator: - .ctor Current MoveNext Reset
+DB.FormUtils: - CanBeDissolved DissolveForms
+DB.FormatOptions: - .ctor Accuracy CanHaveSymbol CanSuppressLeadingZeros CanSuppressSpaces CanSuppressTrailingZeros CanUsePlusPrefix Dispose GetSymbolTypeId GetUnitTypeId GetValidSymbols IsValidAccuracy IsValidForSpec IsValidObject IsValidSymbol RoundingMethod SetSymbolTypeId SetUnitTypeId SuppressLeadingZeros SuppressSpaces SuppressTrailingZeros UseDefault UseDigitGrouping UsePlusPrefix
+DB.FormatValueOptions: - .ctor AppendUnitSymbol Dispose GetFormatOptions IsValidObject SetFormatOptions
+DB.FormattedText: - .ctor AsTextRange Dispose Find GetAllCapsStatus GetBoldStatus GetIndentLevel GetItalicStatus GetListStartNumber GetListType GetMaximumIndentLevel GetMaximumListStartNumber GetMinimumListStartNumber GetPlainText GetSubscriptStatus GetSuperscriptStatus GetUnderlineStatus IsValidObject SetAllCapsStatus SetBoldStatus SetIndentLevel SetItalicStatus SetListStartNumber SetListType SetPlainText SetSubscriptStatus SetSuperscriptStatus SetUnderlineStatus
+DB.FormulaManager: - Dispose Evaluate GetFunctions GetOperators IsValidObject Validate
+DB.Frame: - .ctor BasisX BasisY BasisZ CanDefineRevitGeometry Dispose IsOrthogonal IsOrthonormal IsRightHanded IsValidObject Origin Transform
+DB.FreeFormElement: - CanOffsetFace Create SetFaceOffset UpdateSolidGeometry
+DB.GenericForm: - GetVisibility IsSolid Name SetVisibility Subcategory Visible
+DB.GeomCombination: - AllMembers
+DB.GeomCombinationSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.GeomCombinationSetIterator: - .ctor Current MoveNext Reset
+DB.GeometryCreationUtilities: - CreateBlendGeometry CreateExtrusionGeometry CreateFixedReferenceSweptGeometry CreateLoftGeometry CreateRevolvedGeometry CreateSweptBlendGeometry CreateSweptGeometry
+DB.GeometryElement: - GetBoundingBox GetEnumerator GetTransformed MaterialElement
+DB.GeometryInstance: - GetInstanceGeometry GetSymbolGeometry GetSymbolGeometryId SymbolGeometry Transform
+DB.GeometryObject: - Equals GetHashCode GraphicsStyleId Id IsElementGeometry Visibility op_Equality op_Inequality
+DB.GlobalParameter: - CanChangeReporting CanLabelDimension Create GetAffectedElements GetAffectedGlobalParameters GetFormula GetLabelName GetLabeledDimensions GetValue HasValidTypeForReporting IsDrivenByDimension IsDrivenByFormula IsReporting IsValidFormula LabelDimension SetDrivingDimension SetFormula SetValue UnlabelDimension
+DB.GlobalParametersManager: - AreGlobalParametersAllowed Dispose FindByName GetAllGlobalParameters GetGlobalParametersOrdered IsUniqueName IsValidGlobalParameter IsValidObject MoveParameterDownOrder MoveParameterUpOrder SortParameters
+DB.GradientBackgroundSettings: - GroundColor HorizonColor SkyColor
+DB.GraphicsStyle: - GraphicsStyleCategory GraphicsStyleType
+DB.Grid: - Create Curve GetExtents IsCurved SetVerticalExtents
+DB.GridNode: - .ctor UIndex VIndex
+DB.GridType: -
+DB.Group: - AttachedParentId GetAvailableAttachedDetailGroupTypeIds GetMemberIds GetShownAttachedDetailGroupTypeIds GroupType HideAllAttachedDetailGroups HideAttachedDetailGroups IsAttached IsCompatibleAttachedDetailGroupType Location ShowAllAttachedDetailGroups ShowAttachedDetailGroups UngroupMembers
+DB.GroupLoadOptions: - .ctor Dispose IncludeAttachedDetails IncludeGrids IncludeLevels IsValidObject ReplaceDuplicatedGroups
+DB.GroupNode: - GetTransform
+DB.GroupSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.GroupSetIterator: - .ctor Current MoveNext Reset
+DB.GroupType: - GetAvailableAttachedDetailGroupTypeIds Groups
+DB.GuidEnum: - .ctor Equals GetHashCode Guid
+DB.HasNoValueFilterRule: - .ctor
+DB.HasValueFilterRule: - .ctor
+DB.HermiteFace: - MixedDerivs Params Points Tangents get_Params get_Tangents
+DB.HermiteSpline: - ControlPoints Create IsPeriodic Parameters Tangents
+DB.HermiteSplineTangents: - .ctor Dispose EndTangent IsValidObject StartTangent
+DB.HermiteSurface: - Create IsValid
+DB.HomeCamera: - .ctor BottomAngleOfFieldOfView Center Dispose EyePosition IsValidObject LeftAngleOfFieldOfView OrthogonalProjectionHeight OrthogonalProjectionWidth Pivot RightAngleOfFieldOfView TopAngleOfFieldOfView UpDirection ViewId
+DB.HostObjAttributes: - GetCompoundStructure SetCompoundStructure
+DB.HostObject: - FindInserts
+DB.HostObjectUtils: - GetBottomFaces GetSideFaces GetTopFaces
+DB.HostedSweep: - AddSegment Angle GetEndPointParameter HorizontalFlip HorizontalFlipped HorizontalOffset Length ReferenceCurve RemoveSegment SetEndPointParameter VerticalFlip VerticalFlipped VerticalOffset get_ReferenceCurve
+DB.HostedSweepType: -
+DB.IConnector: - CoordinateSystem Domain Height Origin Radius Shape Width
+DB.ICustomFieldProperties: - AreEqualTo
+DB.IFamilyLoadOptions: - OnFamilyFound OnSharedFamilyFound
+DB.IViewSheetSet: - IsAutomatic OrderedViewList SheetOrganizationId ViewOrganizationId Views
+DB.ImageInstance: - CanHaveSnaps Create DrawLayer EnableSnaps GetLocation Height HeightScale IsValidView LockProportions SetLocation Width WidthScale
+DB.ImagePlacementOptions: - .ctor Dispose IsValidObject Location PlacementPoint
+DB.ImageType: - CanReload Height HeightInPixels PageNumber Path PathType Resolution Source Status Width WidthInPixels
+DB.ImageView: - ImageInstanceId
+DB.ImportInstance: - Create GetVisibility IsLinked SetVisibility
+DB.IndependentTag: - AddReferences CanLeaderEndConditionBeAssigned CanLeaderStartConditionBeAssigned Create GetLeaderElbow GetLeaderEnd GetLeaderStart GetTaggedElementIds GetTaggedLocalElementIds GetTaggedLocalElements GetTaggedReferences HasLeader HasLeaderElbow HasTagBehavior HasTagText IsLeaderVisible IsMaterialTag IsMulticategoryTag IsOrphaned IsTaggedOnSubelement LeaderEndCondition LeaderStartCondition LeadersPresentationMode MergeElbows MultiLeader MultiReferenceAnnotationId RemoveReferences RotationAngle SetIsLeaderVisible SetLeaderElbow SetLeaderEnd SetLeaderStart TagHeadPosition TagOrientation TagText
+DB.InsertableObject: -
+DB.Instance: - GetTotalTransform GetTransform
+DB.InstanceBinding: - .ctor
+DB.InstanceNode: - GetSymbolGeometryId
+DB.InstanceVoidCutUtils: - AddInstanceVoidCut CanBeCutWithVoid GetCuttingVoidInstances GetElementsBeingCut InstanceVoidCutExists IsVoidInstanceCuttingElement RemoveInstanceVoidCut
+DB.InsulationLiningBase: - GetInsulationIds GetLiningIds HostElementId IsValidThickness Thickness
+DB.IntegerParameterValue: - .ctor Value
+DB.IntegerRange: - Dispose High IsValidObject Low
+DB.InternalDefinition: - BuiltInParameter Dispose GetGroupTypeId GetParameterTypeId GetTypeId Id IsValidObject Name SetAllowVaryBetweenGroups SetGroupTypeId VariesAcrossGroups Visible
+DB.InternalDefinitions: -
+DB.InternalOrigin: - Get Position SharedPosition
+DB.IntersectingElementData: - Dispose IntersectedElementId IntersectingElementId IntersectionType IntersectionVolume IsValidObject
+DB.IntersectionResult: - .ctor Distance EdgeObject EdgeParameter Parameter UVPoint XYZPoint
+DB.IntersectionResultArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.IntersectionResultArrayIterator: - .ctor Current MoveNext Reset
+DB.JoinGeometryUtils: - AreElementsJoined GetJoinedElements IsCuttingElementInJoin JoinGeometry SwitchJoinOrder UnjoinGeometry
+DB.KeyBasedTreeEntries: - Dispose FindEntry GetEnumerator GetKeyBasedTreeEntriesIterator IsValidObject
+DB.KeyBasedTreeEntriesIterator: - Current Dispose IsDone IsValidObject MoveNext Reset
+DB.KeyBasedTreeEntry: - Dispose GetChildrenKeys IsValidObject Key ParentKey
+DB.KeyBasedTreeEntryError: - Dispose ErrorType GetEntry IsValidObject
+DB.KeyBasedTreeEntryTable: - GetKeyBasedTreeEntries
+DB.KeynoteEntry: - .ctor KeynoteText
+DB.KeynoteTable: - GetKeynoteTable
+DB.LabelUtils: - Dispose GetFailureSeverityName GetLabelFor GetLabelForBuiltInParameter GetLabelForDiscipline GetLabelForGroup GetLabelForSpec GetLabelForSymbol GetLabelForUnit GetStructuralSectionShapeName IsValidObject
+DB.LayerModifier: - .ctor Dispose IsValidObject ModifierType Separator
+DB.LayoutRule: -
+DB.LayoutRuleClearSpacing: - .ctor JustifyType Spacing
+DB.LayoutRuleFixedDistance: - .ctor JustifyType Spacing
+DB.LayoutRuleFixedNumber: - .ctor NumberOfLines
+DB.LayoutRuleMaximumSpacing: - .ctor Spacing
+DB.Leader: - Anchor Elbow End IsValidObject LeaderShape
+DB.LeaderArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.LeaderArrayIterator: - .ctor Current MoveNext Reset
+DB.Level: - Create Elevation FindAssociatedPlanViewId GetNearestLevelId GetPlaneReference ProjectElevation
+DB.LevelAssociationData: - Dispose GetAssociatedLevel GetLevelAssociationData GetLevelOffset IsValidObject SetAssociatedLevel
+DB.LevelType: -
+DB.LightNode: -
+DB.Line: - CreateBound CreateUnbound Direction Origin
+DB.LineAndTextAttrSymbol: -
+DB.LinePattern: - .ctor Dispose GetSegments IsValidObject Name SetSegments
+DB.LinePatternElement: - Create GetLinePattern GetLinePatternElementByName GetSolidPatternId SetLinePattern
+DB.LinePatternSegment: - .ctor Dispose IsValidObject Length Type
+DB.LineProperties: - Color Dispose IsValidObject LineWidth PatternId Transparency
+DB.LineSegment: - Dispose EndParameter EndPoint IsValidObject LineProperties StartParameter StartPoint
+DB.LinearArray: - ArrayElementWithoutAssociation ArrayElementsWithoutAssociation Create GetCopiedMemberIds GetMinimumSize GetNumberOfMembersIncludingPlaceholders GetOriginalMemberIds IsElementArrayable IsValidArraySize IsValidNumberOfMembers NumMembers
+DB.LinearDimension: - Create
+DB.LinkElementId: - .ctor Equals HostElementId LinkInstanceId LinkedElementId op_Equality op_Inequality
+DB.LinkNode: - SymbolId
+DB.Location: - Move Rotate
+DB.LocationCurve: - Curve ElementsAtJoin JoinType get_ElementsAtJoin get_JoinType set_ElementsAtJoin set_JoinType
+DB.LocationPoint: - Point Rotation
+DB.LogicalAndFilter: - .ctor
+DB.LogicalOrFilter: - .ctor
+DB.MEPAnalyticalConnection: - CanSupportAnalyticalConnection Create CreateMultipleConnections GetFlow
+DB.MEPAnalyticalConnectionType: - Create FindTypeByName IsNameUnused PressureLoss
+DB.MEPConnectorInfo: - Dispose IsPrimary IsSecondary IsValidObject LinkedConnector
+DB.MEPCurve: - ConnectorManager Diameter Height LevelOffset MEPSystem ReferenceLevel Width
+DB.MEPCurveType: - Cross Elbow MultiShapeTransition PreferredJunctionType Roughness RoutingPreferenceManager Shape Tap Tee Transition Union
+DB.MEPFamilyConnectorInfo: - GetAssociateFamilyParameterId GetConnectorParameterValue
+DB.MEPModel: - ConnectorManager GetAssignedElectricalSystems GetElectricalSystems IsValidObject
+DB.MEPSize: - .ctor Dispose InnerDiameter IsValidObject NominalDiameter OuterDiameter UsedInSizeLists UsedInSizing
+DB.MEPSupportUtils: - CreateDuctworkStiffener
+DB.MEPSystem: - Add BaseEquipment BaseEquipmentConnector ConnectorManager DivideSystem Elements GetCriticalPathSectionNumbers GetPhysicalNetworksNumber GetSectionByIndex GetSectionByNumber HasDesignParts HasFabricationParts HasPlaceholders IsEmpty IsMultipleNetwork IsSystemDividable IsValid PressureLossOfCriticalPath Remove SectionsCount
+DB.MEPSystemType: - Abbreviation CalculationLevel FillColor FillPatternId FillVisible LineColor LinePatternId LineWeight MaterialId SystemClassification
+DB.MassInstanceUtils: - AddMassLevelDataToMassInstance Dispose GetGrossFloorArea GetGrossSurfaceArea GetGrossVolume GetJoinedElementIds GetMassLevelDataIds GetMassLevelIds IsValidObject RemoveMassLevelDataFromMassInstance
+DB.Material: - AppearanceAssetId ClearMaterialAspect Color Create CutBackgroundPatternColor CutBackgroundPatternId CutForegroundPatternColor CutForegroundPatternId Duplicate EmbodiedCarbonAssetId GetIdentityParameterIds IsMaterialOrValidDefault IsNameUnique MaterialCategory MaterialClass SetMaterialAspectByPropertySet Shininess Smoothness StructuralAssetId SurfaceBackgroundPatternColor SurfaceBackgroundPatternId SurfaceForegroundPatternColor SurfaceForegroundPatternId ThermalAssetId Transparency UseRenderAppearanceForShading
+DB.MaterialNode: - Color Glossiness HasOverriddenAppearance MaterialId Smoothness Transparency
+DB.MathComparisonUtils: - IsAlmostEqual IsAlmostZero IsGreaterThan IsGreaterThanOrAlmostEqual IsLessThan IsLessThanOrAlmostEqual
+DB.Mechanical.AirSystemData: - AirFanType ChilledWaterLoopId CoolingCoilType Dispose HeatExchangerType HeatingCoilType HeatingHotWaterLoopId IsValidObject PreheatCoilType PreheatHotWaterLoopId
+DB.Mechanical.Duct: - Create CreatePlaceholder DuctType IsDuctTypeId IsHvacSystemTypeId IsPlaceholder SetSystemType
+DB.Mechanical.DuctFittingAndAccessoryConnectorData: - Angle Diameter Dispose Flow FlowDirection GetCoordination Height Index IsValidObject LinkIndex Profile VelocityPressure Width
+DB.Mechanical.DuctFittingAndAccessoryData: - AirViscosity Density Dispose DynamicViscosity GetAllConnectorData GetFamilyInstanceId IsValidObject Origin PartType SystemClassification
+DB.Mechanical.DuctFittingAndAccessoryPressureDropData: - CalculationType Dispose GetDuctFittingAndAccessoryData GetPresureDropItems IsValidObject
+DB.Mechanical.DuctFittingAndAccessoryPressureDropItem: - BeginConnectorIndex Coefficient Dispose EndConnectorIndex IsValidObject VelocityPressure
+DB.Mechanical.DuctInsulation: - Create
+DB.Mechanical.DuctInsulationType: -
+DB.Mechanical.DuctLining: - Create
+DB.Mechanical.DuctLiningType: - IsValidRoughness Roughness
+DB.Mechanical.DuctPressureDropData: - CategoryId Coefficient Density Dispose DynamicViscosity Flow Friction Height HydraulicDiameter IsValidObject Length Level PressureDrop ReynoldsNumber Roughness Shape Velocity VelocityPressure Viscosity WidthOrDiameter
+DB.Mechanical.DuctSettings: - AirDensity AirDynamicViscosity AirViscosity Centerline ConnectorSeparator FittingAngleUsage FittingAnnotationSize FlatOnBottom FlatOnTop GetDuctSettings GetSpecificFittingAngleStatus GetSpecificFittingAngles IsNetworkBasedCalculationsEnabled IsValidSpecificFittingAngle NetworkBasedCalculations OvalDuctSizeSeparator OvalDuctSizeSuffix RectangularDuctSizeSeparator RectangularDuctSizeSuffix RiseDropAnnotationSize RoundDuctSizePrefix RoundDuctSizeSuffix SetDown SetDownFromBottom SetSpecificFittingAngleStatus SetUp SetUpFromBottom UseAnnotationScaleForSingleLineFittings
+DB.Mechanical.DuctSizeIterator: - Current Dispose GetCurrent HasCurrent IsDone IsValidObject MoveNext Reset
+DB.Mechanical.DuctSizeSettingIterator: - Current Dispose HasCurrent IsDone IsValidObject MoveNext Reset
+DB.Mechanical.DuctSizeSettings: - AddSize GetDuctSizeSettingIterator GetDuctSizeSettings GetEnumerator GetSizeCount Item RemoveSize
+DB.Mechanical.DuctSizes: - Contains Count Dispose GetDuctSizeIterator GetEnumerator IsValidObject
+DB.Mechanical.DuctType: -
+DB.Mechanical.FlexDuct: - Create EndTangent FlexDuctType IsFlexDuctTypeId IsHVACSystemTypeId Points StartTangent
+DB.Mechanical.FlexDuctType: -
+DB.Mechanical.HVACZoneData: - ZoneEquipmentId
+DB.Mechanical.MEPAnalyticalSystem: - AnalyticalSystemDomain Create GetAirSystemData GetWaterLoopData
+DB.Mechanical.MEPBuildingConstruction: - GetBuildingConstruction GetBuildingConstructionOverride GetConstructions SetBuildingConstruction SetBuildingConstructionOverride
+DB.Mechanical.MEPBuildingConstructionSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Mechanical.MEPBuildingConstructionSetIterator: - .ctor Current MoveNext Reset
+DB.Mechanical.MEPHiddenLineSettings: - DrawHiddenLine GetMEPHiddenLineSettings InsideGap LineStyle OutsideGap SingleLineGap
+DB.Mechanical.MEPSection: - Dispose FixtureUnit Flow Friction FrictionFactor GetCoefficient GetElementIds GetPressureDrop GetSegmentLength IsMain IsValidObject Number ReynoldsNumber Roughness TotalCoefficient TotalCurveLength TotalPressureLoss Velocity VelocityPressure
+DB.Mechanical.MEPSpaceConstruction: - CurrentConstruction DeleteConstruction DuplicateConstruction NewConstruction SpaceConstructions
+DB.Mechanical.MechanicalEquipment: -
+DB.Mechanical.MechanicalEquipmentSet: - Add AreElementsNotConnectedInSeries AreValidMembers Classification Create GetMembers OnDuty OnStandby Remove
+DB.Mechanical.MechanicalEquipmentSetType: - Create
+DB.Mechanical.MechanicalFitting: - PartType
+DB.Mechanical.MechanicalSystem: - BaseEquipmentConnector Create DuctNetwork GetFlow GetStaticPressure IsPressureDropServerMissing IsWellConnected SystemType
+DB.Mechanical.MechanicalSystemType: - Create RiseDropSettings ValidateRiseDropSymbolType
+DB.Mechanical.MechanicalUtils: - BreakCurve ConnectAirTerminalOnDuct ConnectDuctPlaceholdersAtCross ConnectDuctPlaceholdersAtElbow ConnectDuctPlaceholdersAtTee ConvertDuctPlaceholders
+DB.Mechanical.Space: - ActualExhaustAirflow ActualHVACLoad ActualLightingLoad ActualOtherLoad ActualPowerLoad ActualReturnAirflow ActualSupplyAirflow AirChangesPerHour AreaperPerson AverageEstimatedIllumination BaseHeatLoadOn BaseOffset CalculatedCoolingLoad CalculatedHeatingLoad CalculatedSupplyAirflow CeilingReflectance ClosedShell ConditionType DesignCoolingLoad DesignExhaustAirflow DesignHVACLoadperArea DesignHeatingLoad DesignLightingLoad DesignOtherLoadperArea DesignPowerLoad DesignReturnAirflow DesignSupplyAirflow FloorReflectance IsPointInSpace LatentHeatGainperPerson LightingCalculationWorkplane LightingLoadUnit LimitOffset NumberofPeople OccupancyUnit Occupiable OutdoorAirFlowStandard OutdoorAirPerArea OutdoorAirPerPerson OutdoorAirflow Plenum PowerLoadUnit ReturnAirflow Room SensibleHeatGainperPerson SpaceCavityRatio SpaceConstruction SpaceType SpaceTypeId UnboundedHeight UpperLimit Volume WallReflectance Zone
+DB.Mechanical.SpaceFilter: - .ctor
+DB.Mechanical.SpaceSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.Mechanical.SpaceSetIterator: - .ctor Current MoveNext Reset
+DB.Mechanical.SpaceTag: - Space SpaceTagType
+DB.Mechanical.SpaceTagFilter: - .ctor
+DB.Mechanical.SpaceTagType: -
+DB.Mechanical.SystemZoneData: - Create ZoneEquipmentId
+DB.Mechanical.SystemZoneElementType: - AirChangesPerHour CoolingAirTemperature CoolingSetPoint CreateSketchBased CreateSpaceBased DehumidificationSetPoint GeometricDefinition HeatingAirTemperature HeatingSetPoint HumidificationSetPoint OutdoorAirPerArea OutdoorAirPerPerson UseDehumidificationSetPoint UseHumidificationSetPoint
+DB.Mechanical.WaterLoopData: - ChillerType CondenserWaterLoopId Dispose IsValidObject WaterLoopType
+DB.Mechanical.Zone: - AddSpaces Area Boundary CalculatedCoolingLoad CalculatedHeatingLoad CalculatedSupplyAirflow CoolingAirTemperature CoolingSetPoint CreateAreaBasedLoad DehumidificationSetPoint GetDomainData GrossArea GrossVolume HeatingAirTemperature HeatingSetPoint HumidificationSetPoint IsDefaultZone Name Perimeter Phase RemoveSpaces ServiceType Spaces Volume
+DB.Mechanical.ZoneElementDomainData: - Dispose IsValidObject
+DB.Mechanical.ZoneEquipment: - Create GetAssociatedZoneEquipment GetZoneEquipmentData MoveSpaceToEquipment
+DB.Mechanical.ZoneEquipmentData: - AirSystemId ChilledWaterLoopId CondenserWaterLoopId CoolingCoilType Dispose EquipmentBehavior EquipmentType HeatingCoilType HotWaterLoopId IsDataCompleted IsValidObject VRFLoopId
+DB.Mesh: - ComputeSurfaceArea DistributionOfNormals GetNormal GetNormals IsClosed MaterialElementId NumTriangles NumberOfNormals Transformed Triangle Vertices get_Transformed get_Triangle
+DB.MeshFromGeometryOperationResult: - Dispose GetIssues GetMesh HasInvalidData IsMeshAvailable IsValidObject Tessellated
+DB.MeshTriangle: - Index Vertex get_Index get_Vertex
+DB.ModelArc: -
+DB.ModelCurve: - ChangeToReferenceLine GetVisibility IsReferenceLine SetVisibility Subcategory TrussCurveType
+DB.ModelCurveArrArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ModelCurveArrArrayIterator: - .ctor Current MoveNext Reset
+DB.ModelCurveArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ModelCurveArrayIterator: - .ctor Current MoveNext Reset
+DB.ModelCurveNode: - LineProperties
+DB.ModelEllipse: -
+DB.ModelHermiteSpline: -
+DB.ModelLine: -
+DB.ModelNurbSpline: -
+DB.ModelText: - Depth GetVisibility HorizontalAlignment Location ModelTextType SetVisibility Subcategory Text
+DB.ModelTextType: -
+DB.Mullion: - BreakMullion JoinMullion LocationCurve Lock Lockable MullionType
+DB.MullionType: -
+DB.MullionTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.MullionTypeSetIterator: - .ctor Current MoveNext Reset
+DB.MultiReferenceAnnotation: - AreElementsValidForMultiReferenceAnnotation AreReferencesValidForLinearDimension AreReferencesValidForLinearFixedDimension Create DimensionId Is3DViewValidForDimension IsLinearFixedDimensionDirectionValid TagId
+DB.MultiReferenceAnnotationOptions: - .ctor DimensionLineDirection DimensionLineOrigin DimensionPlaneNormal DimensionStyleType Dispose ElementsMatchReferenceCategory GetAdditionalReferencesToDimension GetElementsToDimension IsAllowedDimensionStyleType IsValidObject MultiReferenceAnnotationType ReferencesDontMatchReferenceCategory SetAdditionalReferencesToDimension SetElementsToDimension TagHasLeader TagHeadPosition
+DB.MultiReferenceAnnotationType: - CreateDefault DimensionStyleId GetAllowedTagCategory GroupTagHeads IsAllowedDimensionStyle IsAllowedReferenceCategory IsAllowedTagCategory IsAllowedTagType ReferenceCategoryId ShowDimensionText TagTypeId
+DB.MultiSegmentGrid: - AreGridsInSameMultiSegmentGrid Create GetGridIds GetMultiSegementGridId IsValidCurveLoop IsValidSketchPlaneId Text
+DB.MultipleValuesIndicationSettings: - Custom CustomValue GetMultipleValuesIndicationSettings Value
+DB.NamingUtils: - CompareNames IsValidName
+DB.NestedFamilyTypeReference: - CategoryId FamilyName TypeName
+DB.NullParameterValue: - .ctor
+DB.NumberSystem: - Create GetReferencePick JustifyOffset JustifyOption NumberDisplayRule NumberOrientation NumberedElementId PlacementLevelId ReferenceOffset SetReferencePick
+DB.NumberedReferenceInfo: - .ctor Dispose FormattedNumber GetReference IsValidObject NumberingParameterId NumberingSchemaId NumberingSchemaName PartitionName Value
+DB.NumberingFormatSettings: - .ctor AsCharacters Dispose FirstNumberFormattingOption GetParameter GetParameters IsValidObject MinimumNumberOfDigits NumberOfParameters RemoveParameter SetParameter SetParameters UppercaseCharacters
+DB.NumberingFormattedParameter: - .ctor Dispose GetParameter IsValidObject Prefix SampleValue Separator SetParameter Suffix
+DB.NumberingParameter: - .ctor Dispose IsValidObject NumberingParameterType ParameterId
+DB.NumberingSchema: - AddMatchingParameter AddPartitioningParameter AppendSequence ApplyExternalSorting AssignElementsToSequence CanChangePartitioningValue ChangeNumber ChangePartitioningValue Create Enabled FilterCompatibleOutputParameters FilterToNumberableCategories GetAvailableParameters GetCategoriesWitheBuiltInMatching GetFormatting GetMatchingParameters GetMinimumNumberOfDigits GetNumberOfPartitions GetNumberingInfoForReferences GetNumberingSchema GetNumberingSequences GetNumberingSequencesInfos GetNumbers GetPartitioningParameters GetSchemasInDocument GetScopeDefiningCategories GetUseBuiltInMatchingForCategories GetValidCategoriesForNumbering HasRoomRelatedParameters IsValidPartitionName MatchGeometry MaximumStartingNumber MergeSequences MoveSequence NumberingParameterId Priority RemoveGaps RemoveMatchingParameter RemovePartitioningParameter SchemaType ScopeDefiningFilter SetFormatting SetMatchingParameters SetMinimumNumberOfDigits SetPartitioningParameters SetScopeDefiningFilterAndOutputParam SetUseBuiltInMatchingForCategories ShiftNumbers SwapNumber
+DB.NumberingSchemaType: - .ctor op_Equality op_Inequality
+DB.NumberingSchemaTypes: -
+DB.NumberingSchemaTypes+StructuralNumberingSchemas: - Rebar RebarCoupler ReinforcementFabric
+DB.NumberingSequenceInfo: - Dispose IsValidObject
+DB.NumericRevisionSettings: - .ctor Dispose IsEqual IsValid IsValidObject MinimumDigits Prefix StartNumber Suffix
+DB.NurbSpline: - Create CreateCurve CtrlPoints Degree Knots SetControlPointsAndWeights Weights isRational
+DB.NurbsSurfaceData: - .ctor Create DegreeU DegreeV Dispose GetControlPoint GetControlPoints GetKnotU GetKnotV GetKnotsU GetKnotsV GetNumberOfControlPoints GetNumberOfKnotsU GetNumberOfKnotsV GetNumberOfWeights GetWeight GetWeights IsRational IsValid IsValidObject ReverseOrientation
+DB.OffsetSurface: - GetBasisSurface GetOffsetDistance IsOrientationSameAsBasisSurface
+DB.Opening: - BoundaryCurves BoundaryRect Host IsRectBoundary IsTransparentIn3D IsTransparentInElevation SketchId
+DB.OptionalFunctionalityUtils: - Is3DMImportLinkAvailable IsAXMImportLinkAvailable IsDGNExportAvailable IsDGNImportLinkAvailable IsDWFExportAvailable IsDWGExportAvailable IsDWGImportLinkAvailable IsDXFExportAvailable IsFBXExportAvailable IsGraphicsAvailable IsIFCAvailable IsMaterialLibraryAvailable IsNavisworksExporterAvailable IsOBJImportLinkAvailable IsPDFImportAvailable IsSATImportLinkAvailable IsSKPImportLinkAvailable IsSTEPImportLinkAvailable IsSTLImportLinkAvailable IsShapeImporterAvailable
+DB.Options: - .ctor ComputeReferences DetailLevel IncludeNonVisibleObjects View
+DB.OrdinateDimensionSetting: - .ctor DimensionLineLength DimensionLineStyle Dispose IsValidObject OriginTickMarkId OriginVisibility TextOrientation TextPosition
+DB.Outline: - .ctor AddPoint Contains ContainsOtherOutline Dispose GetDiagonalLength Intersects IsEmpty IsScaleValid IsValidObject MaximumPoint MinimumPoint Scale
+DB.OverrideGraphicSettings: - .ctor CutBackgroundPatternColor CutBackgroundPatternId CutForegroundPatternColor CutForegroundPatternId CutLineColor CutLinePatternId CutLineWeight DetailLevel Dispose Halftone InvalidPenNumber IsCutBackgroundPatternVisible IsCutForegroundPatternVisible IsSurfaceBackgroundPatternVisible IsSurfaceForegroundPatternVisible IsValidObject ProjectionLineColor ProjectionLinePatternId ProjectionLineWeight SetCutBackgroundPatternColor SetCutBackgroundPatternId SetCutBackgroundPatternVisible SetCutForegroundPatternColor SetCutForegroundPatternId SetCutForegroundPatternVisible SetCutLineColor SetCutLinePatternId SetCutLineWeight SetDetailLevel SetHalftone SetProjectionLineColor SetProjectionLinePatternId SetProjectionLineWeight SetSurfaceBackgroundPatternColor SetSurfaceBackgroundPatternId SetSurfaceBackgroundPatternVisible SetSurfaceForegroundPatternColor SetSurfaceForegroundPatternId SetSurfaceForegroundPatternVisible SetSurfaceTransparency SurfaceBackgroundPatternColor SurfaceBackgroundPatternId SurfaceForegroundPatternColor SurfaceForegroundPatternId Transparency
+DB.Panel: - FindHostPanel GetRefGridLines Lockable PanelType Transform
+DB.PanelType: -
+DB.PanelTypeSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.PanelTypeSetIterator: - .ctor Current MoveNext Reset
+DB.Parameter: - AsDouble AsElementId AsInteger AsString AsValueString AssociateWithGlobalParameter CanBeAssociatedWithGlobalParameter CanBeAssociatedWithGlobalParameters ClearValue Definition Description DissociateFromGlobalParameter Element GUID GetAssociatedGlobalParameter GetTypeId GetUnitTypeId HasValue Id IsReadOnly IsShared Set SetMultiple SetValueString StorageType UserModifiable
+DB.ParameterAccess: - .ctor Dispose GetParameter IsValidObject ListParameters
+DB.ParameterElement: - GetDefinition
+DB.ParameterFilterElement: - AllRuleParametersApplicable ClearRules Create ElementFilterIsAcceptableForParameterFilterElement GetCategories GetElementFilter GetElementFilterParameters GetElementFilterParametersForCategory SetCategories SetElementFilter
+DB.ParameterFilterRuleFactory: - CreateBeginsWithRule CreateContainsRule CreateEndsWithRule CreateEqualsRule CreateGreaterOrEqualRule CreateGreaterRule CreateHasNoValueParameterRule CreateHasValueParameterRule CreateIsAssociatedWithGlobalParameterRule CreateIsNotAssociatedWithGlobalParameterRule CreateLessOrEqualRule CreateLessRule CreateNotBeginsWithRule CreateNotContainsRule CreateNotEndsWithRule CreateNotEqualsRule CreateSharedParameterApplicableRule Dispose IsValidObject
+DB.ParameterFilterUtilities: - GetAllFilterableCategories GetFilterableParametersInCommon GetInapplicableParameters IsParameterApplicable RemoveUnfilterableCategories
+DB.ParameterMap: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ParameterMapIterator: - .ctor Current Key MoveNext Reset
+DB.ParameterSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.ParameterSetIterator: - .ctor Current MoveNext Reset
+DB.ParameterUtils: - GetAllBuiltInGroups GetAllBuiltInParameters GetBuiltInParameter GetBuiltInParameterGroupTypeId GetDefinition GetParameterTypeId IsBuiltInGroup IsBuiltInParameter IsValidRegionCode
+DB.ParameterValue: - Copy Dispose IsEqual IsSameType IsValidObject
+DB.ParameterValuePresenceRule: - Parameter
+DB.ParameterValueProvider: - .ctor Parameter
+DB.Part: - CanOffsetFace Excluded GetFaceOffset GetSourceElementIds GetSourceElementOriginalCategoryIds OriginalCategoryId PartMaker ResetFaceOffset ResetPartShape SetFaceOffset
+DB.PartMaker: - GetSourceElementIds IsSourceElement SetSourceElementIds
+DB.PartMakerMethodToDivideVolumes: - AddIntersectingReference AreElementsValidIntersectingReferences CanBeDivisionProfile Dispose DivisionGap DivisionPatternMirror DivisionRotationAngle DivisionRuleId GetOffsetForIntersectingReference GetPlaneOfSketch GetSketchCurves GetSplitRefsOffsets IsElementValidIntersectingReference IsValidObject IsValidSketchPlane ProfileFlipAcross ProfileFlipAlong ProfileMatch ProfileOffset ProfileType RemoveIntersectingReference SetOffsetForIntersectingReference UConstDivisionIndent UsesReference VConstDivisionIndent
+DB.PartUtils: - AreElementsValidForCreateParts ArePartsValidForDivide ArePartsValidForMerge CreateMergedPart CreateParts DivideParts FindMergeableClusters GetAssociatedPartMaker GetAssociatedParts GetChainLengthToOriginal GetMergedParts GetPartMakerMethodToDivideVolumeFW GetSplittingCurves GetSplittingElements HasAssociatedParts IsMergedPart IsPartDerivedFromLink IsValidForCreateParts
+DB.Path3d: - AllCurveLoops CurveLoop NumCurveLoops get_CurveLoop
+DB.Phase: -
+DB.PhaseArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.PhaseArrayIterator: - .ctor Current MoveNext Reset
+DB.PhaseFilter: - Create GetPhaseStatusPresentation IsDefault SetPhaseStatusPresentation
+DB.PlanCircuit: - Area GetPointInside IsRoomLocated SideNum
+DB.PlanCircuitSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.PlanCircuitSetIterator: - .ctor Current MoveNext Reset
+DB.PlanTopology: - Circuits GetRoomIds Level Phase
+DB.PlanTopologySet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.PlanTopologySetIterator: - .ctor Current MoveNext Reset
+DB.PlanViewRange: - Current Dispose GetLevelId GetOffset IsValidObject LevelAbove LevelBelow SetLevelId SetOffset Unlimited
+DB.PlanarFace: - FaceNormal Origin XVector YVector
+DB.Plane: - Create CreateByNormalAndOrigin CreateByOriginAndBasis CreateByThreePoints Normal Origin XVec YVec
+DB.Plumbing.FlexPipe: - Create EndTangent FlexPipeType FlowState IsFlexPipeTypeId IsPipingSystemTypeId Points StartTangent
+DB.Plumbing.FlexPipeType: -
+DB.Plumbing.FluidTemperature: - .ctor Density Dispose IsValidObject Temperature Viscosity
+DB.Plumbing.FluidTemperatureSetIterator: - Current Dispose GetCurrent IsDone IsValidObject MoveNext Reset
+DB.Plumbing.FluidType: - AddTemperature ClearAllTemperatures Create GetEnumerator GetFluidTemperatureSetIterator GetFluidType GetTemperature IsFluidInUse RemoveTemperature
+DB.Plumbing.Pipe: - Create CreatePlaceholder FlowState IsPipeTypeId IsPipingConnector IsPipingSystemTypeId IsPlaceholder PipeSegment PipeType SetSystemType
+DB.Plumbing.PipeFittingAndAccessoryConnectorData: - Angle Diameter Dispose Flow FlowDirection GetCoordination Height Index IsValidObject LinkIndex Profile VelocityPressure Width
+DB.Plumbing.PipeFittingAndAccessoryData: - BehaviorType Dispose FluidDensity FluidViscosity GetAllConnectorData GetFamilyInstanceId IsValidObject Origin PartType SystemClassification
+DB.Plumbing.PipeFittingAndAccessoryPressureDropData: - CalculationType Dispose GetPipeFittingAndAccessoryData GetPresureDropItems IsValidObject
+DB.Plumbing.PipeFittingAndAccessoryPressureDropItem: - BeginConnectorIndex Coefficient Dispose EndConnectorIndex IsValidObject VelocityPressure
+DB.Plumbing.PipeInsulation: - Create
+DB.Plumbing.PipeInsulationType: -
+DB.Plumbing.PipePlumbingFixtureFlowData: - DimensionFlow Dispose FixtureUnits Flow FlowConfiguration FlowConversionMode IsValidObject
+DB.Plumbing.PipePressureDropData: - CategoryId Coefficient Density Dispose Flow FlowState Friction FrictionFactor InsideDiameter IsValidObject KLevel Length NominalDiameter OutsideDiameter PressureDrop RelativeRoughness ReynoldsNumber Roughness Velocity VelocityPressure Viscosity
+DB.Plumbing.PipeScheduleType: - Create GetPipeScheduleId
+DB.Plumbing.PipeSegment: - Create ScheduleTypeId
+DB.Plumbing.PipeSettings: - AddPipeSlope AnalysisForClosedLoopHydronicPipingNetworks Centerline ConnectorSeparator ConnectorTolerance FittingAngleUsage FittingAnnotationSize FlatOnBottom FlatOnTop GetPipeSettings GetPipeSlopes GetSpecificFittingAngleStatus GetSpecificFittingAngles IsAnalysisForClosedLoopHydronicPipingNetworksEnabled IsValidSpecificFittingAngle SetDown SetDownFromBottom SetPipeSlopes SetSpecificFittingAngleStatus SetUp SetUpFromBottom SizePrefix SizeSuffix UseAnnotationScaleForSingleLineFittings
+DB.Plumbing.PipeType: -
+DB.Plumbing.PipingSystem: - BaseEquipmentConnector CanBeHydraulicLoopBoundary Create CreateHydraulicSeparation DeleteHydraulicSeparation GetFixtureUnits GetFlow GetPumpSets GetStaticPressure GetVolume IsFlowServerMissing IsHydraulicLoopBoundary IsPressureDropServerMissing IsWellConnected PipingNetwork SystemType
+DB.Plumbing.PipingSystemType: - Create FlowConversionMethod FluidTemperature FluidType SingleLineBendDropType SingleLineBendRiseType SingleLineJunctionDropType SingleLineJunctionRiseType TwoLineDropType TwoLineRiseType ValidateRiseDropSymbolType
+DB.Plumbing.PlumbingUtils: - BreakCurve ConnectPipePlaceholdersAtCross ConnectPipePlaceholdersAtElbow ConnectPipePlaceholdersAtTee ConvertPipePlaceholders HasOpenConnector PlaceCapOnOpenEnds
+DB.Point: - Coord Create Reference
+DB.PointCloudInstance: - ContainsScan Create FilterAction GetRegions GetScanOrigin GetScans HasColor SupportsOverrides
+DB.PointElementReference: -
+DB.PointLocationOnCurve: - .ctor Dispose IsValidObject MeasureFrom MeasurementType MeasurementValue
+DB.PointNode: - GetPoint
+DB.PointOnEdge: - GetEdgeReference LocationOnCurve SetEdgeReference
+DB.PointOnEdgeEdgeIntersection: - GetEdgeReference1 GetEdgeReference2 SetEdgeReference1 SetEdgeReference2
+DB.PointOnEdgeFaceIntersection: - GetEdgeReference GetFaceReference OrientWithEdge SetEdgeReference SetFaceReference
+DB.PointOnFace: - GetFaceReference SetFaceReference UV
+DB.PointOnPlane: - GetPlaneReference IsValidPlaneReference NewPointOnPlane Offset Position SetPlaneReference XVec
+DB.PointRelativeToPoint: - GetHostPointReference SetHostPointReference
+DB.PolyLine: - Clone Create Evaluate GetCoordinate GetCoordinates GetOutline GetTransformed NumberOfCoordinates
+DB.PolylineNode: - GetPolyline
+DB.PolylineSegments: - Dispose EndLocalParameter EndParameter GetVertices IsFilled IsValidObject LineProperties StartLocalParameter StartParameter
+DB.PolymeshFacet: - .ctor GetVertices IsValidObject ToString V1 V2 V3
+DB.PolymeshTopology: - Dispose DistributionOfNormals GetFacet GetFacets GetNormal GetNormals GetPoint GetPoints GetUV GetUVs IsValidObject NumberOfFacets NumberOfNormals NumberOfPoints NumberOfUVs
+DB.PrimaryDesignOptionMemberFilter: - .ctor
+DB.PrimarySizeCriterion: - .ctor All MaximumSize MinimumSize None
+DB.Profile: - Clone Curves Filled Transformed get_Transformed
+DB.ProjectInfo: - Address Author BuildingName ClientName IssueDate Name Number OrganizationDescription OrganizationName Status
+DB.ProjectLocation: - Create Duplicate GetProjectPosition GetSiteLocation IsProjectLocationNameUnique SetProjectPosition
+DB.ProjectLocationSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.ProjectLocationSetIterator: - .ctor Current MoveNext Reset
+DB.ProjectPosition: - .ctor Angle Dispose EastWest Elevation IsValidObject NorthSouth
+DB.PropertyLine: - Area ConvertToTable Create GetBoundary GetPropertyTable GetStart IsClosedLoop IsSketchBased IsValidBoundary IsValidPropertyTable IsValidToConvert SetBoundary SetPropertyTable SetStart SketchId
+DB.PropertySetElement: - Create Duplicate GetEmbodiedCarbonAsset GetStructuralAsset GetThermalAsset SetEmbodiedCarbonAsset SetStructuralAsset SetThermalAsset
+DB.PropertyTableEntry: - .ctor ArcDirection Bearing Create CurveType Dispose Distance Id IsValidObject IsValidPropertyTableEntry Radius
+DB.RPCNode: -
+DB.RadialArray: - ArrayElementWithoutAssociation ArrayElementsWithoutAssociation Create GetCopiedMemberIds GetMinimumSize GetNumberOfMembersIncludingPlaceholders GetOriginalMemberIds IsRotationAngleValid IsValidArraySize IsValidNumberOfMembers NumMembers
+DB.RadialDimension: - Create
+DB.Rectangle: - .ctor Bottom Dispose IsNormalized IsValidObject Left Right Top
+DB.Reference: - .ctor Contains ConvertToStableRepresentation CreateLinkReference CreateReferenceInLink ElementId ElementReferenceType EqualTo GlobalPoint LinkedElementId ParseFromStableRepresentation UVPoint
+DB.ReferenceArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ReferenceArrayArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ReferenceArrayArrayIterator: - .ctor Current MoveNext Reset
+DB.ReferenceArrayIterator: - .ctor Current MoveNext Reset
+DB.ReferenceIntersector: - .ctor Dispose Find FindNearest FindReferencesInRevitLinks GetFilter GetTargetElementIds IsValidObject SetFilter SetTargetElementIds TargetType ViewId
+DB.ReferencePlane: - BubbleEnd Direction Flip FreeEnd GetPlane GetReference Name Normal
+DB.ReferencePoint: - CoordinatePlaneVisibility GetCoordinatePlaneReferenceXY GetCoordinatePlaneReferenceXZ GetCoordinatePlaneReferenceYZ GetCoordinateSystem GetHubId GetInterpolatingCurves GetPointElementReference GetVisibility Name Position SetCoordinateSystem SetPointElementReference SetVisibility ShowNormalReferencePlaneOnly Visible
+DB.ReferencePointArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.ReferencePointArrayIterator: - .ctor Current MoveNext Reset
+DB.ReferenceUtils: - Dispose IsValidObject
+DB.ReferenceWithContext: - Dispose GetInstanceTransform GetReference IsValidObject Proximity
+DB.ReferenceableViewUtils: - ChangeReferencedView GetReferencedViewId
+DB.RenderNode: - Dispose IsValidObject NodeName
+DB.RenderingImageExposureSettings: - Dispose ExposureValue Highlights IsValidObject Saturation Shadows WhitePoint
+DB.RenderingQualitySettings: - Dispose IsCustomQuality IsValidObject IsValidRenderLevel IsValidRenderTime LightAndMaterialAccuracyMode RenderDuration RenderLevel RenderTime RenderingQuality
+DB.RenderingSettings: - BackgroundStyle Dispose GetBackgroundSettings GetRenderingImageExposureSettings GetRenderingQualitySettings GetRenderingRegionOutline IsValidObject LightingSource PrinterResolution ResolutionTarget ResolutionValue SetBackgroundSettings SetRenderingImageExposureSettings SetRenderingQualitySettings UsesRegionRendering
+DB.RepeaterBounds: - AdjustForCyclicalBounds AreCoordinatesInBounds DimensionCount Dispose GetLowerBound GetUpperBound IsCyclical IsValidObject
+DB.RepeaterCoordinates: - .ctor DimensionCount Dispose GetCoordinate IsValidObject
+DB.RepeatingReferenceSource: - DimensionCount Dispose GetBounds GetDefaultRepeatingReferenceSource GetReference HasRepeatingReferenceSource IsValidObject
+DB.Revision: - CombineWithNext CombineWithPrevious Create Description GetAllRevisionIds Issued IssuedBy IssuedTo ReorderRevisionSequence RevisionDate RevisionNumber RevisionNumberingSequenceId SequenceNumber Visibility
+DB.RevisionCloud: - Create GetSheetIds GetSketchCurves IsRevisionIssued RevisionId
+DB.RevisionNumberingSequence: - CreateAlphanumericSequence CreateNumericSequence GetAllRevisionNumberingSequences GetAlphanumericRevisionSettings GetNumericRevisionSettings HasValidAlphanumericRevisionSettings HasValidNumericRevisionSettings HasValidRevisionSettingsForNumberType NumberType SequenceName SetAlphanumericRevisionSettings SetNumericRevisionSettings
+DB.RevisionSettings: - GetRevisionSettings IsAcceptableRevisionCloudSpacing RevisionCloudSpacing RevisionNumbering RoundRevisionCloudSpacing
+DB.RevitLinkGraphicsSettings: - .ctor ColorFill Dispose GetDiscipline GetDisciplineType GetPhaseFilterId GetPhaseFilterType GetPhaseId GetPhaseType GetViewDetailLevel GetViewDetailLevelType IsValidObject IsViewRangeSupported LineWeights LinkVisibilityType LinkedViewId NestedLinks ObjectStyles SetDiscipline SetPhase SetPhaseFilter SetViewDetailLevel ViewFilterType ViewRange
+DB.RevitLinkInstance: - Create GetLinkDocument MoveBasePointToHostBasePoint MoveOriginToHostOrigin
+DB.RevitLinkType: - AttachmentType GetChildIds GetLinkedFileStatus GetParentId GetPhaseMap GetRootId HasSaveablePositions IsFromLocalPath IsFromRevitServer IsLoaded IsNestedLink IsNotLoadedIntoMultipleOpenDocuments LocallyUnloaded PathType
+DB.Revolution: - Axis EndAngle Sketch StartAngle
+DB.RevolvedFace: - Axis Curve Origin Radius get_Radius
+DB.RevolvedSurface: - Axis Create GetProfileCurve GetProfileCurveInWorldCoordinates IsValidProfileCurve Origin XDir YDir
+DB.RoofBase: - EaveCuts FasciaDepth GetSlabShapeEditor RoofType SlabShapeEditor
+DB.RoofType: - ThermalProperties
+DB.RoutingCondition: - .ctor Diameter Dispose IsValidObject
+DB.RoutingConditions: - .ctor AppendCondition Clear Dispose ErrorLevel GetConditionAt GetNumberOfConditions IsValidObject PreferredJunctionType
+DB.RoutingCriterionBase: - Dispose IsEqual IsValidObject
+DB.RoutingPreferenceManager: - AddRule Dispose GetMEPPartId GetNumberOfRules GetRule GetSharedSizes IsValidObject OwnerId PreferredJunctionType RemoveRule
+DB.RoutingPreferenceRule: - .ctor AddCriterion Description Dispose GetCriterion IsValidObject MEPPartId NumberOfCriteria RemoveCriteron RoutingPreferenceManager
+DB.RuledFace: - Curve IsExtruded Point RulingsAreParallel get_Curve get_Point
+DB.RuledSurface: - Create GetFirstProfileCurve GetFirstProfilePoint GetSecondProfileCurve GetSecondProfilePoint HasFirstProfilePoint HasSecondProfilePoint
+DB.SSEPointVisibilitySettings: - GetVisibility SetVisibility
+DB.SchedulableField: - .ctor Dispose Equals FieldType GetCustomFieldData GetHashCode GetName IsValidObject ParameterId op_Equality op_Inequality
+DB.ScheduleDefinition: - AddEmbeddedSchedule AddField AddFilter AddSortGroupField AreaSchemeId CanFilter CanFilterByGlobalParameters CanFilterByParameterExistence CanFilterBySubstring CanFilterByValue CanFilterByValuePresence CanHaveEmbeddedSchedule CanIncludeLinkedFiles CanSortByField CategoryId ClearFields ClearFilters ClearSortGroupFields Dispose EmbeddedDefinition FamilyId GetField GetFieldCount GetFieldId GetFieldIndex GetFieldOrder GetFilter GetFilterCount GetFilters GetSchedulableFields GetSortGroupField GetSortGroupFieldCount GetSortGroupFields GetValidCategoriesForEmbeddedSchedule GrandTotalTitle HasEmbeddedSchedule IncludeLinkedFiles InsertCombinedParameterField InsertField InsertFilter InsertSortGroupField IsEmbedded IsFilteredBySheet IsItemized IsKeySchedule IsMaterialTakeoff IsSchedulableField IsValidCategoryForEmbeddedSchedule IsValidCategoryForFilterBySheet IsValidCombinedParameters IsValidFieldId IsValidFieldIndex IsValidObject RemoveEmbeddedSchedule RemoveField RemoveFilter RemoveSortGroupField SetFieldOrder SetFilter SetFilters SetSortGroupField SetSortGroupFields ShowGrandTotal ShowGrandTotalCount ShowGrandTotalTitle ShowGridLines ShowHeaders ShowTitle
+DB.ScheduleField: - CanDisplayMinMax CanTotal CanTotalByAssemblyType ColumnHeading CreatesCircularReferences Definition DisplayType Dispose FieldId FieldIndex FieldType GetCombinedParameters GetCustomFieldData GetFormatOptions GetName GetSchedulableField GetSpecTypeId GetStyle GridColumnWidth HasSchedulableField HeadingOrientation HorizontalAlignment IsCalculatedField IsCombinedParameterField IsHidden IsOverridden IsValidCombinedParameters IsValidObject MultipleValuesCustomText MultipleValuesDisplayType MultipleValuesText ParameterId PercentageBy PercentageOf ResetOverride Schedule SetCombinedParameters SetFormatOptions SetStyle SheetColumnWidth TotalByAssemblyType VerticalAlignment
+DB.ScheduleFieldId: - .ctor Equals GetHashCode IntegerValue InvalidScheduleFieldId ToString op_Equality op_Inequality
+DB.ScheduleFilter: - .ctor Dispose FieldId FilterType GetDoubleValue GetElementIdValue GetIntegerValue GetStringValue IsDoubleValue IsElementIdValue IsIntegerValue IsNullValue IsStringValue IsValidObject SetNullValue SetValue
+DB.ScheduleHeightsOnSheet: - ColumnHeaderHeight Dispose GetBodyRowHeights IsValidObject TitleHeight
+DB.ScheduleSheetInstance: - Create IsTitleblockRevisionSchedule Point Rotation ScheduleId SegmentIndex
+DB.ScheduleSortGroupField: - .ctor Dispose FieldId IsValidObject ShowBlankLine ShowFooter ShowFooterCount ShowFooterTitle ShowHeader SortOrder
+DB.Segment: - AddSize Description GetSizes MaterialId RemoveSize Roughness SizeCount
+DB.SelectionFilterElement: - AddSet AddSingle Clear Contains Create GetElementIds IsEmpty RemoveSet RemoveSingle SetElementIds
+DB.Settings: - Categories ElectricalSetting TilePatterns
+DB.ShapeBuilder: - Dispose IsValidObject
+DB.SharedParameterApplicableRule: - .ctor ParameterName
+DB.SharedParameterElement: - Create GuidValue Lookup ShouldHideWhenNoValue
+DB.SheetCollection: - Create
+DB.SiteLocation: - ConvertFromProjectTime ConvertToProjectTime Elevation GeoCoordinateSystemDefinition GeoCoordinateSystemId IsCompatibleWith Latitude Longitude PlaceName SetGeoCoordinateSystem SetLatitudeAndLongitude TimeZone WeatherStationName
+DB.Sketch: - GetAllElements OwnerId Profile SketchPlane
+DB.SketchBase: -
+DB.SketchPlane: - Create GetPlane GetPlaneReference IsSuitableForModelElements
+DB.SketchedStairsCurveData: - .ctor Dispose GetCurve IsValidObject
+DB.SkyBackgroundSettings: -
+DB.SlabEdge: - AddSegment SlabEdgeType
+DB.SlabEdgeType: -
+DB.SlabShapeCrease: - CreaseType Curve Dispose EndPoints IsValidObject
+DB.SlabShapeCreaseArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.SlabShapeCreaseArrayIterator: - .ctor Current MoveNext Reset
+DB.SlabShapeEditor: - AddPoint AddPoints AddSplitLine CreateCreasesFromFoldingLines DeletePoint Dispose DrawPoint DrawSplitLine Enable IsEnabled IsValidObject ModifySubElement PickSupport ResetSlabShape SlabShapeCreases SlabShapeVertices
+DB.SlabShapeVertex: - Dispose IsValidObject Position VertexType
+DB.SlabShapeVertexArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.SlabShapeVertexArrayIterator: - .ctor Current MoveNext Reset
+DB.Solid: - ComputeCentroid Edges Faces GetBoundingBox IntersectWithCurve SurfaceArea Volume
+DB.SolidCurveIntersection: - Dispose GetCurveSegment GetCurveSegmentExtents GetEnumerator IsValidObject ResultType SegmentCount
+DB.SolidCurveIntersectionOptions: - .ctor Dispose IsValidObject ResultType
+DB.SolidGeometryOptions: - .ctor Dispose IsValidObject SolidTag
+DB.SolidOptions: - .ctor Dispose ExtraFaceAndEdgeHistoryKey GraphicsStyleId IsValidObject MaterialId
+DB.SolidOrShellTessellationControls: - .ctor Accuracy DisableLevelOfDetail Dispose IsValidObject LevelOfDetail MinAngleInTriangle MinExternalAngleBetweenTriangles UseLevelOfDetail
+DB.SolidSolidCutUtils: - AddCutBetweenSolids CanElementCutElement CutExistsBetweenElements GetCuttingSolids GetSolidsBeingCut IsAllowedForSolidCut IsElementFromAppropriateContext RemoveCutBetweenSolids SplitFacesOfCuttingSolid
+DB.SolidUtils: - Clone ComputeIsGeometricallyClosed ComputeIsTopologicallyClosed CreateTransformed FindAllEdgeEndPointsAtVertex IsValidForTessellation SplitVolumes TessellateSolidOrShell
+DB.SpacingRule: - BeltMeasurement Distance GridlinesRotation HasBeltMeasurement Justification Layout Number Offset SetLayoutFixedDistance SetLayoutFixedNumber SetLayoutMaximumSpacing SetLayoutMinimumSpacing SetLayoutNone
+DB.SpanDirectionSymbol: - Create GetDefaultPlacementPoint
+DB.SpatialElement: - Area GetBoundarySegments GetDefaultLocation GetSpatialElementDomainData Level Location Name Number Perimeter Recenter SpatialElementType
+DB.SpatialElementBoundaryOptions: - .ctor Dispose IsValidObject SpatialElementBoundaryLocation StoreFreeBoundaryFaces
+DB.SpatialElementBoundarySubface: - Dispose GetBoundingElementFace GetSpatialElementFace GetSubface IsValidObject SpatialBoundaryElement SubfaceArisesFromElementFace SubfaceType Valid
+DB.SpatialElementCalculationLocation: - MarkerPosition
+DB.SpatialElementCalculationPoint: - Position
+DB.SpatialElementDomainData: - Dispose IsValidObject
+DB.SpatialElementFromToCalculationPoints: - Flip FromPosition IsAcceptableFromPosition IsAcceptableToPosition MakeFromPositionAcceptable MakeToPositionAcceptable ToPosition
+DB.SpatialElementGeometryCalculator: - .ctor CalculateSpatialElementGeometry CanCalculateGeometry Dispose GetOptions IsRoomOrSpace IsValidObject
+DB.SpatialElementGeometryResults: - Dispose GetBoundaryFaceInfo GetGeometry IsValidObject
+DB.SpatialElementTag: - HasElbow HasLeader IsOrphaned IsTaggingLink LeaderElbow LeaderEnd LeaderStart LeaderStartCondition Location MoveToReferenceLocation RotationAngle TagHeadPosition TagOrientation TagText View
+DB.SpecUtils: - GetAllSpecs IsSpec IsValidDataType
+DB.SpotDimension: - CanFlip Flip LeaderHasShoulder LeaderShoulderPosition SpotDimensionType
+DB.SpotDimensionType: -
+DB.StartingViewSettings: - GetStartingViewSettings IsAcceptableStartingView ViewId
+DB.StdPostedWarning: - Dispose IsValidObject
+DB.StringParameterValue: - .ctor Value
+DB.StructuralAsset: - .ctor Behavior ConcreteBendingReinforcement ConcreteCompression ConcreteShearReinforcement ConcreteShearStrengthReduction Copy Density Dispose Equals IsValidObject Lightweight MetalReductionFactor MetalResistanceCalculationStrength MetalThermallyTreated MinimumTensileStrength MinimumYieldStress Name PoissonRatio SetPoissonRatio SetShearModulus SetThermalExpansionCoefficient SetYoungModulus ShearModulus StructuralAssetClass SubClass ThermalExpansionCoefficient WoodBendingStrength WoodGrade WoodParallelCompressionStrength WoodParallelShearStrength WoodPerpendicularCompressionStrength WoodPerpendicularShearStrength WoodSpecies YoungModulus
+DB.Structure.AnalyticalElement: - AnalyzeAs ConnectorManager GetCurve GetReference GetTransform IsSingleCurve IsValidAnalyzeAs IsValidSelector IsValidStructuralRole IsValidTransform MaterialId SetTransform StructuralRole
+DB.Structure.AnalyticalLink: - Create End EndHubId IsAutoGenerated IsValidHub OwnerId Start StartHubId
+DB.Structure.AnalyticalLinkType: - IsValidAnalyticalFixityState RotationX RotationY RotationZ TranslationX TranslationY TranslationZ
+DB.Structure.AnalyticalMember: - CanSplit Create CrossSectionRotation FlipCurve GetMemberForces GetReleaseConditions GetReleaseType IsValidCurve IsValidSectionTypeId SectionTypeId SetCurve SetMemberForces SetReleaseConditions SetReleaseType Split StructuralSectionShape
+DB.Structure.AnalyticalModelSelector: - .ctor CurveSelector Dispose IsValidObject
+DB.Structure.AnalyticalNodeData: - Dispose GetAnalyticalNodeData GetConnectionStatus IsValidObject
+DB.Structure.AnalyticalOpening: - Create IsCurveLoopValidForAnalyticalOpening PanelId
+DB.Structure.AnalyticalPanel: - Create GetAnalyticalOpeningsIds Thickness
+DB.Structure.AnalyticalSurfaceBase: - GetOuterContour IsCurveLoopValid IsOuterContourValid SetOuterContour SketchId
+DB.Structure.AnalyticalToPhysicalAssociationManager: - AddAssociation EnableAssistedAssociation GetAnalyticalToPhysicalAssociationManager GetAssociatedElementId GetAssociatedElementIds HasAssociation IsAnalyticalElement IsPhysicalElement RemoveAssociation
+DB.Structure.AreaLoad: - AreCurveLoopsValid Area Create ForceVector1 ForceVector2 ForceVector3 GetLoops GetRefPoint IsCurveLoopsInsideHostBoundaries IsProjected IsValidHostId NumRefPoints SetLoops SketchId
+DB.Structure.AreaLoadType: -
+DB.Structure.AreaReinforcement: - AdditionalBottomCoverOffset AdditionalTopCoverOffset AreaReinforcementType ConvertRebarInSystemToRebars Create Direction GetBoundaryCurveIds GetHostId GetLayerDirection GetLineFromLayerAtIndex GetMovedLineTransform GetNumberOfLines GetRebarInSystemIds IsLayerActive IsLineIncluded IsUnobscuredInView MoveLine RemoveAreaReinforcementSystem ResetMovedLineTransform SetLayerActive SetLineIncluded SetUnobscuredInView
+DB.Structure.AreaReinforcementCurve: - Curve
+DB.Structure.AreaReinforcementType: - CreateDefaultAreaReinforcementType
+DB.Structure.BarTerminationsData: - .ctor AsRebarShapeTerminationsData CrankTypeIdAtEnd CrankTypeIdAtStart Dispose EndTreatmentTypeIdAtEnd EndTreatmentTypeIdAtStart HookTypeIdAtEnd HookTypeIdAtStart IsValidObject TerminationOrientationAtEnd TerminationOrientationAtStart TerminationRotationAngleAtEnd TerminationRotationAngleAtStart
+DB.Structure.BendingDetailCustomFieldProperties: - AngularDimensionTextPosition AngularDimensionTypeId AngularDimensionsDisplayOption AngularDimensionsEnabled AngularDimensionsForCranksEnabled AngularDimensionsForHooksEnabled AngularDimensionsMeasurementOptions AngularDimensionsOffset AreEqualTo BendDiameterDimensionType BendDiameterDimensionsEnabled BendDiameterDimensionsForHooksEnabled BendDiameterDimensionsForSegmentsEnabled DiameterDimensionTypeId Dispose IsValidObject LineStyleId MultipleValuesIndicatorOption OrthogonalAndOverallDimesionsEnabled ParametersDisplayOption RadialDimensionTypeId RepresentaionOf3DShapes SegmentLengthDimensionTextPosition SegmentLengthDimensionTypeId SegmentLengthDimensionsEnabled SegmentLengthDimensionsForHooksEnabled SegmentLengthDimensionsOffset SegmentLengthsDisplayOption SegmentLengthsForArcsDisplayOption SegmentsRepresentation
+DB.Structure.BoundaryConditions: - AreCurveLoopsValid AssociatedLoadId CanCreateAreaBoundaryConditions CanCreateLineBoundaryConditions CanCreatePointBoundaryConditions CreateAreaBoundaryConditions CreateLineBoundaryConditions CreatePointBoundaryConditions GetBoundaryConditionsType GetCurve GetDegreesOfFreedomCoordinateSystem GetLoops GetOrientTo HostElementId IsConstrainedOnHost IsValidHostId IsValidPreset IsValidReference Point Preset RemoveHostConstraint SetCurve SetLoops SetOrientTo SketchId
+DB.Structure.CodeCheckingParameterServiceData: - Dispose GetCurrentElements IsValidObject
+DB.Structure.ComputationDataFor3DPathSet: - CreateFromCurves CreateFromRebar Dispose GetCurves GetTerminationPlaneNormal IsValidObject SetTerminationPlaneNormal TerminationOrientationAtEnd TerminationOrientationAtStart TerminationRotationAngleAtEnd TerminationRotationAngleAtStart
+DB.Structure.ConnectionInputPoint: - .ctor Dispose Id IsValidObject Point
+DB.Structure.ConnectionInputPointInfo: - .ctor Dispose InputMemberIndex IsValidObject PointSelectionText RestrictionType
+DB.Structure.ConstraintToRebarEdgeProperties: - .ctor Dispose DistanceToTargetRebar GetTargetRebarEdge IsValidObject UsePositiveDirectionForZeroOffset
+DB.Structure.EndTreatmentType: - Create CreateDefaultEndTreatmentType EndTreatment
+DB.Structure.FabricArea: - CopyCurveLoopsInSketch CoverOffset Create Direction DirectionOrigin DistributionOfWiresAtCover FabricAreaType FabricLocation FabricSheetTypeId GetBoundaryCurveIds GetFabricSheetElementIds GetReinforcementRoundingManager GetTotalSheetMass GetValidViewsForTags HostId IsCoverOffsetValid IsValidMajorLapSplice IsValidMinorLapSplice LapSplicePosition MajorLapSpliceLength MajorSheetAlignment MinorLapSpliceLength MinorSheetAlignment RemoveFabricReinforcementSystem SketchId TagViewId
+DB.Structure.FabricAreaType: - CreateDefaultFabricAreaType
+DB.Structure.FabricReinSpanSymbol: - Create
+DB.Structure.FabricRoundingManager: - ApplicableReinforcementRoundingSource ApplicableSegmentLengthRounding ApplicableSegmentLengthRoundingMethod ApplicableTotalLengthRounding ApplicableTotalLengthRoundingMethod SegmentLengthRounding SegmentLengthRoundingMethod TotalLengthRounding TotalLengthRoundingMethod
+DB.Structure.FabricSheet: - BendFinalLoopOrientationVector BentFabricBendDirection BentFabricLongitudinalCutLength BentFabricStraightWiresLocation CoverOffset Create CutOverallLength CutOverallWidth CutSheetMass DistributionOfWiresAtCover FabricAreaOwnerId FabricHostReference FabricLocation FabricNumber GetBendProfile GetBendProfileWithFillets GetReinforcementRoundingManager GetSegmentParameterIdsAndLengths GetSheetLocation GetWireCenterlines HostId IsBent IsCoverOffsetValid IsNotBent IsSingleFabricSheetWithinHost IsUnobscuredInView IsValidHost PlaceInHost SetBendProfile SetSegmentLength SetUnobscuredInView SketchId
+DB.Structure.FabricSheetType: - CreateDefaultFabricSheetType GetReinforcementRoundingManager GetWireItem IsCustom IsValidMajorLapSplice IsValidMinorLapSplice MajorDirectionWireType MajorEndOverhang MajorLapSpliceLength MajorLayoutPattern MajorNumberOfWires MajorReinforcementArea MajorSpacing MajorStartOverhang Material MinorDirectionWireType MinorEndOverhang MinorLapSpliceLength MinorLayoutPattern MinorNumberOfWires MinorReinforcementArea MinorSpacing MinorStartOverhang OverallLength OverallWidth SetLayoutAsCustomPattern SetMajorLayoutAsActualSpacing SetMajorLayoutAsFixedNumber SetMajorLayoutAsMaximumSpacing SetMajorLayoutAsNumberWithSpacing SetMinorLayoutAsActualSpacing SetMinorLayoutAsFixedNumber SetMinorLayoutAsMaximumSpacing SetMinorLayoutAsNumberWithSpacing SheetMass SheetMassUnit
+DB.Structure.FabricWireItem: - Create Dispose Distance IsValidObject OffsetAlongWire WireLength WireType
+DB.Structure.FabricWireType: - BendDiameter CreateDefaultFabricWireType WireDiameter
+DB.Structure.FamilyStructuralMaterialTypeFilter: - .ctor StructuralMaterialType
+DB.Structure.Hub: - GetHubConnectorManager GetOrigin GetPointId HasOrigin
+DB.Structure.IExtElemChangeBeamSection: - ChangeSection
+DB.Structure.LineLoad: - Create EndPoint ForceVector1 ForceVector2 GetCurve IsCurveInsideHostBoundaries IsProjected IsUniform IsValidHostId MomentVector1 MomentVector2 SetCurve SetPoints StartPoint
+DB.Structure.LineLoadType: -
+DB.Structure.LoadBase: - HostElementId IsConstrainedOnHost IsHosted IsOrientToPermitted IsReaction IsValidReference LoadCase LoadCaseId LoadCaseName LoadCategoryName LoadNatureName OrientTo RemoveHostConstraint WorkPlaneId
+DB.Structure.LoadCase: - Create IsLoadCaseSubcategoryId IsLoadNatureId IsNumberUnique NatureId Number SubcategoryId
+DB.Structure.LoadCombination: - Create GetCaseAndCombinationIds GetComponents GetUsageIds IsThirdPartyGenerated SetComponents SetUsageIds State Type
+DB.Structure.LoadComponent: - .ctor Dispose Factor IsValidObject LoadCaseOrCombinationId
+DB.Structure.LoadNature: - Create
+DB.Structure.LoadTypeBase: -
+DB.Structure.LoadUsage: - Create
+DB.Structure.MemberForces: - .ctor Dispose Force IsValidObject Moment Start
+DB.Structure.MemberForcesServiceData: - Dispose GetCurrentElements IsValidObject
+DB.Structure.PathReinSpanSymbol: - Create
+DB.Structure.PathReinforcement: - AdditionalOffset AlternatingBarOrientation AlternatingBarShapeId ConvertRebarInSystemToRebars Create GetCurveElementIds GetHostId GetOrCreateDefaultRebarShape GetRebarInSystemIds IsAlternatingLayerEnabled IsUnobscuredInView IsValidAlternatingBarOrientation IsValidPrimaryBarOrientation IsValidRebarShapeId PathReinforcementType PrimaryBarOrientation PrimaryBarShapeId RemovePathReinforcementSystem SetUnobscuredInView
+DB.Structure.PathReinforcementType: - CreateDefaultPathReinforcementType
+DB.Structure.PointLoad: - Create ForceVector IsPointInsideHostBoundaries IsValidHostId MomentVector Point
+DB.Structure.PointLoadType: -
+DB.Structure.Rebar: - AreBarIndicesValidForSplit CanApplyPresentationMode CanBeMatchedWithMultipleShapes CanElementBeSplit CanHaveVaryingLengthBars CanSuppressFirstOrLastBar CanUseHookType ClearPresentationMode ComputeSpacingsBetweenBars ConstraintsCanBeEdited ContainsValidArcRadiiForStyleAndBarType CreateFreeForm CreateFromCurves CreateFromCurvesAndShape CreateFromRebarShape DistributionType DoesBarExistAtPosition EnableCrankLengthOverride EnableHookLengthOverride FindMatchingPredefinedPresentationMode GetAllRebarShapeIds GetBarIndexFromReference GetBendData GetCenterlineCurves GetCouplerId GetCrankAngledLength GetCrankLength GetCrankOffsetLength GetCrankRatio GetCrankStraightLength GetCrankTypeId GetEndTreatmentTypeId GetFreeFormAccessor GetFullGeometryForView GetHookOrientation GetHookRotationAngle GetHookTypeId GetHostId GetLapLength GetLayoutFormula GetMovedBarTransform GetOverridableCrankParameters GetOverridableHookParameters GetParameterValueAtIndex GetPresentationBarIndicesForSpliceChain GetPresentationMode GetRebarConstraintsManager GetRebarSplice GetReinforcementRoundingManager GetShapeDrivenAccessor GetShapeId GetSpacingsBetweenBars GetSpliceStaggerLength GetTerminationOrientation GetTerminationRotationAngle GetTransformedCenterlineCurves HasPresentationOverrides HasVariableLengthBars HookAngleMatchesRebarShapeDefinition IncludeFirstBar IncludeLastBar IsBarHidden IsCrankLengthOverrideEnabled IsCustomSpacingWithPredefinedNumberOfBars IsHookLengthOverrideEnabled IsRebarFreeForm IsRebarInSection IsRebarShapeDriven IsUnobscuredInView IsValidCustomSpacingFormula LayoutRule Mass MaxSpacing MoveBarInSet NumberOfBarPositions Quantity ReadOnlyParameters RebarShapeMatchesCurvesAndHooks RebarShapeMatchesCurvesHooksAndEndTreatment RemoveSplice ResetMovedBarTransform ScheduleMark SetBarHiddenStatus SetBarIncluded SetCrankAngledLengthOverride SetCrankLengthOverride SetCrankOffsetLengthOverride SetCrankRatioOverride SetCrankStraightLengthOverride SetCrankTypeId SetEndTreatmentTypeId SetHookOrientation SetHookRotationAngle SetHookTypeId SetHostId SetLayoutFormula SetPresentationMode SetTerminationOrientation SetTerminationRotationAngle SetUnobscuredInView SplitRebar TotalLength Volume
+DB.Structure.RebarBarType: - BarMassPerUnitLength BarModelDiameter BarNominalDiameter CanCrankParametersBeComputedUsingCrankAngledLength CanCrankParametersBeComputedUsingCrankOffsetLength CanCrankParametersBeComputedUsingCrankRatio CanCrankParametersBeComputedUsingCrankStraightLength Create CreateDefaultRebarBarType DeformationType GetAutoCalcHookLengths GetAutoCalculatedCrank GetAutoCalculatedLapLength GetAutoCalculatedStaggerLength GetCrankAngledLength GetCrankLength GetCrankOffsetLength GetCrankRatio GetCrankStraightLength GetHookLength GetHookOffsetLength GetHookPermission GetHookTangentLength GetLapLength GetReinforcementRoundingManager GetStaggerLength MaximumBendRadius SetAutoCalcHookLengths SetAutoCalculatedCrank SetAutoCalculatedLapLength SetAutoCalculatedStaggerLength SetBarTypeDiameters SetCrankAngledLength SetCrankLength SetCrankOffsetLength SetCrankRatio SetCrankStraightLength SetHookLength SetHookOffsetLength SetHookPermission SetHookTangentLength SetLapLength SetStaggerLength StandardBendDiameter StandardHookBendDiameter StirrupTieBendDiameter
+DB.Structure.RebarBendData: - .ctor BarModelDiameter BarNominalDiameter BendRadius CrankAngledLength0 CrankAngledLength1 CrankLength0 CrankLength1 CrankOffsetLength0 CrankOffsetLength1 CrankRatio0 CrankRatio1 CrankStraightLength0 CrankStraightLength1 Dispose HookAngle0 HookAngle1 HookBendRadius HookLength0 HookLength1 HookOrient0 HookOrient1 IsValidObject TerminationOrientation0 TerminationOrientation1 TerminationRotationAngle0 TerminationRotationAngle1
+DB.Structure.RebarBendingDetail: - AddHosts Create GetHost GetHosts GetPosition GetRotation GetTagRelativePosition GetTagRelativeRotation IsBendingDetail IsRealisticBendingDetail IsSchematicBendingDetail RemoveHosts ResetAnnotationPositions ResetTagRelativePosition SetHost SetPosition SetRotation SetTagRelativePosition SetTagRelativeRotation
+DB.Structure.RebarBendingDetailType: - AngularDimensionTextPosition AngularDimensionTypeId AngularDimensionsDisplayOption AngularDimensionsEnabled AngularDimensionsForCranksEnabled AngularDimensionsForHooksEnabled AngularDimensionsMeasurementOptions AngularDimensionsOffset BendDiameterDimensionType BendDiameterDimensionsEnabled BendDiameterDimensionsForHooksEnabled BendDiameterDimensionsForSegmentsEnabled Create CreateRealistic CreateSchematic DetailLevel DiameterDimensionTypeId DisplayMode MultipleValuesIndicatorOption OrthogonalAndOverallDimesionsEnabled RadialDimensionTypeId RepresentaionOf3DShapes SchematicHeight SchematicWidth SegmentLengthDimensionTextPosition SegmentLengthDimensionTypeId SegmentLengthDimensionsEnabled SegmentLengthDimensionsForHooksEnabled SegmentLengthDimensionsOffset SegmentLengthsDisplayOption SegmentLengthsForArcsDisplayOption SegmentsRepresentation TagTypeId
+DB.Structure.RebarConstrainedHandle: - AllowsConstraintToCustomTarget AllowsConstraintToHostEdge AllowsConstraintToHostEdgeCover AllowsConstraintToHostFaceOrToCover AllowsConstraintToOtherRebarEdge AllowsConstraintToSurface AllowsDistanceToHostEdgeOrHostEdgeCover CanSetBehavior Dispose GetCustomHandleTag GetEdgeNumber GetHandleName GetHandlePosition GetHandleSurface GetHandleType GetPossibleHandleBehaviors GetRebarConstraintsManager HandleBehavior IsCustomHandle IsDraggable IsEdgeHandle IsEqual IsValid IsValidObject Move
+DB.Structure.RebarConstraint: - ConstrainsRebarEnds Create CreateConstraintToCustomTarget CreateConstraintToHostEdge CreateConstraintToHostEdgeCover CreateConstraintToRebarEdge CreateConstraintToSurface Dispose FlipHandleOverTarget FlipSideForClearBarSpacingZeroDistanceConstraint GetConstraintToRebarEdgeProperties GetConstraintType GetCustomHandleTag GetDistanceToCustomTarget GetDistanceToTargetCover GetDistanceToTargetHostEdge GetDistanceToTargetHostEdgeCover GetDistanceToTargetHostFace GetDistanceToTargetRebar GetPositiveOffsetDirectionForToOtherRebarConstraint GetRebarConstrainedHandle GetRebarConstraintTargetHostFaceType GetSurfaceForConstraintToSurface GetTargetCoverType GetTargetCoverTypeForToHostEdgeConstraint GetTargetElement GetTargetHostEdgeAndTransform GetTargetHostFaceAndTransform GetTargetHostFaceReference GetTargetHostFaceReferenceForEdgeConstraint GetTargetRebarAngleOnBarOrHookBend GetTargetRebarBendNumber GetTargetRebarConstraintType GetTargetRebarEdgeNumber GetTargetRebarHandleBehavior GetTargetRebarHookBarEnd HasAnEdgeNumber IsBindingHandleWithTarget IsEqual IsFixedDistanceToHostFace IsReferenceAValidEdgeForConstraint IsReferenceAValidFaceForConstraint IsReferenceValidForConstraint IsToCover IsToCustomTarget IsToHostEdge IsToHostEdgeCover IsToHostFaceOrCover IsToOtherRebar IsToSurface IsUsingClearBarSpacing IsValid IsValidObject IsValidSurfaceToConstraintHandleTo NumberOfTargets ReplaceReferenceTargets SetConstraintToRebarEdgeProperties SetDistanceToCustomTarget SetDistanceToTargetCover SetDistanceToTargetHostEdge SetDistanceToTargetHostEdgeCover SetDistanceToTargetHostFace SetDistanceToTargetRebar SetToBindHandleWithTarget SetToUseClearBarSpacing TargetIsBarBend TargetIsHookBend TargetRebarConstraintTypeIsEdge
+DB.Structure.RebarConstraintsManager: - AllowConstraintTargets ApplyRebarConstraints ClearHandleConstraintPairHighlighting Dispose GetAllConstrainedHandles GetAllHandles GetConstraintCandidatesForHandle GetCurrentConstraintOnHandle GetPreferredConstraintOnHandle GetRebar HasValidRebar HighlightHandleConstraintPairInAllViews IsRebarConstrainedPlacementEnabled IsValidObject RemovePreferredConstraintFromHandle SetPreferredConstraint SetPreferredConstraintForHandle SetPreferredConstraintsToSurfaceForHandles
+DB.Structure.RebarContainer: - AppendItemFromCurves AppendItemFromCurvesAndShape AppendItemFromRebar AppendItemFromRebarShape CanApplyPresentationMode ClearItems Contains Create GetEnumerator GetHostId GetItem GetParametersManager GetRebarContainerIterator GetReinforcementRoundingManager HasPresentationOverrides IsItemHidden IsUnobscuredInView ItemsCount PresentItemsAsSubelements RemoveItem ScheduleMark SetHostId SetItemHiddenStatus SetUnobscuredInView
+DB.Structure.RebarContainerItem: - ArrayLength BarTypeId BarsOnNormalSide BaseFinishingTurns CanApplyPresentationMode CanUseHookType ClearPresentationMode ComputeDrivingCurves Dispose DoesBarExistAtPosition FindMatchingPredefinedPresentationMode GetBarPositionTransform GetBendData GetCenterlineCurves GetDistributionPath GetHookOrientation GetHookTypeId GetPresentationMode GetTerminationOrientation HasPresentationOverrides Height IncludeFirstBar IncludeLastBar IsBarHidden IsRebarInSection IsValidObject ItemIndex LayoutRule MaxSpacing MultiplanarDepth Normal NumberOfBarPositions Pitch Quantity RebarShapeId SetBarHiddenStatus SetFromCurves SetFromCurvesAndShape SetFromRebar SetFromRebarShape SetHookOrientation SetHookTypeId SetLayoutAsFixedNumber SetLayoutAsMaximumSpacing SetLayoutAsMinimumClearSpacing SetLayoutAsNumberWithSpacing SetLayoutAsSingle SetPresentationMode SetTerminationOrientation TopFinishingTurns TotalLength Volume
+DB.Structure.RebarContainerIterator: - Current Dispose IsValidObject MoveNext Reset
+DB.Structure.RebarContainerParameterManager: - AddOverride AddSharedParameterAsOverride ClearOverrides Dispose GetDoubleOverrideValue GetElementIdOverrideValue GetIntOverrideValue GetStringOverrideValue IsOverriddenParameterModifiable IsParameterOverridden IsRebarContainerParameter IsValidObject RemoveOverride SetOverriddenParameterModifiable SetOverriddenParameterReadonly
+DB.Structure.RebarContainerType: - CreateDefaultRebarContainerType GetOrCreateRebarContainerType
+DB.Structure.RebarCoupler: - CouplerLinkTwoBars CouplerMark Create GetCoupledReinforcementData GetCouplerPositionTransform GetCouplerQuantity GetPointsForPlacement IsUnobscuredInView RotationAngle SetUnobscuredInView
+DB.Structure.RebarCoverType: - CoverDistance Create
+DB.Structure.RebarCrankOverridableParameters: - Dispose GetCrankEndAngledLengthFormulaParams GetCrankEndLengthFormulaParams GetCrankEndOffsetLengthFormulaParams GetCrankEndRatioFormulaParams GetCrankEndStraightLengthFormulaParams GetCrankStartAngledLengthFormulaParams GetCrankStartLengthFormulaParams GetCrankStartOffsetLengthFormulaParams GetCrankStartRatioFormulaParams GetCrankStartStraightLengthFormulaParams IsValidObject
+DB.Structure.RebarCrankTypeUtils: - CreateRebarCrankType GetAllRebarCrankTypes GetCrankLengthMultiplier GetCrankOffsetMultiplier GetCrankRatio SetCrankLengthMultiplier SetCrankOffsetMultiplier SetCrankRatio
+DB.Structure.RebarCurvesData: - AddBarGeometry CanAddBarGeometry ClearAllAddedBarGeometry Dispose GetAddedBarGeometry GetDistributionPath GetNumberOfBarGeometry GetRebarUpdateCurvesData IsValidObject SetDistributionPath
+DB.Structure.RebarFreeFormAccessor: - AddUpdatingSharedParameter AlignedFreeFormSetOrientationOptions CanBeHookNormal CanBeTerminationPlaneNormal CycleCounter Dispose Flip3dPathSet FreeFormSetOrientationOptions GetComputationDataFor3DPathSet GetCouplerIdAtIndex GetCrankTypeIdAtIndex GetCustomDistributionPath GetDefaultPositiveDirectionForMorphedTargetEdgesHandle GetEndTreatmentTypeIdAtIndex GetHookOrientationAngle GetHookOrientationAngleAtIndex GetHookOrientationAtIndex GetHookPlaneNormalForBarIdx GetHookTypeIdAtIndex GetShapeIdAtIndex GetTerminationOrientationAtIndex GetTerminationPlaneNormalForBarIndex GetTerminationRotationAngleAtIndex GetUpdatingSharedParameters IsBarMatchedWithShapeInReverseOrder IsUnconstrained IsValidObject IsValidRebarTargetForMorphedRebar RebarStyle RemoveUpdatingSharedParameter SetComputationDataFor3DPathSet SetCurves SetHookOrientationAngle SetHookPlaneNormalForBarIdx SetLayoutAsCustomSpacing SetLayoutAsFixedNumber SetLayoutAsMaximumSpacing SetLayoutAsMinimumClearSpacing SetLayoutAsNumberWithSpacing SetLayoutAsSingle SetReportedShape SetTerminationPlaneNormalForBarIndex StirrupTieAttachmentType WorkshopInstructions
+DB.Structure.RebarFreeFormCreationResult: - Dispose Error IsValidObject Rebar
+DB.Structure.RebarHandleNameData: - Dispose GetCustomHandleTag IsValidObject SetCustomHandleName
+DB.Structure.RebarHandlePositionData: - Dispose GetBarGeometry GetDistributionPath GetNumberOfBars GetRebarElement GetView IsValidObject SetPosition
+DB.Structure.RebarHandlesData: - AddCustomHandle Dispose GetCustomHandles GetEndHandle GetRebarElement GetStartHandle IsValidObject SetEndHandle SetStartHandle
+DB.Structure.RebarHookType: - Create CreateDefaultRebarHookType GetDefaultHookExtension GetHookExtensionLength HookAngle IsOffsetLengthRequired StraightLineMultiplier Style
+DB.Structure.RebarHostData: - Dispose GetAreaReinforcementsInHost GetCommonCoverType GetCoverType GetExposedFaces GetFabricAreasInHost GetFabricSheetsInHost GetPathReinforcementsInHost GetRebarContainersInHost GetRebarHostData GetRebarHostDirectNeighbors GetRebarsInHost IsFaceExposed IsReferenceContainedByAValidHost IsValidHost IsValidObject SetCommonCoverType SetCoverType
+DB.Structure.RebarInSystem: - ArrayLength BarsOnNormalSide CanApplyPresentationMode CanEditIndividualBars ClearPresentationMode DoesBarExistAtPosition FindMatchingPredefinedPresentationMode GetBarIndexFromReference GetBarPositionTransform GetBendData GetCenterlineCurves GetDistributionPath GetHookTypeId GetHostId GetMovedBarTransform GetPresentationMode GetReinforcementRoundingManager GetTransformedCenterlineCurves HasPresentationOverrides IsBarHidden IsRebarInSection IsUnobscuredInView LayoutRule Mass MaxSpacing MoveBarInSet Normal NumberOfBarPositions Quantity RebarShapeId ResetMovedBarTransform ScheduleMark SetBarHiddenStatus SetBarIncluded SetPresentationMode SetUnobscuredInView SystemId TotalLength Volume
+DB.Structure.RebarPropagation: - AlignByFace AlignByHost
+DB.Structure.RebarReinforcementData: - Create End RebarId
+DB.Structure.RebarRoundingManager: - ApplicableReinforcementRoundingSource ApplicableSegmentLengthRounding ApplicableSegmentLengthRoundingMethod ApplicableTotalLengthRounding ApplicableTotalLengthRoundingMethod SegmentLengthRounding SegmentLengthRoundingMethod TotalLengthRounding TotalLengthRoundingMethod
+DB.Structure.RebarShape: - Create GetAllowed GetCurvesForBrowser GetDefaultHookAngle GetDefaultHookOrientation GetEndTreatmentTypeId GetHookRotationAngle GetMultiplanarDefinition GetRebarShapeDefinition GetTerminationsData HasEndTreatment HigherEnd IsSameShapeIgnoringHooks IsSameShapeIgnoringTerminations RebarShapeMatchesCurvesAndTerminationsData RebarStyle SetAllowed SetEndTreatmentTypeId SetHookRotationAngle ShapeFamilyId SimpleArc SimpleLine StirrupTieAttachment
+DB.Structure.RebarShapeConstraint: - Dispose GetParamId IsValidObject
+DB.Structure.RebarShapeConstraint180DegreeBendArcLength: - .ctor
+DB.Structure.RebarShapeConstraint180DegreeBendRadius: - .ctor ArcReferenceType
+DB.Structure.RebarShapeConstraint180DegreeDefaultBend: - .ctor
+DB.Structure.RebarShapeConstraintAngleFromFixedDir: - .ctor Direction Sign
+DB.Structure.RebarShapeConstraintArcLength: - .ctor
+DB.Structure.RebarShapeConstraintChordLength: - .ctor
+DB.Structure.RebarShapeConstraintCircumference: - .ctor ArcReferenceType
+DB.Structure.RebarShapeConstraintDiameter: - .ctor ArcReferenceType
+DB.Structure.RebarShapeConstraintFixedSegmentDir: - .ctor Direction
+DB.Structure.RebarShapeConstraintProjectedSegmentLength: - .ctor Direction GetSegmentEndReferenceType TripleProductSign
+DB.Structure.RebarShapeConstraintRadius: - .ctor ArcReferenceType
+DB.Structure.RebarShapeConstraintSagittaLength: - .ctor
+DB.Structure.RebarShapeConstraintSegmentLength: - .ctor GetSegmentEndReferenceType
+DB.Structure.RebarShapeDefinition: - AddFormulaParameter AddParameter CheckDefaultParameterValues Complete Dispose GetParameterDefaultValue GetParameterFormula GetParameters HasParameter IsPlanar IsValidObject RemoveParameter SetParameterDefaultValue SetParameterFormula
+DB.Structure.RebarShapeDefinitionByArc: - .ctor AddConstraintArcLength AddConstraintChordLength AddConstraintCircumference AddConstraintDiameter AddConstraintRadius AddConstraintSagittaLength GetConstraints SetArcTypeSpiral SetConstraints Type
+DB.Structure.RebarShapeDefinitionBySegments: - .ctor AddBendDefaultRadius AddBendVariableRadius AddConstraintParallelToSegment AddConstraintToSegment AddListeningDimensionBendToBend AddListeningDimensionSegmentToBend AddListeningDimensionSegmentToSegment GetSegment GetVertex MajorSegmentIndex NumberOfSegments NumberOfVertices RemoveParameterFromSegment SetSegmentAs180DegreeBend SetSegmentFixedDirection SetSegmentVariableDirection
+DB.Structure.RebarShapeDrivenAccessor: - ArrayLength BarsOnNormalSide BaseFinishingTurns ComputeDrivingCurves Dispose FlipRebar FlipRebarSet GetBarPositionTransform GetDistributionPath Height IsValidObject MultiplanarDepth Normal Pitch ScaleToBox ScaleToBoxFor3D SetLayoutAsCustomSpacing SetLayoutAsFixedNumber SetLayoutAsMaximumSpacing SetLayoutAsMinimumClearSpacing SetLayoutAsNumberWithSpacing SetLayoutAsSingle SetRebarShapeId TopFinishingTurns UseRebarConstraintsToProduceVaryingBars
+DB.Structure.RebarShapeMultiplanarDefinition: - .ctor DepthParamId Dispose IsDuplicateShapePresent IsEndConnectorPresent IsStartConnectorPresent IsValidObject OutOfPlaneBendDiameter SetPresenceOfSegments
+DB.Structure.RebarShapeParameters: - Dispose GetAllRebarShapeParameters IsValidObject
+DB.Structure.RebarShapeSegment: - Dispose GetConstraints IsValidObject SetConstraints
+DB.Structure.RebarShapeTerminationsData: - .ctor Dispose EndTreatmentTypeIdAtEnd EndTreatmentTypeIdAtStart HasCrankAtEnd HasCrankAtStart HookAngleAtEnd HookAngleAtStart IsValidObject TerminationOrientationAtEnd TerminationOrientationAtStart TerminationRotationAngleAtEnd TerminationRotationAngleAtStart
+DB.Structure.RebarShapeVertex: - BendAngle Dispose GetConstraints IsValidObject SetConstraints Turn
+DB.Structure.RebarSplice: - ConnectedRebarEnd ConnectedRebarId Dispose GetRebarSpliceGeometry IsValidObject MoveRebarSpliceGeometry RotateRebarSpliceGeometry SourceRebarEnd SourceRebarId SplicePosition SpliceTypeId
+DB.Structure.RebarSpliceByRulesResult: - Dispose Error GetSpliceGeometries IsValidObject
+DB.Structure.RebarSpliceGeometry: - .ctor Dispose IsValidObject SpliceNormal SpliceOrigin
+DB.Structure.RebarSpliceOptions: - .ctor Dispose IsValidObject SplicePosition SpliceTypeId
+DB.Structure.RebarSpliceRules: - Create Dispose IsValidObject MaximumBarLength MinimumBarLength RunOutPosition SetMaximumAndMinimumBarLength
+DB.Structure.RebarSpliceTypeUtils: - CreateRebarSpliceType GetAllRebarSpliceTypes GetLapLengthMultiplier GetShiftOption GetStaggerLengthMultiplier SetLapLengthMultiplier SetShiftOption SetStaggerLengthMultiplier
+DB.Structure.RebarSpliceUtils: - CanRebarBeSpliced GetLapDirectionForSpliceGeometryAndPosition GetSpliceChain GetSpliceGeometries SpliceRebar UnifyRebarsIntoOne
+DB.Structure.RebarSystemSpanSymbol: - Create
+DB.Structure.RebarTrimExtendData: - AddBarGeometry CanAddBarGeometry ClearAllAddedBarGeometry CreateEndConstraint CreateStartConstraint Dispose GetAddedBarGeometry GetNumberOfBarGeometry GetRebarUpdateCurvesData IsValidObject
+DB.Structure.RebarUpdateCurvesData: - AlignedFreeFormSetOrientationOptions AreOrientationOptionsChanged AreWorkshopInstructionsChanged CycleCounterChanged Dispose EndConstraintLostTargets ErrorMessage GetAttachmentType GetBarGeometry GetBarModelDiameter GetBarNominalDiameter GetBarsNumber GetBendingRadius GetChangedCustomHandles GetChangedSharedParameterGUIDs GetCustomConstraints GetCycleCounter GetEndConstraint GetHookOrientationAngle GetHookPlaneNormalForBarIdx GetHostId GetLayoutRule GetNumberOfBars GetRebarId GetRebarStyle GetStartConstraint GetTerminationPlaneNormalForBarIdx GetTerminationRotationAngle HostMirrored IsAttachmentTypeChanged IsBarsNumberChanged IsBendingRadiusChanged IsCustomSpacingFormulaChanged IsEndConstraintChanged IsLayoutChanged IsReversed IsSpacingChanged IsStartConstraintChanged IsStyleChanged IsValidObject SetCycleCounter SetHookOrientationAngle SetHookPlaneNormalForBarIdx SetTerminationPlaneNormalForBarIdx SetTerminationRotationAngle Spacing StartConstraintLostTargets WorkshopInstructions
+DB.Structure.ReinforcementAbbreviationTag: - .ctor AbbreviationTag Dispose IsValidObject TypeTag
+DB.Structure.ReinforcementData: - Dispose IsValidObject
+DB.Structure.ReinforcementRoundingManager: - Dispose Element GetLengthUnitTypeId IsActiveOnElement IsValidObject
+DB.Structure.ReinforcementSettings: - GetFabricRoundingManager GetRebarRoundingManager GetReinforcementAbbreviationTag GetReinforcementAbbreviationTags GetReinforcementSettings HostStructuralRebar IsEqual NumberVaryingLengthRebarsIndividually NumberingMethod RebarPresentationInSection RebarPresentationInView RebarShapeDefinesEndTreatments RebarShapeDefinesHooks RebarVaryingLengthNumberSuffix SetReinforcementAbbreviationTag
+DB.Structure.ReleaseConditions: - .ctor Dispose Fx Fy Fz IsValidObject Mx My Mz Start
+DB.Structure.StructuralConnectionApprovalType: - Create GetAllStructuralConnectionApprovalTypes IsValidApprovalTypeName
+DB.Structure.StructuralConnectionHandler: - AddElementIds AddReferences ApprovalTypeId CodeCheckingStatus Create CreateGenericConnection GetConnectedElementIds GetInputPoint GetInputPoints GetInputReferences GetOrigin IsCustom IsDetailed OverrideTypeParams RemoveElementIds RemoveReferences SetDefaultElementOrder SingleElementEndIndex
+DB.Structure.StructuralConnectionHandlerType: - AddElementsToCustomConnection ConnectionGuid Create FindGenericConnectionType IsCustom IsDetailed IsGeneric IsTypeNameValidForCustomConnection RemoveMainSubelementsFromCustomConnection UpdateCustomConnectionType
+DB.Structure.StructuralConnectionSettings: - GetStructuralConnectionSettings IncludeWarningControls
+DB.Structure.StructuralConnectionType: - ApplyTo Create GetAllStructuralConnectionTypeIds GetFamilySymbolId SetFamilySymbolId ValidFamilySymbolId
+DB.Structure.StructuralFramingUtils: - AllowJoinAtEnd CanFlipEnds CanSetEndReference DisallowJoinAtEnd FlipEnds GetEndReference IsEndReferenceValid IsJoinAllowedAtEnd RemoveEndReference SetEndReference
+DB.Structure.StructuralInstanceUsageFilter: - .ctor StructuralUsage
+DB.Structure.StructuralMaterialTypeFilter: - .ctor StructuralMaterialType
+DB.Structure.StructuralSections.StructuralElementDefinitionData: - .ctor CenterCurve Curve Dispose EndShortening IsMirrored IsValidObject Normal Section StartShortening YJust YOffset ZJust ZOffset
+DB.Structure.StructuralSections.StructuralSection: - AnalysisParams Dispose ElasticModulusStrongAxis ElasticModulusWeakAxis GetBoundarySize GetEnumerator IsValidObject MomentOfInertiaStrongAxis MomentOfInertiaWeakAxis NominalWeight Perimeter PlasticModulusStrongAxis PlasticModulusWeakAxis PrincipalAxesAngle SectionArea SectionNameKey ShearAreaStrongAxis ShearAreaWeakAxis StructuralSectionGeneralShape StructuralSectionShape StructuralSectionShapeName TorsionalModulus TorsionalMomentOfInertia WarpingConstant
+DB.Structure.StructuralSections.StructuralSectionAnalysisParams: - .ctor Dispose ElasticModulusStrongAxis ElasticModulusWeakAxis IsValidObject MomentOfInertiaStrongAxis MomentOfInertiaWeakAxis NominalWeight Perimeter PlasticModulusStrongAxis PlasticModulusWeakAxis PrincipalAxesAngle SectionArea ShearAreaStrongAxis ShearAreaWeakAxis TorsionalModulus TorsionalMomentOfInertia WarpingConstant
+DB.Structure.StructuralSections.StructuralSectionCParallelFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionCProfile: - .ctor
+DB.Structure.StructuralSections.StructuralSectionCProfileWithFold: - .ctor
+DB.Structure.StructuralSections.StructuralSectionCProfileWithLips: - .ctor
+DB.Structure.StructuralSections.StructuralSectionCSlopedFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionColdFormed: - InnerFillet WallDesignThickness WallNominalThickness
+DB.Structure.StructuralSections.StructuralSectionConcreteCross: - .ctor CantileverHeight CantileverLength
+DB.Structure.StructuralSections.StructuralSectionConcreteI: - .ctor BottomFlangeThickness BottomFlangeWidth TopFlangeThickness TopFlangeWidth WebThickness
+DB.Structure.StructuralSections.StructuralSectionConcreteL: - .ctor CutHeight CutWidth
+DB.Structure.StructuralSections.StructuralSectionConcretePolygon: - .ctor PolygonDefinition Sides
+DB.Structure.StructuralSections.StructuralSectionConcreteRectangle: - .ctor
+DB.Structure.StructuralSections.StructuralSectionConcreteRectangleCut: - .ctor BottomCutHeight BottomCutWidth TopCutHeight TopCutWidth
+DB.Structure.StructuralSections.StructuralSectionConcreteRound: - .ctor
+DB.Structure.StructuralSections.StructuralSectionConcreteT: - .ctor CantileverHeight CantileverLength
+DB.Structure.StructuralSections.StructuralSectionGeneralC: - .ctor LipLength
+DB.Structure.StructuralSections.StructuralSectionGeneralCEx: - .ctor FoldLength LipLength
+DB.Structure.StructuralSections.StructuralSectionGeneralF: - .ctor
+DB.Structure.StructuralSections.StructuralSectionGeneralH: - .ctor InnerFillet OuterFillet WallDesignThickness WallNominalThickness
+DB.Structure.StructuralSections.StructuralSectionGeneralI: - .ctor FlangeFillet FlangeToeOfFillet GetFlangeThicknessInFlangeCenter GetFlangeThicknessInQuarterWidth SlopedFlangeAngle WebToeOfFillet
+DB.Structure.StructuralSections.StructuralSectionGeneralLA: - .ctor LipLength
+DB.Structure.StructuralSections.StructuralSectionGeneralLZ: - .ctor BottomFlangeLength LipLength
+DB.Structure.StructuralSections.StructuralSectionGeneralR: - .ctor WallDesignThickness WallNominalThickness
+DB.Structure.StructuralSections.StructuralSectionGeneralS: - .ctor
+DB.Structure.StructuralSections.StructuralSectionGeneralT: - .ctor FlangeFillet FlangeToeOfFillet GetFlangeThicknessInFlangeCenter GetFlangeThicknessInQuarterWidth GetWebThicknessInHeightCenter SlopedFlangeAngle SlopedWebAngle TopWebFillet WebToeOfFillet
+DB.Structure.StructuralSections.StructuralSectionGeneralU: - .ctor FlangeFillet FlangeToeOfFillet GetFlangeThicknessInFlangeCenter GetFlangeThicknessInWidthCenter SlopedFlangeAngle WebToeOfFillet
+DB.Structure.StructuralSections.StructuralSectionGeneralW: - .ctor FlangeFillet TopWebFillet
+DB.Structure.StructuralSections.StructuralSectionHotRolled: - FlangeThickness FlangeThicknessLocation WebFillet WebThickness WebThicknessLocation
+DB.Structure.StructuralSections.StructuralSectionIParallelFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionISlopedFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionISplitParallelFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionISplitSlopedFlange: - .ctor BoltDiameter BoltSpacing ClearWebHeight
+DB.Structure.StructuralSections.StructuralSectionIWelded: - .ctor BottomFlangeThickness BottomFlangeWidth TopFlangeThickness TopFlangeWidth WebHeight WebThickness
+DB.Structure.StructuralSections.StructuralSectionIWideFlange: - .ctor BoltDiameter BoltSpacing BoltSpacingBetweenRows BoltSpacingTwoRows ClearWebHeight FlangeToeOfFillet WebToeOfFillet
+DB.Structure.StructuralSections.StructuralSectionLAngle: - .ctor BoltDiameterLongerFlange BoltDiameterShorterFlange BoltSpacing1LongerFlange BoltSpacing2LongerFlange BoltSpacingShorterFlange
+DB.Structure.StructuralSections.StructuralSectionLProfile: - .ctor
+DB.Structure.StructuralSections.StructuralSectionLProfileWithLips: - .ctor
+DB.Structure.StructuralSections.StructuralSectionPipeStandard: - .ctor
+DB.Structure.StructuralSections.StructuralSectionRectangleHSS: - .ctor
+DB.Structure.StructuralSections.StructuralSectionRectangleParameterized: - .ctor
+DB.Structure.StructuralSections.StructuralSectionRectangular: - CentroidHorizontal CentroidVertical Height NameKey Width
+DB.Structure.StructuralSections.StructuralSectionRectangularBar: - .ctor
+DB.Structure.StructuralSections.StructuralSectionRound: - CentroidHorizontal CentroidVertical Diameter NameKey
+DB.Structure.StructuralSections.StructuralSectionRoundBar: - .ctor
+DB.Structure.StructuralSections.StructuralSectionRoundHSS: - .ctor
+DB.Structure.StructuralSections.StructuralSectionSigmaProfile: - .ctor BendWidth MiddleBendLength TopBendLength
+DB.Structure.StructuralSections.StructuralSectionSigmaProfileWithFold: - .ctor BendWidth FoldWidth LipLength MiddleBendLength TopBendLength
+DB.Structure.StructuralSections.StructuralSectionSigmaProfileWithLips: - .ctor BendWidth LipLength MiddleBendLength TopBendLength
+DB.Structure.StructuralSections.StructuralSectionStructuralTees: - .ctor BoltDiameter BoltSpacing BoltSpacingWeb
+DB.Structure.StructuralSections.StructuralSectionUserDefined: - .ctor
+DB.Structure.StructuralSections.StructuralSectionUtils: - GetStructuralElementDefinitionData GetStructuralSection SetStructuralSection
+DB.Structure.StructuralSections.StructuralSectionZProfile: - .ctor
+DB.Structure.StructuralSections.StructuralSectionZProfileWithLips: - .ctor
+DB.Structure.StructuralSectionsServiceData: - Dispose GetCurrentElements IsValidObject
+DB.Structure.StructuralSettings: - BoundaryConditionAreaAndLineSymbolSpacing BoundaryConditionFamilySymbolFixed BoundaryConditionFamilySymbolPinned BoundaryConditionFamilySymbolRoller BoundaryConditionFamilySymbolUserDefined BoundarySetbackDisabledForSteelElements BraceAboveSymbol BraceBelowSymbol BraceParallelLineOffset GetLoadForceVectorReprLine GetStructuralSettings KickerBraceSymbol SetValuesForLoadsDisplayScaling ShowBraceAbove ShowBraceBelow SymbolicCutbackForBeamAndTruss SymbolicCutbackForBrace SymbolicCutbackForColumn UseLoadsDisplayScaling
+DB.Structure.StructuralWallUsageFilter: - .ctor StructuralWallUsage
+DB.Structure.TargetHostEdgeAndTransform: - Dispose GetHostEdgeTransform GetTargetHostEdge IsValidObject
+DB.Structure.TargetRebarEdge: - .ctor Dispose IsValidObject TargetEdgeIndex TargetRebarId
+DB.Structure.Truss: - AttachChord Create Curves DetachChord DropTruss GetTrussMemberInfo Members RemoveProfile SetProfile TogglePinMember TrussType
+DB.Structure.TrussMemberInfo: - .ctor hostTrussId lockedToTruss memberTypeKey
+DB.Structure.TrussType: -
+DB.Subelement: - CanHaveTypeAssigned Category ChangeTypeId Create Dispose Document Element GetAllParameters GetBoundingBox GetGeometryObject GetParameterValue GetReference GetValidTypes HasParameter IsParameterModifiable IsValidObject IsValidSubelementReference IsValidType SetParameterValue TypeId UniqueId
+DB.SunAndShadowSettings: - ActiveFrame ActiveFrameTime Altitude Azimuth CalculateTimeZone EndDateAndTime FitToModel GetActiveSunAndShadowSettings GetFrameAltitude GetFrameAzimuth GetFrameTime GetMatchingPreset GetSunrise GetSunset GroundPlaneHeight GroundPlaneLevelId IsAfterStartDateAndTime IsBeforeEndDateAndTime IsFrameValid IsGroundPlaneLevelValid IsTimeIntervalValid Latitude Longitude NumberOfFrames ProjectLocationId ProjectLocationName RelativeToView SharesSettings StartDateAndTime SunAndShadowType SunriseToSunset TimeInterval TimeZone UsesDST UsesGroundPlane Visible
+DB.Surface: - Dispose GetBoundingBoxUV IsCoincidentWith IsValidObject OrientationMatchesParametricOrientation Project ProjectWithGuessPoint
+DB.Sweep: - IsTrajectorySegmentationEnabled MaxSegmentAngle Path3d PathSketch ProfileSketch ProfileSymbol
+DB.SweepProfile: -
+DB.SweptBlend: - BottomProfile BottomProfileSymbol BottomSketch GetVertexConnectionMap PathSketch SelectedPath SetVertexConnectionMap TopProfile TopProfileSymbol TopSketch
+DB.SweptProfile: - Dispose EndSetBack GetDrivingCurve GetSweptProfile IsValidObject StartSetBack
+DB.SymbolGeometryId: - AsUniqueIdentifier Dispose IsValidObject SymbolId
+DB.SymbolicCurve: - GetVisibility IsDrawnInForeground ReferenceType SetVisibility Subcategory
+DB.SymbolicCurveArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.SymbolicCurveArrayIterator: - .ctor Current MoveNext Reset
+DB.TableCellCalculatedValueData: - Dispose GetName IsValidObject
+DB.TableCellCombinedParameterData: - CategoryId Create Dispose IsValidObject ParamId Prefix SampleValue Separator Suffix
+DB.TableCellStyle: - .ctor BackgroundColor BorderBottomLineStyle BorderLeftLineStyle BorderRightLineStyle BorderTopLineStyle Dispose FontHorizontalAlignment FontName FontVerticalAlignment GetCellStyleOverrideOptions IsEnabled IsFontBold IsFontItalic IsFontUnderline IsInactivePhaseload IsOverridden IsReadOnly IsValidObject ResetOverride SetCellStyleOverrideOptions SheetBackgroundColor TextColor TextOrientation TextSize
+DB.TableCellStyleOverrideOptions: - .ctor BackgroundColor Bold BorderBottomLineStyle BorderLeftLineStyle BorderLineStyle BorderRightLineStyle BorderTopLineStyle Dispose Font FontColor FontSize HorizontalAlignment IsValidObject Italics SetAllOverrides TextOrientation Underline VerticalAlignment
+DB.TableData: - Dispose FreezeColumnsAndRows GetSectionData IsEqual IsValidObject IsValidZoomLevel NumberOfSections Width WidthInPixels ZoomLevel
+DB.TableMergedCell: - .ctor Bottom Dispose IsValidObject Left Right Top
+DB.TableSectionData: - AllowOverrideCellStyle CanInsertColumn CanInsertRow CanRemoveColumn CanRemoveRow ClearCell Dispose FirstColumnNumber FirstRowNumber GetCellCalculatedValue GetCellCategoryId GetCellCombinedParameters GetCellFormatOptions GetCellParamId GetCellSpec GetCellText GetCellType GetColumnWidth GetColumnWidthInPixels GetCustomFieldId GetMergedCell GetRowHeight GetRowHeightInPixels GetTableCellStyle HideSection InsertColumn InsertImage InsertRow IsAcceptableParamIdAndCategoryId IsCellFormattable IsCellOverridden IsDataOutOfDate IsValidColumnNumber IsValidImageSymbolId IsValidObject IsValidRowNumber LastColumnNumber LastRowNumber MergeCells NeedsRefresh NumberOfColumns NumberOfRows RefreshData RemoveColumn RemoveRow ResetCellOverride SetCellCalculatedValue SetCellCombinedParameters SetCellFormatOptions SetCellParamIdAndCategoryId SetCellStyle SetCellText SetCellType SetColumnWidth SetColumnWidthInPixels SetMergedCell SetRowHeight SetRowHeightInPixels
+DB.TableView: - GetAvailableParameterCategories GetAvailableParameters GetCalculatedValueName GetCalculatedValueText GetCellText IsValidSectionType MaximumColumnWidth MaximumGridWidth MaximumRowHeight MinimumColumnWidth MinimumRowHeight TargetId
+DB.TagByExample: - CanTagBeCreatedOnHost CreateTagByExample IsAllowedTag IsAllowedView
+DB.TagByExampleOptions: - .ctor Dispose IsValidObject MatchHostFlipMirror MatchHostRotation MatchTagOrientation
+DB.TemporaryViewModes: - AcceleratedGraphicsMode CustomColor CustomTitle DeactivateAllModes DeactivateMode GetCaption IsCustomized IsModeActive IsModeAvailable IsModeEnabled IsValidObject IsValidState PreviewFamilyVisibility PreviewFamilyVisibilityDefaultOnState PreviewFamilyVisibilityDefaultUncutState RemoveCustomization RevealConstraints RevealHiddenElements WorksharingDisplay
+DB.TessellatedBuildIssue: - Dispose GetIssueDescription IsValidIssue IsValidObject MakesDataUnusable NumberEncountered ReportIssueToDataSource
+DB.TessellatedFace: - .ctor Dispose GetBoundaryLoops IsValidObject MaterialId
+DB.TessellatedShapeBuilder: - .ctor AddFace AreTargetAndFallbackCompatible Build CancelConnectedFaceSet Clear CloseConnectedFaceSet CreateMeshByExtrusion DoesFaceHaveEnoughLoopsAndVertices Fallback GetBuildResult GraphicsStyleId IsFaceSetOpen NumberOfCompletedFaceSets OpenConnectedFaceSet OwnerInfo Target
+DB.TessellatedShapeBuilderResult: - AreObjectsAvailable Dispose GetGeometricalObjects GetIssuesForFaceSet GetNumberOfFaceSets HasInvalidData IsValidObject Outcome
+DB.TextElement: - BaseDirection Coord GetMaximumAllowedWidth GetMinimumAllowedWidth Height HorizontalAlignment IsTextWrappingActive KeepRotatedTextReadable Symbol Text UpDirection VerticalAlignment Width
+DB.TextElementType: -
+DB.TextNode: - BaseDirection Color FontHeight FontName GetFormattedText Height HorizontalAlignment IsBold IsItalic IsKeptReadable IsTransparent IsUnderlined Position TabSize Text UpDirection VerticalAlignment Width WidthScale
+DB.TextNote: - AddLeader Create GetFormattedText GetLeaders LeaderCount LeaderLeftAttachment LeaderRightAttachment RemoveLeaders SetFormattedText TextNoteType
+DB.TextNoteOptions: - .ctor Dispose HorizontalAlignment IsValidObject KeepRotatedTextReadable Rotation TypeId VerticalAlignment
+DB.TextNoteType: -
+DB.TextRange: - .ctor Dispose End IsValidObject Length Start
+DB.ThermalAsset: - .ctor Behavior Compressibility Copy Density Dispose ElectricalResistivity Emissivity Equals EqualsThermalOnly GasViscosity IsValidObject LiquidViscosity Name Permeability Porosity Reflectivity SpecificHeat SpecificHeatOfVaporization ThermalConductivity ThermalMaterialType TransmitsLight VaporPressure
+DB.ThermalProperties: - Absorptance HeatTransferCoefficient IsValidObject Roughness ThermalMass ThermalResistance ThermalTransmittance
+DB.TilePattern: - TilePatternType TilesPerSeedNode
+DB.TilePatterns: - GetTilePattern
+DB.Toposolid: - CanBeExcavatedBy Create CreateFromTopographySurface CreateSubDivision ExcavateBy GetIntersectingElementData GetSlabShapeEditor GetSubDivisionIds HostTopoId IsCutVoidStabilityEnabled IsSmoothedSurfaceEnabled RemoveExcavationBy SetCutVoidStability SetSmoothedSurface Simplify SketchId Split
+DB.ToposolidType: - GetContourSetting SetContourSettting
+DB.Transform: - .ctor AlmostEqual Basis BasisX BasisY BasisZ CreateReflection CreateRotation CreateRotationAtPoint CreateTranslation Determinant HasReflection Identity Inverse IsConformal IsIdentity IsTranslation Multiply OfPoint OfVector Origin Scale ScaleBasis ScaleBasisAndOrigin get_Basis op_Multiply set_Basis
+DB.Transform1D: - .ctor AlmostEqual Assign Determinant Dispose GetInverse IsIdentity IsValidObject Multiply OfPoint OfVector Scale SetToIdentity TransformParameterDomain Translation
+DB.Transform2D: - .ctor AlmostEqual Assign BasisU BasisV CreateIdentity Determinant Dispose GetInverse HasReflection IsConformal IsIdentity IsTranslation IsValidObject Multiply OfPoint OfVector Origin PostScale PreScale Scale SetToIdentity TransformUVDomainIfPossible
+DB.TransformWithBoundary: - .ctor Dispose GetBoundary GetModelToProjectionTransform IsValidObject
+DB.TriOrQuadFacet: - Dispose GetVertexIndex IsValidObject Normal NumberOfVertices
+DB.TriangleInShellComponent: - .ctor Dispose IsValidObject VertexIndex0 VertexIndex1 VertexIndex2
+DB.TriangulatedShellComponent: - Clear Dispose GetTriangle GetVertex GetVertices IsClosed IsValidObject TriangleCount VertexCount
+DB.TriangulatedSolidOrShell: - Dispose GetShellComponent IsValidObject ShellComponentCount
+DB.TriangulationInterface: - Dispose IsValidObject
+DB.TriangulationInterfaceForTriangulatedShellComponent: - .ctor
+DB.TriangulationInterfaceForTriangulatedSolidOrShell: - .ctor
+DB.TypeBinding: - .ctor
+DB.UV: - .ctor Add AngleTo BasisU BasisV CrossProduct DistanceTo Divide DotProduct GetLength IsAlmostEqualTo IsUnitLength IsZeroLength Item Multiply Negate Normalize Subtract ToString U V Zero op_Addition op_Division op_Multiply op_Subtraction op_UnaryNegation
+DB.UnitFormatUtils: - Format TryParse
+DB.UnitUtils: - Convert ConvertFromInternalUnits ConvertToInternalUnits GetAllDisciplines GetAllMeasurableSpecs GetAllUnits GetDiscipline GetForgeStorageUnit GetTypeCatalogStringForSpec GetTypeCatalogStringForUnit GetValidUnits IsMeasurableSpec IsSymbol IsUnit IsValidUnit
+DB.Units: - .ctor DecimalSymbol DigitGroupingAmount DigitGroupingSymbol Dispose GetFormatOptions GetModifiableSpecs IsModifiableSpec IsValidObject SetFormatOptions
+DB.ValidateCurveLoopsOptions: - Dispose IsValidObject
+DB.ValueAtPointBase: - ClearAllFlags ClearFlagsAt Dispose GetFlags IsValidObject SetFlags
+DB.ValueParsingOptions: - .ctor AllowedValues Dispose GetFormatOptions IsValidObject SetFormatOptions
+DB.VertexIndexPair: - .ctor Bottom Top
+DB.VertexIndexPairArray: - .ctor Append Clear ForwardIterator GetEnumerator Insert IsEmpty Item ReverseIterator Size get_Item set_Item
+DB.VertexIndexPairArrayIterator: - .ctor Current MoveNext Reset
+DB.VertexPair: - .ctor Dispose First IsValidObject Second
+DB.View: - AddFilter AllowsAnalysisDisplay AnalysisDisplayStyleId ApplyViewTemplateParameters AreAnalyticalModelCategoriesHidden AreAnnotationCategoriesHidden AreCoordinationModelHandlesHidden AreGraphicsOverridesAllowed AreImportCategoriesHidden AreModelCategoriesHidden ArePointCloudsHidden AssociatedAssemblyInstanceId CanApplyColorFillScheme CanBePrinted CanCategoryBeHidden CanCategoryBeHiddenTemporary CanEnableTemporaryViewPropertiesMode CanModifyDetailLevel CanModifyDisplayStyle CanModifyViewDiscipline CanUseDepthCueing CanUseTemporaryVisibilityModes CanViewBeDuplicated ConvertTemporaryHideIsolateToPermanent ConvertToIndependent CreateViewTemplate CropBox CropBoxActive CropBoxVisible DetailLevel DisableTemporaryViewMode Discipline DisplayStyle Duplicate EnableRevealHiddenMode EnableTemporaryViewPropertiesMode GenLevel GetBackground GetCalloutParentId GetCategoryHidden GetCategoryOverrides GetColorFillSchemeId GetCropRegionShapeManager GetCropRegionShapeManagerForReferenceCallout GetDependentViewIds GetDepthCueing GetElementOverrides GetFilterOverrides GetFilterVisibility GetFilters GetIsFilterEnabled GetLinkOverrides GetModelToProjectionTransforms GetNonControlledTemplateParameterIds GetOrderedFilters GetPlacementOnSheetStatus GetPrimaryViewId GetReferenceCallouts GetReferenceElevations GetReferenceSections GetSketchyLines GetTemplateParameterIds GetTemporaryViewPropertiesId GetTemporaryViewPropertiesName GetViewDisplayModel GetWorksetVisibility GetWorksharingDisplayMode HasDetailLevel HasDisplayStyle HasViewDiscipline HasViewTransforms HideActiveWorkPlane HideCategoriesTemporary HideCategoryTemporary HideElementTemporary HideElements HideElementsTemporary IsAssemblyView IsCallout IsCategoryOverridable IsElementVisibleInTemporaryViewMode IsFilterApplied IsInTemporaryViewMode IsTemplate IsTemporaryHideIsolateActive IsTemporaryViewPropertiesModeEnabled IsValidViewScale IsValidViewTemplate IsViewValidForTemplateCreation IsWorksetVisible IsolateCategoriesTemporary IsolateCategoryTemporary IsolateElementTemporary IsolateElementsTemporary Origin Outline PartsVisibility RemoveCalloutParent RemoveFilter RemoveLinkOverrides RestoreCalloutParent RevealConstraintsMode RightDirection Scale SetBackground SetCategoryHidden SetCategoryOverrides SetColorFillSchemeId SetDepthCueing SetElementOverrides SetFilterOverrides SetFilterVisibility SetIsFilterEnabled SetLinkOverrides SetNonControlledTemplateParameterIds SetSketchyLines SetViewDisplayModel SetWorksetVisibility SetWorksharingDisplayMode ShadowIntensity ShowActiveWorkPlane SketchPlane SunAndShadowSettings SunlightIntensity SupportedColorFillCategoryIds SupportsRevealConstraints SupportsWorksharingDisplayMode TemporaryViewModes Title UnhideElements UpDirection ViewDirection ViewPositionId ViewTemplateId ViewType
+DB.View3D: - CanResetCameraTarget CanSaveOrientation CanToggleBetweenPerspectiveAndIsometric CreateIsometric CreatePerspective GetLevelsThatShowGrids GetOrientation GetRenderingSettings GetSavedOrientation GetSectionBox HasBeenLocked HideGridsOnLevel IsLocked IsPerspective IsSectionBoxActive OrientTo ProjectGridsOnSectionBox ResetCameraTarget RestoreOrientationAndLock SaveOrientation SaveOrientationAndLock ScalePerspectiveCropBox SetOrientation SetRenderingSettings SetSectionBox ShowGridsOnLevel ShowGridsOnLevels ToggleToIsometric ToggleToPerspective Unlock
+DB.ViewCropRegionShapeManager: - BottomAnnotationCropOffset CanBeSplit CanHaveAnnotationCrop CanHaveShape Dispose GetAnnotationCropShape GetCropShape GetSplitRegionMaximum GetSplitRegionMinimum GetSplitRegionOffset IsCropRegionShapeValid IsSplitHorizontally IsSplitVertically IsValidObject LeftAnnotationCropOffset NumberOfSplitRegions RemoveCropRegionShape RemoveSplit RemoveSplitRegion RightAnnotationCropOffset SetCropShape ShapeSet Split SplitRegionHorizontally SplitRegionVertically TopAnnotationCropOffset
+DB.ViewDisplayBackground: - BackgroundColor CreateGradient CreateSky Dispose GroundColor HorizontalImageOffset HorizontalImageScale ImageFlags ImagePath IsValidObject SkyColor Type VerticalImageOffset VerticalImageScale
+DB.ViewDisplayDepthCueing: - Dispose EnableDepthCueing EndPercentage FadeTo IsValidObject SetStartEndPercentages StartPercentage
+DB.ViewDisplayModel: - Dispose EnableSilhouettes IsValidObject ShowHiddenLines SilhouetteEdgesGStyleId SmoothEdges Transparency
+DB.ViewDisplaySketchyLines: - Dispose EnableSketchyLines Extension IsValidObject Jitter
+DB.ViewDrafting: - Create
+DB.ViewFamilyType: - DefaultTemplateId IsValidDefaultTemplate PlanViewDirection ViewFamily
+DB.ViewNavigationToolSettings: - GetHomeCamera GetViewNavigationToolSettings IsHomeCameraSet
+DB.ViewNode: - GetCameraInfo LevelOfDetail ViewId
+DB.ViewOrientation3D: - .ctor Dispose EyePosition ForwardDirection IsValidObject UpDirection
+DB.ViewPlan: - AreaScheme CheckPlanViewRangeValidity Create CreateAreaPlan GetUnderlayBaseLevel GetUnderlayOrientation GetUnderlayTopLevel GetViewRange SetUnderlayBaseLevel SetUnderlayOrientation SetUnderlayRange SetViewRange
+DB.ViewPosition: - Create GetPlacedViewportIdsForViewPosition Position ViewAnchor
+DB.ViewSchedule: - BodyTextTypeId CanGroupHeaders CanUngroupHeaders CreateKeySchedule CreateKeynoteLegend CreateMaterialTakeoff CreateNoteBlock CreateRevisionSchedule CreateSchedule CreateSheetList CreateViewList Definition DeleteSegment EmbeddedDefinition GetDefaultNameForKeySchedule GetDefaultNameForKeynoteLegend GetDefaultNameForMaterialTakeoff GetDefaultNameForNoteBlock GetDefaultNameForRevisionSchedule GetDefaultNameForSchedule GetDefaultNameForSheetList GetDefaultNameForViewList GetDefaultParameterNameForKeySchedule GetScheduleHeightsOnSheet GetScheduleInstances GetSegmentCount GetSegmentHeight GetStripedRowsColor GetTableData GetValidCategoriesForKeySchedule GetValidCategoriesForMaterialTakeoff GetValidCategoriesForSchedule GetValidFamiliesForNoteBlock GroupHeaders HasImageField HasStripedRows HeaderTextTypeId IsDataOutOfDate IsHeaderFrozen IsInternalKeynoteSchedule IsSplit IsTitleblockRevisionSchedule IsValidCategoryForKeySchedule IsValidCategoryForMaterialTakeoff IsValidCategoryForSchedule IsValidFamilyForNoteBlock IsValidTextTypeId KeyScheduleParameterName MergeSegments RefreshData RestoreImageSize RowHeight RowHeightOverride SetSegmentHeight SetStripedRowsColor Split SplitSegment TitleTextTypeId UngroupHeaders UseStripedRowsOnSheets
+DB.ViewSection: - CreateCallout CreateDetail CreateReferenceCallout CreateReferenceSection CreateSection IsParentViewValidForCallout IsSplitSection IsViewFamilyTypeValidForCallout
+DB.ViewSet: - .ctor Clear Contains Erase ForwardIterator GetEnumerator Insert IsEmpty ReverseIterator Size
+DB.ViewSetIterator: - .ctor Current MoveNext Reset
+DB.ViewShapeBuilder: - .ctor AddCurve Reset ValidateCurve ValidateShape ValidateViewType ViewNormal ViewType
+DB.ViewSheet: - CanBeDuplicated ConvertToRealSheet Create CreatePlaceholder DeleteViewport Duplicate GetAdditionalRevisionIds GetAllPlacedViews GetAllRevisionCloudIds GetAllRevisionIds GetAllViewports GetCurrentRevision GetRevisionCloudNumberOnSheet GetRevisionNumberOnSheet IsPlaceholder SetAdditionalRevisionIds SheetCollectionId SheetNumber SheetTitleBlockId
+DB.ViewSheetSet: - IsAutomatic Name OrderedViewList SheetOrganizationId ViewOrganizationId Views
+DB.Viewport: - CanAddViewToSheet Create GetBoxCenter GetBoxOutline GetLabelOutline GetPositionAtViewAnchor GetProjectionToSheetTransform HasViewportTransforms IsViewIdValidForViewport LabelLineLength LabelOffset Rotation SetBoxCenter SetViewAnchorAndPosition SheetId ViewAnchor ViewId ViewPosition ViewportPositioning
+DB.VisibleInViewFilter: - .ctor
+DB.Wall: - AddAttachment AllowWrappingAtLocation CanHaveProfileSketch CanSetHostWall Create CreateProfileSketch CrossSection CurtainGrid DisallowWrappingAtLocation Flip Flipped GetAttachmentIds GetHostWallId GetStackedWallMemberIds GetValidWrappingLocationIndices GetWrappingLocationAsCurveParameter GetWrappingLocationAsReferences IsStackedWall IsStackedWallMember IsValidTargetAttachment IsWallCrossSectionValid IsWrappingAtLocationAllowed Orientation RemoveAttachment RemoveProfileSketch SetHostWallId SketchId StackedWallOwnerId StructuralUsage WallType Width
+DB.WallFoundation: - Create WallId
+DB.WallFoundationType: -
+DB.WallSweep: - Create GetHostIds GetWallSweepInfo WallAllowsWallSweep
+DB.WallSweepInfo: - .ctor CutsWall DefaultSetback Dispose Distance DistanceMeasuredFrom Id IsCutByInserts IsEqual IsFixed IsProfileFlipped IsValidObject IsVertical MaterialId ProfileId WallOffset WallSide WallSweepOrientation WallSweepType
+DB.WallType: - Function Kind ThermalProperties Width
+DB.WallUtils: - AllowWallJoinAtEnd DisallowWallJoinAtEnd IsWallJoinAllowedAtEnd
+DB.WireframeBuilder: - .ctor AddCurve AddPoint Reset ValidateCurve ValidatePoint
+DB.Workset: - Create IsEditable IsOpen IsVisibleByDefault Kind
+DB.WorksetConfiguration: - .ctor Dispose IsValidObject
+DB.WorksetDefaultVisibilitySettings: - GetWorksetDefaultVisibilitySettings IsWorksetVisible SetWorksetVisibility
+DB.WorksetFilter: - Dispose IncludeStandaloneWorksetsOnly Inverted IsValidObject
+DB.WorksetId: - .ctor Compare Equals GetHashCode IntegerValue InvalidWorksetId ToString op_Equality op_GreaterThan op_GreaterThanOrEqual op_Inequality op_LessThan op_LessThanOrEqual
+DB.WorksetKindFilter: - .ctor WorksetKind
+DB.WorksetPreview: - Dispose Id IsDefaultWorkset IsValidObject Name Owner UniqueId
+DB.WorksetTable: - CanDeleteWorkset DeleteWorkset Dispose GetActiveWorksetId GetWorkset IsValidObject IsWorksetNameUnique RenameWorkset SetActiveWorksetId
+DB.WorksharingDisplayGraphicSettings: - .ctor Dispose FillColor IsApplied IsValidObject LineColor
+DB.WorksharingDisplaySettings: - CanUserHaveOverrides GetAllUsersWithGraphicOverrides GetGraphicOverrides GetOrCreateWorksharingDisplaySettings GetRemovedUsers RemoveUsers RestoreUsers SetGraphicOverrides UserHasGraphicOverrides
+DB.WorksharingTooltipInfo: - Creator Dispose GetRequesters IsValidObject LastChangedBy Owner
+DB.WorksharingUtils: - GetCheckoutStatus GetWorksharingTooltipInfo
+DB.XYZ: - .ctor Add AngleOnPlaneTo AngleTo BasisX BasisY BasisZ CrossProduct DistanceTo Divide DotProduct GetLength IsAlmostEqualTo IsUnitLength IsWithinLengthLimits IsZeroLength Item Multiply Negate Normalize Subtract ToString TripleProduct X Y Z Zero op_Addition op_Division op_Multiply op_Subtraction op_UnaryNegation
+Exceptions.FunctionId: - File Function Line

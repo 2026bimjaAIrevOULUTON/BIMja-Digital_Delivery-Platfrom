@@ -14,6 +14,8 @@ Third-party software shipped in the web bundle:
 - proj4 2.19.10 with mgrs and wkt-parser (coordinate systems), MIT License, https://github.com/proj4js/proj4js
 - laz-perf 0.0.7 (LAZ point clouds, loaded on demand), Apache License 2.0, https://github.com/hobuinc/laz-perf
 - robust-predicates 3.0.3 (used by delaunator), The Unlicense, https://github.com/mourner/robust-predicates
+- Microsoft.Net.Compilers.Toolset 4.11.0 (the C# compiler "Roslyn", in the Windows package only: it builds the Navisworks add-in on the person's PC, and checks and compiles script steps in Revit), MIT License, Copyright (c) .NET Foundation and Contributors, https://github.com/dotnet/roslyn
+  Used unmodified. Full licence: licenses/roslyn-LICENSE.txt; its own notices are in the package beside it.
 - delaunator 5.1.0 (terrain triangulation), ISC License, Copyright (c) Mapbox. https://github.com/mapbox/delaunator
   Full licence: licenses/delaunator-LICENSE.txt
 
@@ -28,6 +30,11 @@ Map and context data (fetched at runtime or bundled, never relicensed):
 
 Test model (not shipped with the app, original terms apply):
 - tests/fixtures/other-software.ifc: seven elements of AC20-FZK-Haus, Karlsruhe Institute of Technology (KIT), from the web-ifc test files.
+
+What the chat plugin knows about Revit (agent/plugin/skills/revit/knowledge):
+- api.txt lists public names and signatures of the Revit API, 2025 to 2027, read by BIMja's own program from the reference assemblies. No description, remark or sample from Autodesk is in it. facts.jsonl and jobs.json are written in BIMja's own words; each fact links the page it was read on.
+- pyRevit (GPL-3.0), Dynamo (Apache-2.0) and the add-ins and samples named there were read to learn how they behave. No code of theirs is in BIMja.
+- Revit, Dynamo, AutoCAD and Navisworks are trademarks of Autodesk, Inc. BIMja is not made or endorsed by Autodesk or by pyRevit.
 
 Not shipped: IfcOpenShell (and its ifc4d schedule readers and ifc5d quantity takeoff) (LGPL-3.0) may be used in CI only, never bundled.
 A CycloneDX SBOM is generated on every build (dist/sbom.cdx.json).

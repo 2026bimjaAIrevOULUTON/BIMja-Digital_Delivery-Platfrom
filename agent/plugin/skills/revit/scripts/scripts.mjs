@@ -1,0 +1,34 @@
+// Scripts for the person to start themselves, as files that open: a Dynamo graph with one Python node, and a pyRevit button. Written here so that a chat does not
+// write the JSON of a graph by hand. Both check the API names in the script first (api.mjs). Neither has been opened in a real Dynamo or pyRevit from here.
+import { createHash } from "node:crypto";
+const hex = (seed) => createHash("sha256").update(seed).digest("hex").slice(0, 32), guid = (seed) => hex(seed).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+const port = (seed, name, about = "") => ({ Id: hex(seed), Name: name, Description: about, UsingDefaultValue: false, Level: 2, UseLevels: false, KeepListStructure: false });
+/** What the first lines of a Python node need, for scripts that name none of it. */
+const HEAD = ["import clr", "clr.AddReference('RevitAPI')", "from Autodesk.Revit.DB import *", "clr.AddReference('RevitServices')", "from RevitServices.Persistence import DocumentManager", "from RevitServices.Transactions import TransactionManager", "doc = DocumentManager.Instance.CurrentDBDocument"];
+/** What an input of a graph can be, and the node that asks for it. */
+const INPUTS = {
+  text: { type: "CoreNodeModels.Input.StringInput, CoreNodeModels", node: "StringInputNode", of: "string", value: (v) => String(v ?? ""), kind: "String" },
+  number: { type: "CoreNodeModels.Input.DoubleInput, CoreNodeModels", node: "NumberInputNode", of: "number", value: (v) => Number(v ?? 0), more: { NumberType: "Double" }, kind: "Number" },
+  yesno: { type: "CoreNodeModels.Input.BoolSelector, CoreNodeModels", node: "BooleanInputNode", of: "boolean", value: (v) => v === true || v === "true", kind: "Boolean" },
+};
+/** A .dyn for one year of Revit. `inputs`: [{ name, kind: text|number|yesno, value }], which the script reads as IN[0], IN[1] and so on. */
+export function dynamo({ name = "BIMja script", about = "", code, inputs = [], year = 2026 }) {
+  if (!String(code || "").trim()) throw new Error("There is no script."); const v = Number(year), engine = v >= 2027 ? "PythonNet3" : "CPython3", dynamoVersion = v >= 2027 ? "4.0.2" : v === 2026 ? "3.4.1" : "3.0.3"; if (![2025, 2026, 2027].includes(v)) throw new Error("A graph is written for Revit 2025, 2026 or 2027: 2027 has another Python engine.");
+  const body = /DocumentManager/.test(code) ? code : [...HEAD, "", code].join("\n"); if (!/^\s*OUT\s*=/m.test(body)) throw new Error("The script gives nothing back: end it with OUT = something, so that the person sees the result.");
+  const seed = `${name}|${v}|${body}`, py = hex(`${seed}|py`), out = hex(`${seed}|watch`), pins = inputs.map((x, i) => port(`${seed}|in${i}`, `IN[${i}]`, x.name)), done = port(`${seed}|out`, "OUT", "Result"), seeIn = port(`${seed}|seein`, "", "Node to show"), seeOut = port(`${seed}|seeout`, "", "Node output");
+  const asks = inputs.map((x, i) => { const k = INPUTS[x.kind || "text"]; if (!k) throw new Error(`Input ${i + 1}: "kind" should be text, number or yesno.`); if (!x.name) throw new Error(`Input ${i + 1} needs a name.`); return { ...x, k, id: hex(`${seed}|ask${i}`), out: port(`${seed}|askout${i}`, "", x.kind || "text"), at: k.value(x.value) }; });
+  const Nodes = [...asks.map((a) => ({ ConcreteType: a.k.type, NodeType: a.k.node, ...a.k.more, InputValue: a.at, Id: a.id, Inputs: [], Outputs: [a.out], Replication: "Disabled", Description: a.name })),
+    { ConcreteType: "PythonNodeModels.PythonNode, PythonNodeModels", Code: body.replace(/\r\n?/g, "\n"), Engine: engine, VariableInputPorts: true, Id: py, NodeType: "PythonScriptNode", Inputs: pins, Outputs: [done], Replication: "Disabled", Description: about || "Runs a Python script." },
+    { ConcreteType: "CoreNodeModels.Watch, CoreNodeModels", NodeType: "ExtensionNode", WatchWidth: 420, WatchHeight: 320, Id: out, Inputs: [seeIn], Outputs: [seeOut], Replication: "Disabled", Description: "Shows the result" }];
+  const wire = (a, b, i) => ({ Start: a, End: b, Id: hex(`${seed}|wire${i}`), IsHidden: "False" }), view = (Id, Name, X, Y, more = {}) => ({ Id, Name, IsSetAsInput: false, IsSetAsOutput: false, Excluded: false, ShowGeometry: true, X, Y, ...more });
+  return { Uuid: guid(seed), IsCustomNode: false, Description: about, Name: name, ElementResolver: { ResolutionMap: {} }, Inputs: asks.map((a) => ({ Id: a.id, Name: a.name, Type: a.k.of, Value: String(a.at), Description: a.name })), Outputs: [{ Id: out, Name: "Result", Type: "string", InitialValue: "", Description: "Shows the result" }], Nodes, Connectors: [...asks.map((a, i) => wire(a.out.Id, pins[i].Id, i)), wire(done.Id, seeIn.Id, "end")], Dependencies: [], NodeLibraryDependencies: [], Bindings: [],
+    View: { Dynamo: { ScaleFactor: 1, HasRunWithoutCrash: true, IsVisibleInDynamoLibrary: true, Version: dynamoVersion, RunType: "Manual", RunPeriod: "1000" }, Camera: { Name: "_Background Preview", EyeX: -17, EyeY: 24, EyeZ: 50, LookX: 12, LookY: -13, LookZ: -58, UpX: 0, UpY: 1, UpZ: 0 }, ConnectorPins: [], NodeViews: [...asks.map((a, i) => view(a.id, a.name, 0, i * 130, { IsSetAsInput: true })), view(py, "Python Script", 360, 0), view(out, "Result", 640, 0, { IsSetAsOutput: true })], Annotations: [], X: 40, Y: 60, Zoom: 1 } };
+}
+/** The files of a pyRevit button: { path: text }. `code` is Python for the engine that pyRevit uses in every Revit year, IronPython 2.7, unless its first line is "#! python3". */
+export function pyrevit({ name = "BIMja script", about = "", code, extension = "BIMja scripts", panel = "Scripts", selection, family }) {
+  if (!String(code || "").trim()) throw new Error("There is no script."); const plain = (s) => String(s).replace(/[^A-Za-z0-9 _-]/g, "").trim() || "Script", three = /^#!\s*python3/.test(code), old = [];
+  if (!three) { const s = code.replace(/'''[\s\S]*?'''|"""[\s\S]*?"""|#.*$/gm, ""); if (/(^|[^A-Za-z0-9_])[rR]?f["']/.test(s)) old.push("f-strings"); if (/\bpathlib\b/.test(s)) old.push("pathlib"); if (/\bnonlocal\b|\basync\b|\bawait\b|:=/.test(s)) old.push("Python 3 words"); if (/^\s*def [^\n]*->/m.test(s) || /^\s*\w+\s*:\s*\w+\s*=/m.test(s)) old.push("type hints"); }
+  if (old.length) throw new Error(`pyRevit runs this button with Python 2.7 (IronPython), which has no ${old.join(", ")}. Write it without, or put "#! python3" on the first line and write it for CPython.`);
+  const q = (s) => JSON.stringify(String(s).replace(/\s+/g, " ")), folder = `${plain(extension)}.extension/${plain(extension)}.tab/${plain(panel)}.panel/${plain(name)}.pushbutton`, utf = /[^\x00-\x7f]/.test(code) && !/coding[:=]/.test(code.split("\n", 2).join("\n"));
+  return { [`${folder}/bundle.yaml`]: [`title: ${q(name)}`, `tooltip: ${q(about || name)}`, 'author: "BIMja"', ...(selection ? ["context: selection"] : family ? ["context: doc-family"] : []), ""].join("\n"), [`${folder}/script.py`]: `${utf && !three ? "# -*- coding: utf-8 -*-\n" : ""}${code.replace(/\r\n?/g, "\n").trimEnd()}\n` };
+}

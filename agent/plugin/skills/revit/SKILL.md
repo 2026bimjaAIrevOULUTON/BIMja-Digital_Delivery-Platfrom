@@ -1,74 +1,92 @@
 ---
 name: revit
-description: Revit 2025 to 2027 through BIMja. Levels, grids, walls, floors, roofs, rooms, families, ducts and pipes, types and parameters, numbering, views, filters, schedules, sheets, tags, dimensions, warnings, clash checks and exports to PDF, DWG, IFC and NWC; and family files (.rfa), title blocks first, with their lines, notes, labels, pictures, types and parameters. Use with the bimjaagent skill to write a task or work directly.
+description: Use for anything about Revit 2025 to 2027, a question or a job. Answers how Revit, its API, pyRevit and Dynamo work from a checked knowledge base with sources, so that names and settings are looked up and not guessed. Writes and checks tasks that BIMja runs in the open file, from levels, walls, rooms, families, ducts, types, parameters, views, schedules, sheets, tags, warnings and exports to family files and title blocks (.rfa), and C# scripts, Dynamo graphs (.dyn) and pyRevit buttons for what no ready action does. Reads .bimjacontext and .bimjaresult files from Revit.
 ---
 # Revit
 
-Exact names and arguments are in `references/actions.md`. Working examples are in `examples/`.
+What you remember of the Revit API is often wrong in the details: names that never existed, or that went in an earlier year. This skill has the real ones, and what Revit does and does not do, with sources. One script opens all of it. Run it from this skill's folder with Node.js; it needs no network.
 
-- **Names come from the project.** Levels, types, families, parameters and views are used by the names in the context. A name that is not there is refused, never made up. Need a new type? `type.duplicate`, then use it.
-- **Order for a building.** Levels, grids, walls, floors, roofs, then doors and windows with `"host": "$wall.id"`, rooms last. `wall.create` with several points gives `ids`, one for each wall, in order.
-- **Finding elements.** `{"category": "Doors", "level": "Level 1", "where": [["Fire Rating", "empty"]]}`. Parameters are looked up on the element first and then on its type.
-- **Parameters.** `parameter.set` with `"of": "type"` changes the type, so every element of it: say so. Grey (worked out) parameters cannot be filled in.
-- **Documents.** `view.create`, `view.filter`, `schedule.create`, `tag.create`, `dimension.create`, then `sheet.create` with the views on it. A view can be on one sheet only.
-- **Checks.** `warnings.list`, `interference.check` inside this model, `rooms.list` for rooms that are not enclosed. For links and federated models use Navisworks.
-- **One transaction group.** If a step fails, everything the task did is taken back. Exports, saving and synchronising cannot be.
-- **Workshared projects.** Elements someone else has checked out are left out with a warning. Synchronising (`file.sync`) is the person's call: put it in only when they ask.
-- **A family file, a title block above all:** its own way of working, below.
-- **A project standard, or building Revit files from the BIMja app:** not by a task. See below.
-- **Anything else** goes through `api.find` (names and arguments) and `api.call`, for example stairs, railings or curtain grids. Try it on a detached copy first.
+```sh
+node scripts/revit.mjs look "rotate a viewport" "label shows wrong parameter"   # how Revit behaves, usual jobs, limits, by hand steps
+node scripts/revit.mjs api "ViewSheet.Create" "place view on sheet"             # exact names and signatures; add --version 2026
+node scripts/revit.mjs see context.json --png sheet.png                         # what a context or result file says, short, with a picture of a title block
+node scripts/revit.mjs panel rows.json --context context.json --out my.bimjatask.json --png panel.png
+node scripts/revit.mjs check my.bimjatask.json --context context.json --png after.png
+node scripts/revit.mjs script my.cs --version 2026                              # a script for code.run
+node scripts/revit.mjs dynamo my.py --year 2026 --name "..."                    # a .dyn file; pyrevit my.py --name "..." makes a button
+```
 
-## Family files (.rfa), title blocks first
+## A question
 
-**A family is changed in its own window.** The person opens the .rfa, or selects the title block on a sheet and presses **Edit Family**. Task Context and Task Run work there as in a project. The context says which one it is: a family has `contents.family`, and its `actions` leave out what needs a project (levels, rooms, sheets). If the context comes from a sheet, the title block is under `contents.titleblock`: it was read from a copy, so the task still has to run in the family. Say that when you hand the task over.
+Run `look` with English words or API names, also when the person writes in another language; several questions go in one call. Then answer from what it says and give its source.
 
-**Where things are.** In a title block, points are millimetres on the sheet, x to the right and y up. `family.from_to` is [left, bottom, right, top] of all lines, so take corners and margins from there, never from a paper size you assume. Every line, note, label and picture has an id and a place.
+- `FOUND`: use it. Mind the versions, and what stands under "Wrong or invented".
+- `WEAK`: search once more in other words. Still weak: say what is close and that you are not certain.
+- `NOT_FOUND`: say that you did not find it. That is not the same as "Revit cannot".
+- Say "Revit cannot" only when a fact here says so, and give the way round that stands beside it.
 
-**Say which things you mean** with `items`: ids from a context of this same open family, or better by what they are: `{"kind": "text", "text": "Drawn by"}`, `{"kind": "line", "style": "Wide Lines"}`, `{"kind": ["text", "label"], "within": [[660, 0], [841, 60]]}`. `within` takes only what lies wholly inside the frame, so a line that crosses it stays. With a context from a sheet, do not use ids.
+## A job in Revit
 
-| To do | Action |
-|---|---|
-| Lines and frames, another line style | `detail.line` (`"closed": true` for a frame), `detail.style`, `style.line` |
-| Notes: write, change words, type, width, place | `text.create`, `text.set`, `style.text` |
-| Logo or stamp picture | `image.place`; with `"instead_of": {"kind": "image"}` it takes the place and width of the old one |
-| White or filled areas | `detail.region` |
-| Move, copy, turn, delete | `items.move`, `items.copy`, `items.rotate`, `items.delete` |
-| Types, parameters, formulas | `rfa.type`, `rfa.parameter`, `rfa.parameter_delete`, `rfa.type_delete` |
-| Something that shows only sometimes | a yes/no `rfa.parameter`, then `rfa.link` with `"parameter": "Visible"` |
-| Save, or back into the project | `file.save` with a new path, `rfa.to_project` |
+1. **Look.** `look` with the job in a few words: it names the action, the API and the traps. `references/actions.md` has every action with its arguments.
+2. **Read what is open.** `see` on the context file. No context yet: ask for it (BIMja tab, Task Context). For a title block, open the family first (select it on the sheet, **Edit Family**), then Task Context.
+3. **Write the task,** in this order of preference:
+   1. a ready action;
+   2. `api.call`, for one to a few calls, each name looked up with `api` first;
+   3. `code.run`, a short C# script, for loops, conditions and geometry (below);
+   4. `app.command`, which opens Revit's own window for the person, when only a person can do it.
+4. **Check.** `check` with the context. It finds wrong names, ids that are gone, scripts that would be refused and, in a title block, words that would overlap or cross a line. Put right what stands under NOT READY and run it again. Open the picture and look at it.
+5. **Hand over** the file with two sentences: what it does, and "press **Try and take back** first, then **Run**". A trial carries out every step in Revit, reads the outcome and takes it back; it is the surest check there is.
+6. **Read the result** with `see`. It lists what is there now. Take ids for the next task from the newest result of a real run or a new context, never from an older one or from a trial. End a task that draws with `view.picture`, and ask the person to upload the PNG: until you have seen it, say that you have not seen how it looks.
 
-**Labels: say plainly what a task cannot do.** A label shows a parameter of the sheet or the project. No version of Revit lets an add-in make a label or change what it shows, and only Revit 2027 lets one read it (`shows` in the context). Before 2027 you see `sample`, the words the family editor writes in its place; that is usually the parameter's name, but ask if it matters. A task can move, copy, align, delete and restyle labels. For the rest, give the person these steps:
+If a step failed, look up its reason with `look` before you write the next task. Do not send the same step again with other numbers.
 
-1. Select the label, press **Edit Label**, take out the old parameter, add the new one, OK.
-2. A label that is missing: copy one with `items.copy` in the task, then step 1 on the copy.
-3. A parameter that is not in that list: it has to be a **shared** parameter: in Edit Label, press the button that adds a parameter and take it from the shared parameter file. The project needs the same shared parameter too, on Sheets, or on Project Information when it is the same for the whole project (Manage tab, Project Parameters). `rfa.parameter` makes a parameter of the family itself; it does not put it in the list of Edit Label.
+## Title blocks and other families
 
-Words that are the same on every sheet are notes, and a task changes those fully.
+**Panels are described, not placed by hand.** Give `panel` the rows and cells; it works out every line, note and label place in mm, says what does not fit and by how much, and writes the task:
 
-**Files.** `file.save` refuses a name that is taken, and writes over the open .rfa only with `"over_itself": true`: use that only when the person asked for it. `rfa.to_project` changes a title block that is in the project already only with `"replace": true`, and then on every sheet that has it: say so. Put saving in a task only when asked; without it they look at the result and save it themselves, or press Undo once.
+```json
+{ "frame": { "right_strip_mm": 125, "margin_mm": 10, "top_mm": 60, "bottom_mm": 150 }, "line_style": "Thin Lines", "clear": true, "keep": ["NORTH"],
+  "rows": [
+    { "height_mm": 40, "caption": "PROJECT", "put": { "kind": "label", "text": "Project Name" } },
+    { "cells": [ { "caption": "DRAWN", "put": { "ids": ["1234"] } }, { "caption": "DATE", "text": "2027-01-05", "width_mm": 40 } ] },
+    { "height_mm": 12, "cells": [ { "tick": true, "text": "For review" }, { "tick": "on", "text": "For construction" } ] } ] }
+```
 
-**Order of a title block job:** context, then a task with Check only, Run, look, then the label steps by hand, then save or Load into Project. `examples/title-block-change.bimjatask.json` shows the actions; its picture path is a placeholder. `examples/title-block-first-try.bimjatask.json` runs on any title block as it is: offer it when they have not used this before.
+`put` moves a label, logo or symbol that is there into the cell; `text` writes a note. Rows and cells without a size share the rest. `types` sets text types (`{"caption": "1.8 mm", "value": "2.5 mm", "label": "..."}`), `shrink` lets it take a smaller type. `"frame"` can also be `[left, bottom, right, top]`. Do one panel for each task and look at its picture.
 
-**Other families** (doors, furniture, tags): the same, and `contents.planes` lists reference planes, dimensions with their parameter, solids and connectors. New solids go through `api.call` with `@doc.FamilyCreate`.
+- **Points** in a title block are mm on the sheet, x to the right and y up. Take corners from what `see` says, not from a paper size you assume.
+- **Say which things you mean** by what they are where you can: `{"kind": "text", "text": "Drawn by"}`, or `"within": [[660, 0], [841, 60]]`, which takes what lies wholly inside. A context made on a sheet has ids of a copy: do not use those in the family.
+- **Labels: what a label shows is changed by hand.** No version of Revit lets an add-in make a label or change its parameter, and only 2027 lets one read it. A task moves, aligns, restyles and deletes labels. For the rest give these steps: select the label, **Edit Label**, take out the old parameter, add the new one, OK. A parameter that is not in the list has to be a shared parameter, in the family and in the project (on Sheets, or on Project Information).
+- **Words that are the same on every sheet** are notes; a task changes those fully.
+- **A task runs in the open family.** `rfa.to_project` with `"replace": true` changes the title block on every sheet that has it: say so. `file.save` writes over the .rfa only with `"over_itself": true`, when the person asked. Otherwise leave saving out: they look, and save or press Undo once.
+- **Doors, furniture, tags:** the same; `contents.planes` lists reference planes, dimensions with their parameter and solids. New solids go through `code.run` with `doc.FamilyCreate`.
 
-## Project Standards and Revit handover
+## Scripts: code.run
 
-Two panels on the same **BIMja** tab, run by pyRevit in Revit 2022 or later. **Project Standards** compares the open file with the project's standard (parameters, units, templates, title blocks, coordinates, names, sheets), fixes what it may, and records it. **Revit handover** builds Revit files, views and sheets from the handover file of the BIMja app.
+```json
+{ "do": "code.run", "with": { "why": "No action sets wall offsets by wall type", "inputs": { "type": "Ext 300" }, "code": [
+  "int n = 0;",
+  "foreach (Wall w in new FilteredElementCollector(doc).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.Name == (string)inputs[\"type\"]))",
+  "{ var p = w.get_Parameter(BuiltInParameter.WALL_BASE_OFFSET); if (p != null && !p.IsReadOnly) { p.Set(Mm(50)); n++; } }",
+  "return new { changed = n };" ] } }
+```
 
-You cannot run them to the end: each opens windows that only the person can answer. You can:
+- You write the lines inside one function: `doc`, `inputs`, `log("...")`, `Mm(100)` (mm to feet) and `ToMm(x)` are there. No `using` lines, classes or transactions.
+- Lengths inside Revit are feet, angles radians.
+- Not allowed, and refused before it runs: files, network, other programs, windows, saving, linking, exporting, other documents. Ready actions do those.
+- The person reads the script in Revit and decides. Keep it short, one job each, with a plain `why`.
+- Scripts can be switched off on a PC. If the result says so, use actions and `api.call`.
 
-1. **Open one for the person.** Working directly or in a task, one `app.command` with this id. It is shown to them first, and it starts when the task has ended. "Revit has no command" means that pyRevit or its BIMja buttons are missing; say so.
+**When the person wants to keep it:** `dynamo` and `pyrevit` turn a Python script into a file that opens, with its names checked. Dynamo for something they will change by hand, a pyRevit button for something they press every week. Do not write the JSON of a .dyn yourself.
 
-| Button | `id` for `app.command` |
-|---|---|
-| Check only (changes nothing) | `CustomCtrl_%CustomCtrl_%BIMja%Project Standards%Check` |
-| Run project standardisation | `CustomCtrl_%CustomCtrl_%BIMja%Project Standards%Run` |
-| Preview (changes nothing) | `CustomCtrl_%CustomCtrl_%BIMja%Revit handover%Preview` |
-| Run handover | `CustomCtrl_%CustomCtrl_%BIMja%Revit handover%Run` |
-| Check file (changes nothing) | `CustomCtrl_%CustomCtrl_%BIMja%Revit handover%Check` |
+## Building and documenting
 
-   Load a standard, Save this file as the standard, Records and All files (Clarity): the person presses these.
-2. **Read what they wrote.** Ask for the file: a record (JSON or CSV) from `Documents\BIMja standards records`, or `<id>-receipt.json` from the handover folder. Explain the open points, and fix with a task those that an action can fix, such as empty parameter values.
-3. **Help with the standard.** It is an XML file. If they upload it, explain it or write the change they ask for.
+- **Names come from the project:** levels, types, families, views as the context has them. A new type: `type.duplicate`, then use it.
+- **Order:** levels, grids, walls, floors, roofs, then doors and windows with `"host": "$wall.id"`, rooms last. Then views, filters, schedules, tags, dimensions, then `sheet.create` with the views on it.
+- **Finding:** `{"category": "Doors", "level": "Level 1", "where": [["Fire Rating", "empty"]]}`. Parameters are looked up on the element first, then on its type. `parameter.set` with `"of": "type"` changes every element of the type: say so.
+- **Checks:** `warnings.list`, `interference.check` inside this model. For links and federated models use Navisworks.
+- **One undo:** if a step fails, everything the task did is taken back. Exports, saving and synchronising cannot be.
+- **Workshared files:** what someone else has checked out is left out with a warning. A model attached to its central file can only be checked, not tried; suggest a detached copy for a trial. `file.sync` only when they ask.
+- **Project standards and the handover from the BIMja app** (pyRevit panels on the BIMja tab): `references/project-standards.md`.
 
-Suggest Check only or Preview first, on a detached copy. Neither panel has been proven in a real Revit yet.
+Working tasks are in `examples/`, and a panel in `references/title-block-panel.json`; `title-block-first-try.bimjatask.json` runs on any title block as it is. Without Node.js, search `knowledge/facts.jsonl`, `jobs.json` and `api.txt` as text, and check tasks with `scripts/check.py` of the skill `bimjaagent`.

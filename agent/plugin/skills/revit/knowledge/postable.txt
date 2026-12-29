@@ -1,0 +1,249 @@
+# Revit commands that app.command (PostCommand) can open: name | what it opens | versions
+# It only starts the tool: the person still picks, fills in and presses OK. Not every command is listed.
+NewSheet | The New Sheet tool: pick title block, number, name | 2025-2027
+PlaceView | The list for placing a view on the open sheet | 2025-2027
+TitleBlock | Placing a title block on the open sheet (sheets that lost theirs) | 2025-2027
+NewTitleBlock | A template picker for a new title block FAMILY file, not a new sheet | 2025-2027
+GuideGrid | A guide grid on the open sheet | 2025-2027
+Matchline | Sketching a matchline | 2025-2027
+ViewReference | Placing a view reference (sheet/detail number of another view) | 2025-2027
+SheetIssuesOrRevisions | The Sheet Issues/Revisions dialog | 2025-2027
+RevisionCloud | Drawing a revision cloud | 2025-2027
+RevisionSchedule | A revision schedule, in a title block family only | 2025-2027
+SheetList | The new sheet list (drawing index) dialog | 2025-2027
+ViewList | The new view list schedule dialog | 2025-2027
+NoteBlock | A schedule of one generic annotation symbol | 2025-2027
+ScheduleOrQuantities | The New Schedule dialog (normal or key schedule) | 2025-2027
+MaterialTakeoff | A new material takeoff | 2025-2027
+GraphicalColumnSchedule | A graphical column schedule | 2025-2027
+KeynoteLegend | A new keynote legend | 2025-2027
+Legend | A new legend view | 2025-2027
+LegendComponent | Placing a picture of a model type in a legend | 2025-2027
+DraftingView | A new drafting view | 2025-2027
+DuplicateView | Copying the view without its annotation | 2025-2027
+DuplicateWithDetailing | Copying the view with its annotation | 2025-2027
+DuplicateAsDependent | A dependent copy of the view | 2025-2027
+FloorPlan | The New Floor Plan dialog | 2025-2027
+ReflectedCeilingPlan | The new ceiling plan dialog | 2025-2027
+StructuralPlan | The new structural plan dialog | 2025-2027
+AreaPlan | The new area plan dialog (asks for an area scheme) | 2025-2027
+PlanRegion | Sketching a plan region | 2025-2027
+Section | Drawing a section | 2025-2027
+Callout | Drawing a rectangular callout | 2025-2027
+BuildingElevation | Placing an elevation tag | 2025-2027
+FramingElevation | Placing a framing elevation | 2025-2027
+Default3DView | The default 3D view | 2025-2027
+Camera | Placing a perspective camera | 2025-2027
+ScopeBox | Drawing a scope box | 2025-2027
+VisibilityOrGraphics | Visibility/Graphics Overrides of the active view | 2025-2027
+Filters | The view filter dialog | 2025-2027
+ThinLines | Switches Thin Lines on or off | 2025-2027
+ApplyTemplatePropertiesToCurrentView | Picking a template whose settings are applied once to the view | 2025-2027
+CreateTemplateFromCurrentView | A new view template made from the active view | 2025-2027
+ManageViewTemplates | The View Templates dialog | 2025-2027
+HideElements | Hides the selection in this view (permanent, not temporary) | 2025-2027
+HideCategory | Hides the category of the selection in this view | 2025-2027
+ToggleRevealHiddenElementsMode | Switches Reveal Hidden Elements on or off | 2025-2027
+OverrideByElement | Graphics overrides of the selected elements in this view | 2025-2027
+SelectionBox | A 3D view with a section box round the selection | 2025-2027
+BrowserOrganization | The Browser Organization dialog | 2025-2027
+ProjectBrowser | Shows the Project Browser | 2025-2027
+TogglePropertiesPalette | Shows or hides Properties | 2025-2027
+TabViews | All views as tabs | 2025-2027
+TileViews | All views side by side | 2025-2027
+CloseInactiveViews | Closes every view but the active one | 2025-2027
+KeyboardShortcuts | The shortcut editor | 2025-2027
+Options | The Options dialog | 2025-2027
+ArchitecturalWall | The wall tool | 2025-2027
+StructuralWall | The structural wall tool | 2025-2027
+WallByFaceWall | Walls on mass faces | 2025-2027
+Door | The door tool | 2025-2027
+Window | The window tool | 2025-2027
+PlaceAComponent | The Component tool for loadable families | 2025-2027
+ModelInPlace | A new in-place family (asks for the category) | 2025-2027
+ArchitecturalColumn | The architectural column tool | 2025-2027
+StructuralColumn | The structural column tool | 2025-2027
+RoofByFootprint | The footprint roof sketch | 2025-2027
+RoofByExtrusion | The extrusion roof | 2025-2027
+AutomaticCeiling | The ceiling tool | 2025-2027
+ArchitecturalFloor | The floor sketch | 2025-2027
+StructuralFloor | The structural floor sketch | 2025-2027
+CurtainGrid | Adding curtain grid lines | 2025-2027
+CurtainWallMullion | Adding mullions | 2025-2027
+Railing | The railing path sketch | 2025-2027
+Ramp | The ramp tool | 2025-2027
+Stair | The stair editor | 2025-2027
+ModelLine | Drawing model lines | 2025-2027
+CreateGroup | Making a group from the selection | 2025-2027
+Room | Placing rooms | 2025-2027
+RoomSeparator | Drawing room separation lines | 2025-2027
+RoomTag | Tagging rooms | 2025-2027
+Area | Placing areas in an area plan | 2025-2027
+AreaBoundary | Drawing area boundary lines | 2025-2027
+AreaTag | Tagging areas | 2025-2027
+AreaAndVolumeComputations | The dialog for volume computation, room area rule and area schemes | 2025-2027
+ColorSchemes | The colour scheme editor | 2025-2027
+ShaftOpening | The shaft sketch | 2025-2027
+WallOpening | A rectangular wall opening | 2025-2027
+VerticalOpening | A vertical opening in a roof, floor or ceiling | 2025-2027
+Level | Drawing levels | 2025-2027
+Grid | Drawing grids | 2025-2027
+ReferencePlane | Drawing reference planes | 2025-2027
+SetWorkPlane | Choosing the work plane | 2025-2027
+Beam | The beam tool | 2025-2027
+Brace | The brace tool | 2025-2027
+AutomaticBeamSystem | A beam system | 2025-2027
+StructuralTrusses | A truss | 2025-2027
+Isolated | Isolated footings and pile caps | 2025-2027
+Slab | A foundation slab | 2025-2027
+StructuralRebar | The rebar tool of 2025 and 2026 | 2025-2026
+ShapeDrivenRebar | The shape driven rebar tool of 2027 (StructuralRebar is gone there) | 2027
+RebarCoverSettings | The rebar cover table | 2025-2027
+StructuralAreaReinforcement | An area reinforcement sketch | 2025-2027
+Duct | The duct tool | 2025-2027
+FlexDuct | The flex duct tool | 2025-2027
+AirTerminal | Placing air terminals | 2025-2027
+Pipe | The pipe tool | 2025-2027
+PlumbingFixture | Placing plumbing fixtures | 2025-2027
+Sprinkler | Placing sprinklers | 2025-2027
+CableTray | The cable tray tool | 2025-2027
+Conduit | The conduit tool | 2025-2027
+ElectricalEquipment | Placing panels and switchgear | 2025-2027
+LightingFixture | Placing lights | 2025-2027
+MechanicalEquipment | Placing mechanical equipment | 2025-2027
+Space | Placing MEP spaces | 2025-2027
+MechanicalSettings | Mechanical Settings | 2025-2027
+ElectricalSettings | Electrical Settings | 2025-2027
+CheckDuctSystems | The duct system check | 2025-2027
+CheckPipeSystems | The pipe system check | 2025-2027
+CheckCircuits | The circuit check | 2025-2027
+ShowDisconnects | Marks for open connectors, by discipline | 2025-2027
+SystemBrowser | The System Browser | 2025-2027
+AlignedDimension | The aligned dimension tool | 2025-2027
+LinearDimension | The linear dimension tool | 2025-2027
+AngularDimension | The angular dimension tool | 2025-2027
+SpotElevation | Placing a spot elevation | 2025-2027
+SpotCoordinate | Placing a spot coordinate | 2025-2027
+SpotSlope | Placing a spot slope | 2025-2027
+Text | The text tool | 2025-2027
+FindOrReplace | Find and replace in text notes | 2025-2027
+CheckSpelling | The spelling check | 2025-2027
+TagByCategory | Tagging one element at a time | 2025-2027
+TagAllNotTagged | The Tag All Not Tagged dialog | 2025-2027
+MultiCategoryTag | The multi-category tag | 2025-2027
+MaterialTag | The material tag | 2025-2027
+ElementKeynote | An element keynote | 2025-2027
+MaterialKeynote | A material keynote | 2025-2027
+UserKeynote | A user keynote | 2025-2027
+KeynotingSettings | The keynote file path and numbering method | 2025-2027
+DetailLine | Drawing detail lines | 2025-2027
+DetailComponent | Placing detail components | 2025-2027
+FilledRegion | Sketching a filled region | 2025-2027
+MaskingRegion | Sketching a masking region | 2025-2027
+Symbol | Placing a generic annotation | 2025-2027
+LoadedTagsAndSymbols | Which tag family each category uses | 2025-2027
+LinkRevit | Linking a Revit model | 2025-2027
+LinkIFC | Linking an IFC file | 2025-2027
+LinkCAD | Linking a CAD file | 2025-2027
+LinkTopography | Linking topography from Autodesk Docs | 2025-2027
+ImportCAD | Importing a CAD file | 2025-2027
+ImportImage | Importing a picture | 2025-2027
+ImportPDF | Importing a PDF page | 2025-2027
+ManageLinks | The Manage Links dialog | 2025-2027
+ManageImages | The Manage Images dialog | 2025-2027
+LoadAutodeskFamily | The Autodesk cloud family library | 2025-2027
+InsertViewsFromFile | Copying sheets, schedules and drafting views from another file | 2025-2027
+PointCloud | Linking a point cloud | 2025-2027
+CoordinationModelLocal | Linking an NWC or NWD file | 2025-2027
+ExportPDF | The PDF export dialog | 2025-2027
+ExportCADFormatsDWG | The DWG export dialog | 2025-2027
+ExportOptionsExportSetupsDWGOrDXF | The DWG/DXF layer and line setup | 2025-2027
+ExportIFC | The IFC export dialog | 2025-2027
+ExportImagesandAnimationsImage | The image export dialog | 2025-2027
+ExportReportsSchedule | Saving a schedule as text | 2025-2027
+Print | The print dialog | 2025-2027
+ObjectStyles | Object Styles | 2025-2027
+Snaps | The snap settings | 2025-2027
+ProjectInformation | Project Information | 2025-2027
+ProjectParameters | Project Parameters | 2025-2027
+ProjectUnits | Project Units | 2025-2027
+SharedParameters | The shared parameter file editor | 2025-2027
+GlobalParameters | Global Parameters | 2025-2027
+TransferProjectStandards | Transfer Project Standards | 2025-2027
+PurgeUnused | The Purge Unused dialog (the person still ticks and presses OK) | 2025-2027
+Materials | The Material Browser | 2025-2027
+FillPatterns | Fill Patterns | 2025-2027
+LinePatterns | Line Patterns | 2025-2027
+LineStyles | Line Styles | 2025-2027
+LineWeights | Line Weights | 2025-2027
+HalftoneOrUnderlay | The halftone and underlay settings | 2025-2027
+Arrowheads | The arrowhead types | 2025-2027
+Location | The location dialog (weather and site) | 2025-2027
+AcquireCoordinates | Picking a link to take its shared coordinates | 2025-2027
+PublishCoordinates | Picking a link to give it this model's coordinates | 2025-2027
+SpecifyCoordinatesAtPoint | Typing shared coordinates for a picked point | 2025-2027
+RotateTrueNorth | Turning true north | 2025-2027
+RotateProjectNorth | Turning the model against project north | 2025-2027
+ResetSharedCoordinates | Clearing the shared coordinates of the host | 2025-2027
+DesignOptions | The Design Options dialog | 2025-2027
+Phases | The Phasing dialog | 2025-2027
+Demolish | The demolish hammer | 2025-2027
+SelectById | Select Elements by ID | 2025-2027
+IdsOfSelection | The ids of the selection | 2025-2027
+ReviewWarnings | The warnings list | 2025-2027
+Collaborate | Turning on worksharing | 2025-2027
+Worksets | The Worksets dialog | 2025-2027
+SynchronizeNow | A sync with the current settings | 2025-2027
+SynchronizeAndModifySettings | The sync dialog with Compact, relinquish and comment | 2025-2027
+ReloadLatest | Loading others' changes | 2025-2027
+RelinquishAllMine | Giving back unused borrowed elements | 2025-2027
+EditingRequests | The editing requests list | 2025-2027
+ShowHistory | The sync history of a workshared file | 2025-2027
+RestoreBackup | Going back to a backup of a workshared file | 2025-2027
+CopyMonitorSelectLink | Copy/Monitor against a link | 2025-2027
+CoordinationSelectLink | The coordination review of a link | 2025-2027
+ReconcileHosting | The list of orphaned tags and hosted elements | 2025-2027
+RunInterferenceCheck | The interference check | 2025-2027
+Align | The align tool | 2025-2027
+Offset | The offset tool | 2025-2027
+TrimOrExtendToCorner | Trim to a corner | 2025-2027
+SplitElement | The split tool | 2025-2027
+Array | The array tool | 2025-2027
+Pin | Pins the selection | 2025-2027
+Unpin | Unpins the selection | 2025-2027
+MatchTypeProperties | The match type tool | 2025-2027
+CreateSimilar | Placing another of the same type | 2025-2027
+JoinGeometry | The join tool | 2025-2027
+UnjoinGeometry | The unjoin tool | 2025-2027
+SwitchJoinOrder | Switching which one cuts | 2025-2027
+CutGeometry | Cutting one solid with another | 2025-2027
+WallJoins | Editing a wall corner | 2025-2027
+SplitFace | Splitting a face | 2025-2027
+Paint | Painting a material on a face | 2025-2027
+Linework | Changing the line style of an edge in one view | 2025-2027
+CutProfile | The cut profile tool of 2025 and 2026 | 2025-2026
+CutProfileOnFace | The cut profile tool of 2027, face mode | 2027
+AlignedToSelectedLevels | Pasting to chosen levels | 2025-2027
+AlignedToSelectedViews | Pasting to chosen views, annotation included | 2025-2027
+AlignedToCurrentView | Pasting to the same place in this view | 2025-2027
+TypeProperties | Type Properties of the selection | 2025-2027
+FamilyTypes | Family Types in a family file | 2025-2027
+FamilyCategoryAndParameters | The family's category and settings | 2025-2027
+LoadFamilyIntoProjectAndClose | Loading the open family into a project and closing it | 2025-2027
+LoadIntoProject | Loading a REBAR SHAPE into open files, by its description; not the general family loader | 2025-2027
+Label | The label tool in an annotation or title block family | 2025-2027
+SaveAsLibraryView | Saving views to a file | 2025-2027
+StartingView | The Starting View dialog | 2025-2027
+Undo | Undoes the last action | 2025-2027
+Toposolid | The toposolid tool | 2025-2027
+MacroManager | The Macro Manager | 2025-2027
+Dynamo | The Dynamo editor | 2025-2027
+DynamoPlayer | Dynamo Player | 2025-2027
+AddInsManager | The Add-Ins Manager | 2025-2027
+Numbering | The numbering dialog of 2027 | 2027
+ReinforcementNumbers | The rebar numbering dialog of 2025 and 2026 | 2025-2026
+TagByExample | The Tag by Example tool | 2027.2+
+IsolateAnnotations | Isolating annotation | 2027.3+
+ZoneBySpace | An HVAC zone from picked spaces | 2026-2027
+Zone | The old HVAC zone tool of 2025 | 2025
+MEPSizingCalculator | The sizing calculator palette of 2027 | 2027.1+

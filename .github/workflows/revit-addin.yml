@@ -2,8 +2,8 @@ name: Revit add-in
 # Builds the BIMja Bridge for each supported Revit version against Revit's reference assemblies from NuGet
 # (compile-time only; nothing from Autodesk is shipped) and uploads a ready-to-install zip per version.
 on:
-  push: { branches: [main], paths: ["revit/**", "agent/core/**", "agent/actions/revit.json", "tests/revit-family/**", ".github/workflows/revit-addin.yml"] }
-  pull_request: { paths: ["revit/**", "agent/core/**", "agent/actions/revit.json", "tests/revit-family/**", "src/revit/**", "tests/revit.mjs", "tests/revit-handover.mjs", "tests/revit-standards.mjs", "tests/pyrevit/**", "tests/revit-tab/**", ".github/workflows/revit-addin.yml"] }
+  push: { branches: [main], paths: ["revit/**", "agent/core/**", "agent/script/host/**", "agent/actions/revit.json", "tests/revit-family/**", ".github/workflows/revit-addin.yml"] }
+  pull_request: { paths: ["revit/**", "agent/core/**", "agent/script/host/**", "agent/actions/revit.json", "tests/revit-family/**", "src/revit/**", "tests/revit.mjs", "tests/revit-handover.mjs", "tests/revit-standards.mjs", "tests/pyrevit/**", "tests/revit-tab/**", ".github/workflows/revit-addin.yml"] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:

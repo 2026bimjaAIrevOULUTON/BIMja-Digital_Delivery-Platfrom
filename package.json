@@ -1,6 +1,6 @@
 {
   "name": "bimja-platform",
-  "version": "1.8.2",
+  "version": "1.9.0",
   "description": "BIMja: agentic BIM delivery from brief to handover, in the browser",
   "keywords": [
     "bim",
@@ -40,7 +40,7 @@
     "eval:agents": "node scripts/agent-eval.mjs",
     "sbom": "npm sbom --sbom-format cyclonedx --omit dev > dist/sbom.cdx.json",
     "validate-ifc": "python3 ci/validate_ifc.py dist-test/sample-house.ifc dist-test/incomplete.ifc",
-    "test:agent": "node tests/agent/coverage.mjs && node tests/agent/pack.mjs && node tests/agent/rules.mjs && node tests/agent/server.mjs && node tests/agent/web.mjs",
+    "test:agent": "node tests/agent/coverage.mjs && node tests/agent/pack.mjs && node tests/agent/rules.mjs && node tests/agent/server.mjs && node tests/agent/web.mjs && node tests/agent/api-lookup.mjs && node tests/agent/knowledge.mjs && node tests/agent/drawn.mjs && node tests/agent/revit.mjs",
     "pack:agent": "node scripts/pack-agent.mjs",
     "test:clash": "node tests/clash.mjs",
     "test:ref": "node tests/clash.mjs && node tests/geo.mjs",

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A make-believe RevitAPI.dll, just enough for the scripts that really run in the tests. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>RevitAPI</AssemblyName><RootNamespace>Autodesk.Revit.DB</RootNamespace><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><LangVersion>latest</LangVersion></PropertyGroup>
+</Project>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The check, the compiler and the runner for scripts (agent/script), as the add-in uses them.
+       dotnet run -c Release -f net8.0       everything on .NET 8, on a make-believe Revit; plus compile-only checks on the real Revit API
+       dotnet run -c Release -f net10.0      the same on .NET 10 (Revit 2027, and 2025.5 and 2026.5)
+       The real API files are looked for in the NuGet folder and in $BIMJA_REVIT_API (RevitAPI.dll files or folders); without them that part is left out.
+       ... names | looked | refused          lists for the person who looks at a new Revit year: see agent/script/Rules.cs -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <AssemblyName>BIMja.ScriptTests</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;Scripts.cs;Attacks.cs" />
+    <Compile Include="../../agent/script/host/ScriptHost.cs" LinkBase="host" />
+    <Compile Include="../../agent/core/*.cs" LinkBase="core" />
+    <EmbeddedResource Include="../../agent/actions/revit.json" LogicalName="actions.revit.json" />
+    <ProjectReference Include="fake/RevitAPI.csproj" />
+    <!-- not a reference: the runner has to find and load it from its folder, as in Revit -->
+    <ProjectReference Include="../../agent/script/BIMja.Script.csproj" ReferenceOutputAssembly="false" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.11.0" ExcludeAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <!-- the three files as they are shipped, in a folder of their own beside the test -->
+  <Target Name="Compiler" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+    <ItemGroup><Shipped Include="$(PkgMicrosoft_CodeAnalysis_CSharp)/lib/net8.0/Microsoft.CodeAnalysis.CSharp.dll;$(PkgMicrosoft_CodeAnalysis_Common)/lib/net8.0/Microsoft.CodeAnalysis.dll;../../agent/script/bin/$(Configuration)/net8.0/BIMja.Script.dll" /></ItemGroup>
+    <Copy SourceFiles="@(Shipped)" DestinationFolder="$(OutDir)script" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -47,13 +47,30 @@ The buttons also take files that end in `.bimjatask`, `.bimjacontext` or `.txt`,
 
 ## What it can do
 
-180 actions, listed with their arguments in [`agent/actions`](../agent/actions). The same list is what the add-in runs, what the server offers and what the plugin's skills show.
+182 actions, listed with their arguments in [`agent/actions`](../agent/actions). The same list is what the add-in runs, what the server offers and what the plugin's skills show.
 
 - **Navisworks (48):** find and count items, search and selection sets (also one per value of a property), clash tests, a matrix of sets, run, group (by item, by a property such as level, or by distance), status, assign, reports; colour by a property, hide and isolate, viewpoints, section boxes, pictures; TimeLiner tasks; own properties; append, refresh, save as NWD.
-- **Revit (80):** levels, grids, walls, floors, ceilings, roofs, rooms, families of every category, ducts, pipes, trays and conduits; parameters and numbering; views, filters, sheets, tags, dimensions, notes, schedules; phases, worksets, links, revisions, interference check, purge; PDF, DWG, IFC, NWC and schedule exports.
+- **Revit (82):** levels, grids, walls, floors, ceilings, roofs, rooms, families of every category, ducts, pipes, trays and conduits; parameters and numbering; views, filters, sheets, tags, dimensions, notes, schedules; phases, worksets, links, revisions, interference check, purge; PDF, DWG, IFC, NWC and schedule exports.
 - **Revit family files (.rfa), title blocks first:** Task Context and Task Run work in an open family as in a project. The context has the size, lines, notes, labels, pictures, regions, revision table, types, parameters and styles; tasks draw, move, restyle, fill in types and parameters, link visibility, save under a new name and load into an open project. An action that needs a project is refused there before anything runs, and the other way round. From a project, the title block of the open sheet is read from a copy of its family.
+- **Try and take back (Revit):** a trial carries out every step that can be undone, reads what comes out, makes the picture, and takes everything back. The result says what the file would be like. It is refused in a model that is attached to its central file, where taking back is not certain: use a detached copy there. After a real run the result holds what is there now, so the next task does not start from old ids; `for_state` in a task lets the add-in say when the file has changed since.
+- **Pictures (Revit):** `view.picture` saves a PNG of a view, a sheet or the open family. The person uploads it; a chat cannot see it otherwise.
+- **Scripts (Revit):** `code.run` takes a short C# script for what no action does ([below](#scripts-in-revit)).
 - **AutoCAD (52):** layers, styles, blocks and attributes, all common drawing and changing, hatches, dimensions, leaders, tables, solids, find and replace, layouts, viewports, external references, PDF plots, audit, purge, clash of solids.
 - **Everything else in the app's API:** `api.call` reaches public Autodesk API types by name. `app.command` presses a command of the app, and a window that opens is filled in by the person.
+
+### Scripts in Revit
+
+A task can hold a C# script for loops, conditions and geometry that no action covers. Before it runs:
+
+1. Task Run opens the script in full, and the person reads it and decides. A chat with Agent Control cannot run one without that window, also when it may do other things by itself.
+2. The add-in compiles it against the Revit that is open and goes through every name in it. Only names on a list may be used ([the rules](../agent/script/Rules.cs), [the Revit names](../agent/script/revit-members.txt)): no files, network, other programs, windows, saving, linking, exporting or other documents.
+3. It runs inside the task's own undo step, with a time limit.
+
+This keeps out mistakes and ordinary misuse. It is not a prison for a hostile program: read a script as you would read a macro. To switch scripts off on a PC, put `"scripts": false` into BIMja's `settings.json`; for all users of a PC, an administrator puts `{ "scripts": false }` into `%ProgramData%\BIMja\policy.json`, which a person's own settings cannot change.
+
+### What the chat knows about Revit
+
+The plugin carries a knowledge base, so that a chat looks things up in place of guessing: every public name of the Revit API of 2025 to 2027 with its signature and the years it is in, about 700 facts on how Revit, pyRevit and Dynamo behave, each with the page it comes from, and which action or API does which job. `node scripts/revit.mjs` in the Revit skill opens it, reads context and result files, works out the panels of a title block in mm, and checks a task before Revit sees it: names, ids that are gone, scripts, and words that would overlap in a title block. It runs in the chat's own workspace and contacts nothing.
 
 ### What cannot be done, and the way round
 
@@ -66,16 +83,18 @@ The buttons also take files that end in `.bimjatask`, `.bimjacontext` or `.txt`,
 | Navisworks | TimeLiner simulation and its video | timeliner.add prepares the tasks; press Simulate by hand |
 | Navisworks | Quantification takeoff | model.count_by and export.table |
 | Navisworks | Clash Detective in Navisworks Simulate or Freedom | Navisworks Manage |
-| Revit | What a label in a title block or tag shows, and a new label (no call in any version; Revit 2027 is the first that lets it be read) | Edit Label by hand; a task moves, copies, aligns, deletes and restyles labels |
-| Revit | Design options | app.command DesignOptions opens the window |
-| Revit | New phases | app.command Phases opens the window, or start from a template that has them; items.phase then sets them |
-| Revit | In-place families | A loadable family (the BIMja platform can build one) or app.command ModelInPlace |
-| Revit | A first legend, and the parts of a legend | Keep one legend in the template; view.create copies it |
-| Revit | Editing inside a group | Ungroup and group again by hand, or change the type |
-| Revit | Editing the sketch of a roof, stacked wall types | Delete and make the roof again; bring stacked wall types from a template |
-| Revit | Rendering | Export to the BIMja rendering studio, or app.command Render |
-| Revit | Transfer Project Standards in one press | Project Standards on the BIMja tab (pyRevit); app.command opens it |
-| Revit | Undo from the chat | Press Undo in Revit once: a task is one undo step |
+| Revit | What a label in a title block or tag shows (its parameters, sample value, prefix, suffix). No version of Revit has a public call that changes it; only Revit 2027 lets an add-in read it | By hand: select the label, Edit Label, choose the parameters. A task can add the shared parameter first (rfa.parameter), and move, align, delete and restyle labels |
+| Revit | A new label. No public call makes one in any version | Keep a title block that has all labels and only move them; or by hand: Create tab, Label (app.command Label starts the tool). items.copy may copy one: that is not confirmed in Revit, so look at the result with view.picture |
+| Revit | A title block changed from the sheet, without opening it. Revit can do it (it edits the family in the background and loads it back), BIMja's tasks do not yet | titleblock.read reads it from the sheet; the person selects it, presses Edit Family and runs the task there; rfa.to_project puts it back |
+| Revit | Making, renaming or switching design options. An add-in can read them and filter by them, and what it makes lands in the option that the person has open; the rest has no call | app.command DesignOptions opens the window; the person picks the option, then the task runs |
+| Revit | New phases. No public call makes, copies or renames one; phase filters can be made | app.command Phases opens the window, or start from a template that has them; items.phase then sets them, code.run makes phase filters (PhaseFilter.Create) |
+| Revit | In-place families. No public call makes or edits one; it can be found, read, filled in and deleted | A loadable family (the BIMja platform can build one) or app.command ModelInPlace |
+| Revit | A first legend in a project that has none. No call makes one from nothing | Keep one legend in the template; view.create copies it. Parts of a legend can be made: copy one that is there and give it another type with code.run (LEGEND_COMPONENT) |
+| Revit | Editing inside a group that is placed more than once. There is no group edit mode for add-ins. Values that may vary by group, and a group placed only once, can be changed | Set the values with parameter.set; for the shape the person presses Edit Group, or changes the type |
+| Revit | Lines of a roof's sketch, stacked wall types. A roof's slopes, offsets and shape points can be changed with code.run, its sketch lines cannot; a stacked wall type can only be read. Sketches of floors, ceilings and wall profiles can be edited by the API, but not inside a BIMja task yet | Make the roof again and delete the old one; bring stacked wall types from a template |
+| Revit | Starting a rendering. No call starts one; the settings of a 3D view can be prepared | view.picture for a plain picture now, the BIMja rendering studio, or app.command Render |
+| Revit | Transfer Project Standards in one press. There is no single call; types, styles, templates and filters can be copied one kind at a time | Project Standards on the BIMja tab (pyRevit); app.command opens it |
+| Revit | Undo from the chat. No call takes back a finished task. In a workshared model Revit can also lose its undo list when it borrows elements | The person presses Undo in Revit once: a task is one undo step. Try and take back shows the result without leaving anything |
 | AutoCAD | AutoCAD LT | The full AutoCAD |
 | AutoCAD | Commands that only work in a window (Sheet Set Manager, Render settings, Express Tools windows) | app.command opens them and the person fills them in; most have a form without a window, such as -PLOT |
 | AutoCAD | Clash checks on surfaces, meshes or 2D linework | Export the drawing to Navisworks and use clash.create there |
@@ -86,7 +105,7 @@ The buttons also take files that end in `.bimjatask`, `.bimjacontext` or `.txt`,
 - A task is one undo step where the app allows it. In Revit a task that fails is taken back by itself, up to its last file step; in Navisworks and AutoCAD press Undo. Files that were written or saved are not undone.
 - **Ask me** shows each change in the app in words, with how much it touches. Deleting, writing or opening files, app commands and `api.call` are shown even in automatic. Holding Esc stops after the step that runs.
 - Only programs of the same Windows user with the key in `%LOCALAPPDATA%\BIMja\agent` reach the add-in. No network port is opened.
-- No code, script, macro or LISP from a chat is run. `api.call` refuses every call that takes a file or folder, processes, reflection and everything outside the app's own API.
+- No macro, LISP or program from a chat is run. The one exception is a script in a Revit task, which the person reads in full and allows each time ([how](#scripts-in-revit)). `api.call` refuses every call that takes a file or folder, processes, reflection and everything outside the app's own API.
 - What a chat reads from a model goes to the company that runs the chat. For work that must not leave the PC, keep Agent Control off and do not upload context files.
 
 ## How it fits the rest of BIMja

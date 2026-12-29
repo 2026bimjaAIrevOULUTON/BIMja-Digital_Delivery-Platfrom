@@ -26,6 +26,7 @@ namespace BIMja.Agent
             switch (Type)
             {
                 case "string": return v is string ? null : "should be a text";
+                case "code": return v is string || v is List<object> c && c.Count > 0 && c.All(x => x is string) ? null : "should be a text, or a list of its lines";
                 case "number": return Args.IsNum(v) ? null : "should be a number";
                 case "int": return v is long ? null : "should be a whole number";
                 case "bool": return v is bool ? null : "should be true or false";
@@ -43,16 +44,17 @@ namespace BIMja.Agent
 
     public sealed class ActionSpec
     {
-        public string Name, About, Level, Route, Fallback, Note; public List<ArgSpec> Args = new List<ArgSpec>(); public bool Outside, Preview; /// <summary>Revit: where it works, "project" (when nothing is said), "family" or "both".</summary>
+        public string Name, About, Level, Route, Fallback, Note; public List<ArgSpec> Args = new List<ArgSpec>(); public bool Outside, Preview; /// <summary>Revit can take it back, so a trial really does it.</summary>
+        public bool Try; /// <summary>Revit: where it works, "project" (when nothing is said), "family" or "both".</summary>
         public string In;
         public bool Reads => Level == "read";
         /// <summary>What the level means, for the person who approves it.</summary>
-        public static string LevelWords(string level) => level == "read" ? "reads" : level == "write" ? "changes the file" : level == "delete" ? "deletes" : level == "file" ? "opens or writes a file" : "runs an app command";
+        public static string LevelWords(string level) => level == "read" ? "reads" : level == "write" ? "changes the file" : level == "delete" ? "deletes" : level == "file" ? "opens or writes a file" : level == "code" ? "runs a script" : "runs an app command";
     }
 
     public sealed class Catalogue
     {
-        public static readonly string[] Levels = { "read", "write", "delete", "file", "command" };
+        public static readonly string[] Levels = { "read", "write", "delete", "file", "command", "code" };
         public string App, Units, Items; public Dictionary<string, ActionSpec> Actions = new Dictionary<string, ActionSpec>(StringComparer.Ordinal); public List<object> Gaps = new List<object>();
 
         public static Catalogue Read(string json)
@@ -63,7 +65,7 @@ namespace BIMja.Agent
                 var x = Agent.Args.Of(kv.Value);
                 var s = new ActionSpec { Name = kv.Key, About = x.Need("about"), Level = x.Need("level"), Route = x.Str("route"), Fallback = x.Str("fallback"), Note = x.Str("note"), Preview = x.Bool("preview"), In = x.Str("in", "project") };
                 if (!Levels.Contains(s.Level)) throw new AgentException($"{kv.Key}: unknown level {s.Level}");
-                s.Outside = x.Bool("outside", s.Level == "file");
+                s.Outside = x.Bool("outside", s.Level == "file"); s.Try = x.Bool("try", !s.Outside && s.Level != "file" && s.Level != "command");
                 if (x["args"] is Dictionary<string, object> d) foreach (var p in d) s.Args.Add(ArgSpec.Read(p.Key, (string)p.Value));
                 c.Actions[s.Name] = s;
             }

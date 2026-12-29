@@ -1,0 +1,13 @@
+{
+ "title": "Consultant and status panel",
+ "frame": { "right_strip_mm": 125, "margin_mm": 10, "bottom_mm": 300, "top_mm": 94 },
+ "pad_mm": 2,
+ "rows": [
+  { "height_mm": 34, "caption": "CONSULTANT", "text": "Example Structures" },
+  { "height_mm": 14, "cells": [ { "caption": "ZONE", "text": "A" }, { "caption": "PHASE", "text": "2" }, { "caption": "SUITABILITY", "text": "S2", "width_mm": 45 } ] },
+  { "height_mm": 10, "cells": [ { "tick": "on", "text": "For information" }, { "tick": true, "text": "For construction" } ] },
+  { "height_mm": 8, "cells": [ { "text": "Rev", "width_mm": 16 }, { "text": "Date", "width_mm": 28 }, { "text": "Description" } ] },
+  { "height_mm": 8, "cells": [ { "text": "A", "width_mm": 16 }, { "text": "05 Jan 2027", "width_mm": 28 }, { "text": "First issue" } ] },
+  { "caption": "NOTES", "text": "Do not scale from this drawing." }
+ ]
+}

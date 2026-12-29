@@ -4,8 +4,8 @@ name: Agent for Navisworks, Revit and AutoCAD
 # It leaves the one package people install from as an artifact: the BIMja app, the add-ins, and the plugin with its server. Nothing from Autodesk is in it.
 # Run by hand with draft_release, the package goes to one draft release, v<version>.
 on:
-  push: { branches: [main], paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
-  pull_request: { paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
+  push: { branches: [main], paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/script/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
+  pull_request: { paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/script/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
   workflow_dispatch:
     inputs:
       draft_release: { description: Attach the package to one DRAFT release (nothing is public until it is published on the Releases page), type: boolean, default: false }
@@ -42,8 +42,10 @@ jobs:
         run: for v in 2024 2025 2027; do dotnet build agent/autocad -c Release -p:Acad=$v --nologo -warnaserror; done
       - name: Revit
         run: for v in 2025 2026 2027; do dotnet build revit/BIMja.Bridge -c Release -p:RevitVersion=$v --nologo -warnaserror; done
+      - name: Scripts in Revit, what passes and what is refused, against the three Revit APIs, on .NET 8 and .NET 10
+        run: dotnet build agent/script -c Release --nologo && for f in net8.0 net10.0; do dotnet run --project tests/script -c Release -f $f; done
       - uses: actions/upload-artifact@v4
-        with: { name: built-addins, path: "agent/autocad/bin/Release/*/BIMja.*.dll\nrevit/BIMja.Bridge/bin/Release/*/BIMja.*.dll", if-no-files-found: error, retention-days: 3 }
+        with: { name: built-addins, path: "agent/autocad/bin/Release/*/BIMja.*.dll\nagent/script/bin/Release/net8.0/BIMja.Script.dll\nrevit/BIMja.Bridge/bin/Release/*/BIMja.*.dll", if-no-files-found: error, retention-days: 3 }
   inside:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -132,7 +134,7 @@ jobs:
       - name: Zip, and attach it to one draft release
         run: |
           v=$(tr -d '[:space:]' < agent/version.txt); [ -d "package/BIMja-$v" ] || { mkdir p2; mv package "p2/BIMja-$v"; mv p2 package; }
-          [ -f "package/BIMja-$v/chatgpt/.agents/plugins/marketplace.json" ] && [ -f "package/BIMja-$v/app/dist/index.html" ] && [ -f "package/BIMja-$v/chatgpt-inside/.agents/plugins/marketplace.json" ]; ! find "package/BIMja-$v/chatgpt-inside" -name "*mcp*" | grep -q .
+          [ -f "package/BIMja-$v/chatgpt/.agents/plugins/marketplace.json" ] && [ -f "package/BIMja-$v/app/dist/index.html" ] && [ -f "package/BIMja-$v/tools/script/BIMja.Script.dll" ] && [ -f "package/BIMja-$v/tools/script/Microsoft.CodeAnalysis.CSharp.dll" ] && [ -f "package/BIMja-$v/chatgpt-inside/.agents/plugins/marketplace.json" ]; ! find "package/BIMja-$v/chatgpt-inside" -name "*mcp*" | grep -q .
           (cd package && zip -qr ../BIMja-windows.zip "BIMja-$v")
           [ -f plugin/plugin.json ] || { mkdir p3; mv plugin/BIMja-plugin-"$v" p3/plugin; rm -r plugin; mv p3/plugin plugin; } # one folder is handed over without its name
           (cd plugin && [ -f mcp.json ] && [ -f tools/node/node.exe ] && zip -qr ../BIMja-chatgpt-plugin.zip .); [ "$(stat -c %s BIMja-chatgpt-plugin.zip)" -lt 100000000 ] # OpenAI takes up to 100 MB
