@@ -12,6 +12,7 @@ node scripts/revit.mjs api "ViewSheet.Create" "place view on sheet"             
 node scripts/revit.mjs see context.json --png sheet.png                         # what a context or result file says, short, with a picture of a title block
 node scripts/revit.mjs panel rows.json --context context.json --out my.bimjatask.json --png panel.png
 node scripts/revit.mjs check my.bimjatask.json --context context.json --png after.png
+node scripts/revit.mjs ready "walls from a dwg"                                 # scripts that are written and compiled already; "ready" alone lists them
 node scripts/revit.mjs script my.cs --version 2026                              # a script for code.run
 node scripts/revit.mjs dynamo my.py --year 2026 --name "..."                    # a .dyn file; pyrevit my.py --name "..." makes a button
 ```
@@ -31,12 +32,19 @@ Run `look` with English words or API names, also when the person writes in anoth
 2. **Read what is open.** `see` on the context file. No context yet: ask for it (BIMja tab, Task Context). For a title block, open the family first (select it on the sheet, **Edit Family**), then Task Context.
 3. **Write the task,** in this order of preference:
    1. a ready action;
-   2. `api.call`, for one to a few calls, each name looked up with `api` first;
-   3. `code.run`, a short C# script, for loops, conditions and geometry (below);
-   4. `app.command`, which opens Revit's own window for the person, when only a person can do it.
+   2. a ready script, when `look` or `ready` names one: `ready <id> --set '{...}' --out my.bimjatask.json` writes the task. Take the values from the context, not from the examples;
+   3. `api.call`, for one to a few calls, each name looked up with `api` first;
+   4. `code.run`, a short C# script of your own, for loops, conditions and geometry (below);
+   5. `app.command`, which opens Revit's own window for the person, when only a person can do it.
 4. **Check.** `check` with the context. It finds wrong names, ids that are gone, scripts that would be refused and, in a title block, words that would overlap or cross a line. Put right what stands under NOT READY and run it again. Open the picture and look at it.
 5. **Hand over** the file with two sentences: what it does, and "press **Try and take back** first, then **Run**". A trial carries out every step in Revit, reads the outcome and takes it back; it is the surest check there is.
 6. **Read the result** with `see`. It lists what is there now. Take ids for the next task from the newest result of a real run or a new context, never from an older one or from a trial. End a task that draws with `view.picture`, and ask the person to upload the PNG: until you have seen it, say that you have not seen how it looks.
+
+**Ask once, and only for what the file cannot tell:** all open questions in one message, each with the answer you would take. What the context shows (levels, types, names, units) you do not ask.
+
+**A big job goes in stages:** say the stages first, then one task for each, and read its result before you write the next. After a task that changes much, look at the count it gives back: nothing changed, or far more than expected, means that the selection was wrong.
+
+**When the person asks what is wrong with their model,** start with `ready model-health` and `warnings.list`, name the three things that matter most, and offer the task for each.
 
 If a step failed, look up its reason with `look` before you write the next task. Do not send the same step again with other numbers.
 
@@ -71,6 +79,7 @@ If a step failed, look up its reason with `look` before you write the next task.
   "return new { changed = n };" ] } }
 ```
 
+- Look for a ready script first (`ready`): changing a few lines of one is safer than starting from nothing. `ready <id>` shows its code.
 - You write the lines inside one function: `doc`, `inputs`, `log("...")`, `Mm(100)` (mm to feet) and `ToMm(x)` are there. No `using` lines, classes or transactions.
 - Lengths inside Revit are feet, angles radians.
 - Not allowed, and refused before it runs: files, network, other programs, windows, saving, linking, exporting, other documents. Ready actions do those.

@@ -1,12 +1,14 @@
 # Status and limits
 
-What BIMja 1.9.0 does, what has been checked and what has not.
+What BIMja 1.10.0 does, what has been checked and what has not.
 
 ## In this version
 
 - **One Windows package.** `BIMja-windows.zip` has one installer: the whole BIMja app, which works without the internet; the BIMja tab for Navisworks, Revit, pyRevit and AutoCAD; and the ChatGPT plugin.
 - **BIMja in a chat.** The plugin works with no server inside the chat, or on the PC in the open BIMja window ([how](CHATGPT.md)).
 - **The chat looks Revit up instead of guessing.** The plugin holds every public name of the Revit API of 2025, 2026 and 2027 with its signature, 725 facts on Revit, pyRevit and Dynamo with their sources, and the usual jobs with the action or call that does them. It says so when a name does not exist.
+- **37 ready Revit scripts in the plugin.** For jobs that no single action does, such as walls from the lines of a DWG, floor finishes by room, door numbers after rooms, rooms against the brief, openings for ducts and pipes, a model health report and terrain from survey points, the chat fills in the person's values and writes the task, instead of writing new code each time. A value that is missing or of the wrong kind is said, and no example is taken over in silence.
+- **16 more usual jobs in the Revit knowledge,** among them panel schedules, point clouds, beam systems, wall sweeps, excavation, gbXML and ramps, which were answered with another subject or not at all.
 - **A task is checked before Revit sees it:** wrong names, ids that are gone, scripts that would be refused, and in a title block words that would overlap or cross a line, with a picture of the outcome.
 - **In Revit:** **Try and take back** carries out a whole task, reads the outcome and undoes it. `view.picture` saves a picture of what was drawn. `code.run` runs a C# script that a person reads first and the add-in checks against a list ([how](AGENT-CONTROL.md#scripts-in-revit)). The plugin also writes Dynamo graphs and pyRevit buttons with checked names.
 - **Survey control:** `control_check` (Site, Survey control) compares the model with surveyed points and tells a wrong position, a wrong point, a scale and a height shift apart.
@@ -59,7 +61,7 @@ The **team server** (`server/`, Docker) adds:
 ## Not yet verified
 
 - The add-ins and pyRevit buttons inside a real Navisworks, Revit, pyRevit, AutoCAD or IMAGINiT Clarity, except where a person has reported a result. Try them on a copy of a model first.
-- 1.9.0's Revit work in a real Revit: the trial, the picture and scripts first of all. It is compiled for Revit 2025 to 2027 and run with a make-believe Revit. In a comparison on ten invented jobs, each done twice by the same chat model (Claude), 20 of 20 came out ready to run, against 17 with 1.8.0; nothing in it ran in Revit, so it shows a direction and not a rate.
+- The Revit work of 1.9.0 and 1.10.0 in a real Revit: the trial, the picture and scripts first of all. The 37 ready scripts are compiled against the real API names of the three versions by the checks, and none has run in Revit. It is compiled for Revit 2025 to 2027 and run with a make-believe Revit. In a comparison on ten invented jobs, each done twice by the same chat model (Claude), 20 of 20 came out ready to run, against 17 with 1.8.0; nothing in it ran in Revit, so it shows a direction and not a rate.
 - The current plugin inside ChatGPT itself.
 - The IFC programme in other programs: IfcOpenShell reads it without errors; Navisworks, Synchro and others are not tried.
 - Rendering on a range of physical graphics cards, and Safari on an iPhone.

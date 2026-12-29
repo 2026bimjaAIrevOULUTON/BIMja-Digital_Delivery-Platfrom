@@ -12,7 +12,7 @@ import { passOn, passedTools, stopAll } from "./passon.mjs";
 import { PLATFORM, appDir, inPlatform, isPlatform, startChosen, stopPlatform } from "./platform.mjs";
 import { APPS, MAX, appName, catalogue, describe, effect, problems } from "./tasks.mjs";
 
-export const VERSION = "1.9.0";
+export const VERSION = "1.10.0";
 const TEST = process.env.BIMJA_AGENT_TEST === "1", ALL = TEST ? [...APPS, "testapp"] : APPS;
 const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"], MODERN = ["2026-07-28"];
 let client = "the chat";
