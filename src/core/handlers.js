@@ -29,7 +29,7 @@ import { installCode } from "../code/commands.js";
 import { installAnalytics } from "../analytics/commands.js";
 import { installPresent } from "../present/commands.js";
 
-const AUTHOR = ["level", "wall", "walls", "door", "window", "floor", "room", "roof", "pitched_roof", "column", "beam", "stair", "copy", "rotate", "mass", "revolve", "sweep", "boolean", "opening", "array", "moulding", "loft", "eave", "jali", "inlay", "mesh", "named_model", "family", "place", "connect", "zone", "grid", "delete", "move", "set", "type"];
+const AUTHOR = ["level", "wall", "walls", "door", "window", "floor", "room", "roof", "pitched_roof", "column", "beam", "stair", "copy", "rotate", "mirror", "mass", "revolve", "sweep", "boolean", "opening", "array", "moulding", "loft", "eave", "jali", "inlay", "mesh", "named_model", "family", "place", "connect", "zone", "grid", "delete", "move", "set", "type"];
 
 const only = (model, keep) => Object.create(model, { elements: { value: model.elements.filter(keep) } });
 const toBase64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -57,15 +57,17 @@ export function installCore(bus) {
 
   bus.register("commands", () => REGISTRY.map(({ name, domain, status, ui_path, headless_only, args, example, refusals, help }) => ({ name, domain, status, help, args, example, refusals, ui_path: ui_path || null, headless_only: headless_only || null })), { kind: "read" });
   bus.register("describe", () => describeModel(bus), { kind: "read" });
+  const ifc = (m, o) => (o.time ? import("../author/ifc-schedule.js").then(({ writeSchedule }) => exportIFC(m, { ...o, writeSchedule })) : exportIFC(m, o)); // the programme writer loads when first used
   bus.register("export_ifc", (a = {}) => { // whole model, or one discipline's model for federation (ISO 19650: one container per task team)
     if (a.discipline != null && !/^[ASMEPCLF]$/.test(a.discipline)) throw Object.assign(new Error("discipline must be one role code: A, S, M, E, P, C, L or F"), { code: "bad_arg" });
     if (a.coordinates != null && !["local", "utm"].includes(a.coordinates)) throw Object.assign(new Error("coordinates must be local or utm"), { code: "bad_arg" });
     if (a.coordinates === "utm" && !bus.extra.geo?.crs) throw Object.assign(new Error("the project has no map position yet: set it with geolocate, then export at UTM"), { code: "bad_arg" });
+    const time = a.schedule ? bus.extra.time : null; if (a.schedule && !Object.keys(time?.activities || {}).length) throw Object.assign(new Error("no schedule yet: add activities, auto_sequence or schedule_import"), { code: "bad_arg" });
     if (a.model != null) { const md = bus.model.data.models?.[a.model]; if (!md) throw Object.assign(new Error(`no model ${a.model}`), { code: "bad_arg" });
       if (a.discipline != null) throw Object.assign(new Error("give model or discipline, not both"), { code: "bad_arg" });
-      return exportIFC(only(bus.model, (e) => modelOf(bus.model.data, e) === a.model), { coordinates: a.coordinates, geo: bus.extra.geo, neutral: !!a.neutral, projectName: `${bus.model.data.name || "BIMja project"} – ${md.title}`, buildingName: md.title, seed: a.model }); }
+      return ifc(only(bus.model, (e) => modelOf(bus.model.data, e) === a.model), { coordinates: a.coordinates, geo: bus.extra.geo, neutral: !!a.neutral, projectName: `${bus.model.data.name || "BIMja project"} – ${md.title}`, buildingName: md.title, seed: a.model, time }); }
     const m = a.discipline ? Object.create(bus.model, { elements: { value: bus.model.elements.filter((e) => disciplineOf(e) === a.discipline) } }) : bus.model;
-    return exportIFC(m, { coordinates: a.coordinates, geo: bus.extra.geo, site: siteForIfc(bus), neutral: !!a.neutral, ...(a.discipline ? { projectName: `${bus.model.data.name || "BIMja project"} – ${DISCIPLINES[a.discipline]} model` } : {}) }); }, { kind: "read" });
+    return ifc(m, { coordinates: a.coordinates, geo: bus.extra.geo, site: siteForIfc(bus), neutral: !!a.neutral, time, ...(a.discipline ? { projectName: `${bus.model.data.name || "BIMja project"} – ${DISCIPLINES[a.discipline]} model` } : {}) }); }, { kind: "read" });
   bus.register("export_fbx", (a = {}) => { // one named model, or everything; the writer loads when first used
     if (a.model != null && !bus.model.data.models?.[a.model]) throw Object.assign(new Error(`no model ${a.model}`), { code: "bad_arg" });
     const m = a.model != null ? only(bus.model, (e) => modelOf(bus.model.data, e) === a.model) : bus.model;

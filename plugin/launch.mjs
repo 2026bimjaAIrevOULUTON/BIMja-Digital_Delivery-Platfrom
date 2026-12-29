@@ -22,7 +22,9 @@ const hasDeps = (d) => existsSync(join(d, "node_modules", "ws"));
 function candidates() {
   let saved = null; try { saved = JSON.parse(readFileSync(HOME_FILE, "utf8")).path; } catch { /* none yet */ }
   const h = homedir(), cwd = process.cwd();
-  return [process.env.BIMJA_HOME, saved, dirname(HERE), cwd, join(cwd, "BIMja-platform"), join(h, "BIMja-platform"), join(h, "Documents", "BIMja-platform"), join(h, "source", "repos", "BIMja-platform")]
+  const names = ["BIMja-platform",
+    "BIMja-platform"]; // earlier-name: a copy made before the repository moved
+  return [process.env.BIMJA_HOME, saved, dirname(HERE), cwd, ...names.flatMap((n) => [join(cwd, n), join(h, n), join(h, "Documents", n), join(h, "source", "repos", n)])]
     .filter(Boolean).map((d) => resolve(d)).filter((d, i, a) => a.indexOf(d) === i);
 }
 const findHome = () => candidates().find((d) => isRepo(d) && hasDeps(d)) || null;

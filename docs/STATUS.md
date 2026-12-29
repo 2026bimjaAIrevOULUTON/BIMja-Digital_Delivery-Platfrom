@@ -1,18 +1,24 @@
 # Status and limits
 
-What BIMja 1.8.2 does, what has been checked and what has not.
+What BIMja 1.9.0 does, what has been checked and what has not.
 
 ## In this version
 
 - **One Windows package.** `BIMja-windows.zip` has one installer: the whole BIMja app, which works without the internet; the BIMja tab for Navisworks, Revit, pyRevit and AutoCAD; and the ChatGPT plugin.
 - **BIMja in a chat.** The plugin works with no server inside the chat, or on the PC in the open BIMja window ([how](CHATGPT.md)).
+- **The chat looks Revit up instead of guessing.** The plugin holds every public name of the Revit API of 2025, 2026 and 2027 with its signature, 725 facts on Revit, pyRevit and Dynamo with their sources, and the usual jobs with the action or call that does them. It says so when a name does not exist.
+- **A task is checked before Revit sees it:** wrong names, ids that are gone, scripts that would be refused, and in a title block words that would overlap or cross a line, with a picture of the outcome.
+- **In Revit:** **Try and take back** carries out a whole task, reads the outcome and undoes it. `view.picture` saves a picture of what was drawn. `code.run` runs a C# script that a person reads first and the add-in checks against a list ([how](AGENT-CONTROL.md#scripts-in-revit)). The plugin also writes Dynamo graphs and pyRevit buttons with checked names.
+- **Survey control:** `control_check` (Site, Survey control) compares the model with surveyed points and tells a wrong position, a wrong point, a scale and a height shift apart.
+- **4D in IFC:** `export_ifc {schedule: true}` (4D schedule, Export IFC with schedule) writes tasks, WBS, dates, links and the elements of each task as IFC4. A duration is left out, because it depends on the calendar.
+- **Mirror:** in place or as a copy. Doors and windows go with their wall. A twisted or sloping solid becomes a mesh.
 - **3D and FBX:** upright plates and beam ends with a concave outline are drawn whole, and `describe` works after a boolean.
 - **AutoCAD:** Task Context works with "Layouts and viewports" ticked. A part that cannot be read no longer loses the rest.
 - **Revit:** the BIMja tab also works on an open family, title blocks first. Nothing is written over unless the task says so.
 
 ## What BIMja does
 
-There are 259 commands, and every one is reachable from the UI, from `window.bimja` and from the runner. Over MCP, the 219 that do not need the 3D view run headless. All of them go through one command bus, which keeps an attributed, undoable log. Agent writes are proposals until a person applies them.
+There are 261 commands, and every one is reachable from the UI, from `window.bimja` and from the runner. Over MCP, the 220 that do not need the 3D view run headless. All of them go through one command bus, which keeps an attributed, undoable log. Agent writes are proposals until a person applies them.
 
 | Area | What works |
 |---|---|
@@ -53,12 +59,16 @@ The **team server** (`server/`, Docker) adds:
 ## Not yet verified
 
 - The add-ins and pyRevit buttons inside a real Navisworks, Revit, pyRevit, AutoCAD or IMAGINiT Clarity, except where a person has reported a result. Try them on a copy of a model first.
+- 1.9.0's Revit work in a real Revit: the trial, the picture and scripts first of all. It is compiled for Revit 2025 to 2027 and run with a make-believe Revit. In a comparison on ten invented jobs, each done twice by the same chat model (Claude), 20 of 20 came out ready to run, against 17 with 1.8.0; nothing in it ran in Revit, so it shows a direction and not a rate.
 - The current plugin inside ChatGPT itself.
+- The IFC programme in other programs: IfcOpenShell reads it without errors; Navisworks, Synchro and others are not tried.
 - Rendering on a range of physical graphics cards, and Safari on an iPhone.
 - The logistics export inside the Unity Editor, and the Docker image.
 
 ## Known limits
 
+- What a label in a Revit title block shows is changed by hand (Edit Label), in every version of Revit.
+- `control_check` checks the numbers it is given. It is not a survey.
 - Structural sheets are indicative until a licensed engineer designs and signs them. Submission sheets do not imply approval by an authority.
 - `auto_sequence` makes a generic floor-by-floor sequence, not a programme.
 - Not available offline: maps, satellite and terrain, OpenStreetMap buildings, weather, opening from a web address, and DWG import (DXF works).

@@ -19,6 +19,9 @@ export function installGeo(bus) {
     return { crs: geo.crs, anchor: geo.anchor, convergence_deg: geo.location.convergence_deg, google_maps: `https://www.google.com/maps/@${lat},${lon},18z`, timezone: geo.location.timezone };
   });
   bus.register("location", () => { const g = bus.extra.geo; if (!g?.location) return { located: false }; return { located: true, ...g.location, crs: g.crs, anchor: g.anchor, google_maps: `https://www.google.com/maps/@${g.location.lat},${g.location.lon},18z` }; }, { kind: "read" });
+  bus.register("control_check", (a) => { const g = bus.extra.geo; if (!g?.crs || !Number.isFinite(g.anchor?.easting) || !Number.isFinite(g.anchor?.northing)) fail("the project has no map position yet: set it with geolocate, or crs and anchor", "no_location");
+    if (a.csv != null && a.points != null) fail("give points or csv, not both"); const anchor = { ...g.anchor }, grids = bus.model.data.grids;
+    return import("./control.js").then(({ controlCheck, parseControl }) => ({ crs: g.crs, ...controlCheck({ ...a, points: a.csv != null ? parseControl(a.csv) : a.points, anchor, grids }) })); }, { kind: "read" });
   bus.register("city_plan", (a) => {
     if (!bus.extra.geo?.location) fail("place the project on the earth first: geolocate {lat, lon}", "no_location");
     if (typeof a.osm !== "string" && typeof a.osm !== "object") fail("osm: the OpenStreetMap XML (API map call) or JSON (Overpass) text");

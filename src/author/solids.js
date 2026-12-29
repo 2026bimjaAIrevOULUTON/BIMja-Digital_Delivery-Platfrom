@@ -218,4 +218,24 @@ export function transformSpec(sp, { dx = 0, dy = 0, dz = 0, rot_deg = 0, cx = 0,
   return o;
 }
 
+/** Mirror a geometry spec in the vertical plane through c = [x, y] along `deg` (plan angle). Shapes keep their parameters where a mirrored one exists; the rest become a mesh. */
+export function mirrorSpec(sp, c, deg) {
+  const a = (2 * deg * Math.PI) / 180, k = Math.cos(a), s = Math.sin(a), r3 = (x) => Math.round(x * 1000) / 1000 + 0;
+  const V = (v) => [r3(v[0] * k + v[1] * s), r3(v[0] * s - v[1] * k), ...(v.length > 2 ? [v[2]] : [])];
+  const P = (p) => { const [x, y] = [p[0] - c[0], p[1] - c[1]]; return [r3(c[0] + x * k + y * s), r3(c[1] + x * s - y * k), ...(p.length > 2 ? [p[2]] : [])]; };
+  const turn = (d) => ((2 * deg - d) % 360 + 360) % 360, sh = sp.shape || "extrude", seg = Math.max(6, Math.min(96, sp.segments || 32));
+  const upright = sh === "sweep" && ((sp.path.length > 2 && sp.path.some((p) => (p[2] || 0) !== (sp.path[0][2] || 0))) || sp.path.some((p, i) => i && Math.hypot(p[0] - sp.path[i - 1][0], p[1] - sp.path[i - 1][1]) < 0.35 * Math.abs((p[2] || 0) - (sp.path[i - 1][2] || 0))));
+  const over = (f) => [f[0], ...f.slice(1).reverse()]; // same first corner, so that a face that is not flat is split the same way
+  if (upright || sh === "loft" || (sh === "extrude" && sp.twist_deg) || (sh === "revolve" && seg <= 12 && Math.abs(((2 * deg * seg) / 360) % 1) > 1e-6)) { const m = specSolid(sp); return { shape: "mesh", verts: m.verts.map(P), faces: m.faces.map(over) }; }
+  const o = { ...sp };
+  if (sh === "box") { o.shape = "extrude"; o.outline = [[o.min[0], o.min[1]], [o.max[0], o.min[1]], [o.max[0], o.max[1]], [o.min[0], o.max[1]]].map(P); o.base = o.min[2]; o.height = o.max[2] - o.min[2]; delete o.min; delete o.max; }
+  else if (o.outline) o.outline = o.outline.map(P);
+  if (o.holes) o.holes = o.holes.map((h) => h.map(P)); if (o.center) o.center = P(o.center); if (o.at) o.at = P(o.at); if (o.verts) o.verts = o.verts.map(P); if (o.faces) o.faces = o.faces.map(over);
+  if (o.path) { o.path = o.path.map(P); o.profile = o.profile.map(([u, v]) => [-u, v]).reverse(); }
+  if (o.segs) o.segs = o.segs.map((g) => g.map(P)); if (o.normal) o.normal = V(o.normal);
+  if (o.pivot) o.pivot = P(o.pivot); if (o.top_shift) o.top_shift = V(o.top_shift); if (o.dir_deg != null || sh === "opening") o.dir_deg = turn(o.dir_deg || 0); if (o.lean_deg) o.lean_dir_deg = turn(o.lean_dir_deg || 0);
+  if (o.a) o.a = mirrorSpec(o.a, c, deg); if (o.tools) o.tools = o.tools.map((t) => mirrorSpec(t, c, deg)); if (o.parts) o.parts = o.parts.map((t) => mirrorSpec(t, c, deg));
+  return o;
+}
+
 export const MASS_CLASSES = ["IfcBuildingElementProxy", "IfcColumn", "IfcBeam", "IfcMember", "IfcSlab", "IfcRoof", "IfcWall", "IfcPlate", "IfcFooting", "IfcCovering", "IfcRailing", "IfcStair", "IfcRamp", "IfcCurtainWall", "IfcGeographicElement", "IfcFurniture", "IfcPipeSegment", "IfcDuctSegment", "IfcCableCarrierSegment", "IfcPump", "IfcFan", "IfcChiller", "IfcCoolingTower", "IfcUnitaryEquipment", "IfcElectricGenerator", "IfcTransformer", "IfcElectricDistributionBoard", "IfcElectricFlowStorageDevice", "IfcTank", "IfcHeatExchanger", "IfcSwitchingDevice", "IfcValve", "IfcDoor"];

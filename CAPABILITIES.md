@@ -1,6 +1,6 @@
 # BIMja capability stack
 
-Everything BIMja can do is a **command**: 226 of them, each with typed arguments, typed refusals and an attributed, undoable log entry. The browser app is one way to run them. They also run without it:
+Everything BIMja can do is a **command**: 261 of them, each with typed arguments, typed refusals and an attributed, undoable log entry. The browser app is one way to run them. They also run without it:
 
 | How | Use it for | Start with |
 |---|---|---|
@@ -8,7 +8,7 @@ Everything BIMja can do is a **command**: 226 of them, each with typed arguments
 | **MCP server** | Any AI agent (Claude, Codex, Copilot, Cursor) driving BIMja | `node mcp/bimja-mcp.mjs --headless --apply` (or `--open` to watch and approve in the app) |
 | **Browser** | Working visually; approving agents' proposals | https://2026bimjaairevouluton.github.io/BIMja-platform/ or `npm run dev`; in the console, `await bimja.run("describe")` |
 
-The 190 commands that do not need the 3D view work in all three. The other 36 (camera, render preview, live sensors and so on) need the browser.
+The 220 commands that do not need the 3D view work in all three. The other 41 (camera, render preview, live sensors and so on) need the browser.
 
 This file maps each capability to a runnable example. All the examples are tested on every pull request (`tests/capabilities.mjs`).
 
@@ -50,6 +50,7 @@ The figures below come from the sample house. They are illustrative and not engi
 | Information management | `10-information-management.json` | `im_setup`, `im_naming`, `im_audit` | ISO 19650 standard, naming fix, audit with prioritised gaps |
 | Analytics (Power BI) | `11-analytics.json` | `analytics_export` | Zip of 13 star-schema CSV tables and a README of the relationships |
 | Place and sun | `12-place-and-sun.json` | `geolocate`, `sun`, `solar_study` | Project CRS (UTM 40N for Dubai), sun position, hourly solar study |
+| Survey control, mirror, 4D in IFC | `18-control-mirror-4d-ifc.json` | `control_check`, `mirror`, `auto_sequence`, `export_ifc {schedule: true}` | Every control point with its difference in E, N and H, and the one that is wrong by name; IFC4 with IfcWorkSchedule, IfcTask, links and the elements of each task |
 | Wind tunnel | `17-wind-tunnel.json` | `wind_study` | Simulated wall pressures, base shear, storey and cladding loads beside IS 875 (Part 3): 2015 |
 | 4D logistics | `13-logistics.json` | `logistics_import`, `logistics_validate`, `logistics_state`, `logistics_export` | Equipment, routes, zones and material ledger screened; baked JSON for Blender or Unity |
 | Agent team | `14-agent-team.json` | `team_assemble`, `team`, `responsibility_matrix`, `delivery_status` | Role agents for the project type, RACI, delivery status |
@@ -64,6 +65,7 @@ These capabilities have commands but no runnable example here, because they need
 | P6 and MS Project schedules | `schedule_import` | `tests/time.mjs`, `tests/calendars.mjs` |
 | Sheets on the model, PDF alignment | `sheet_transform`, `sheet_locate`, `sheet_import`, `sheet_align` | `tests/sheets.mjs` |
 | Revit | `revit_*` (17 commands) through the BIMja Bridge add-in | `revit/README.md`, `tests/revit.mjs` |
+| The chat looks Revit up | the plugin's scripts, no platform command: API names of Revit 2025 to 2027, facts with sources, a check and a picture of a task before Revit opens | `docs/AGENT-CONTROL.md`, `tests/agent/api-lookup.mjs`, `tests/agent/knowledge.mjs`, `tests/agent/drawn.mjs` |
 | Revit handover | `revit_handover_*` (6 commands): approve, plan, handover file, receipt; the pyRevit buttons on the BIMja tab in Revit run it | `revit/pyrevit/README.md`, `tests/revit-handover.mjs` |
 | Project standards in Revit | pyRevit buttons on the BIMja tab in Revit, no platform command: save, load, check, fix and record a project standard; a script for IMAGINiT Clarity | `revit/pyrevit/STANDARDS.md`, `tests/revit-standards.mjs` |
 | Rendering and 4D video | `render_profile`, `material_assign`, `camera_path`, `render_4d`, `render_manifest` | `docs/RENDERING.md`, `tests/render.mjs` |

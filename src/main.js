@@ -257,6 +257,7 @@ bus.register("check_handover", (a) => {
 const exportAuthored = bus.handlers.get("export_ifc").run; // the core command: one named model, one discipline or everything
 bus.register("export_ifc", (a) => {
   if (Object.keys(bus.model.data.elements).length || !state.model) return exportAuthored(a);
+  if (a?.schedule) throw Object.assign(new Error("the programme goes into the IFC of a model made in BIMja; the opened IFC file is saved again as it is"), { code: "bad_arg" });
   return new TextDecoder().decode(state.api.SaveModel(state.model.modelID)); // re-save the open IFC unchanged
 }, { kind: "read" });
 bus.register("export_gltf", async () => {
@@ -340,6 +341,7 @@ $("#planLevel").onchange = (e) => plan.setLevel(e.target.value);
 const setPlan = (on) => { plan.show(on); $("#viewMode").textContent = on ? "Back to 3D" : "Draw in plan"; $("#tools").hidden = on; if (on) $("#welcome").hidden = true; else refreshAuthored(); };
 $("#viewMode").onclick = () => setPlan(!plan.on);
 $("#exportIfc").onclick = async () => { const r = await run("export_ifc", {}); if (r.ok) download(`${(bus.model.data.name || "bimja").replace(/[^\w.-]+/g, "_")}.ifc`, r.data, "application/x-step"); };
+$("#ifc4d").onclick = async () => { const r = await run("export_ifc", { schedule: true }); if (r.ok) download(`${(bus.model.data.name || "bimja").replace(/[^\w.-]+/g, "_")}-4D.ifc`, r.data, "application/x-step"); else toast(r.refusals[0].message); };
 $("#exportGlb").onclick = async () => { const r = await run("export_gltf", {}); if (r.ok) { const bin = Uint8Array.from(atob(r.data.base64), (c) => c.charCodeAt(0)); downloadBlob("bimja.glb", new Blob([bin], { type: "model/gltf-binary" })); } };
 $("#exportFbx").onclick = async () => { const r = await run("export_fbx", {}); if (!r.ok) return toast(r.refusals[0].message); downloadBlob(`${(bus.model.data.name || "bimja").replace(/[^\w.-]+/g, "_")}.fbx`, new Blob([Uint8Array.from(atob(r.data.base64), (c) => c.charCodeAt(0))])); };
 $("#checkAuthored").onclick = async () => { await run("check_handover", {}); document.querySelector('button[data-tab="check"]').click(); };

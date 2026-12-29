@@ -2,7 +2,7 @@
 // free-form solids (mass: extrude with taper/shift/twist/lean; revolve: domes, minarets, columns).
 // Every change is a JSON command, so people (UI) and agents (window.bimja / MCP) drive the same code.
 // Units: millimetres in plan and height. Commands refuse invalid input and change nothing.
-import { solidOf, specSolid, transformSpec, MASS_CLASSES } from "./solids.js";
+import { solidOf, specSolid, transformSpec, mirrorSpec, MASS_CLASSES } from "./solids.js";
 import { PROFILE_NAMES, mouldingProfile, chhajjaProfile, bracketProfile, patternSegments, panelToWorld } from "./ornament.js";
 import { add, dist, mul, norm, perp, sub, near, polygonArea, polygonPerimeter, pointInPolygon, projectToSegment, planarFaces } from "./geom.js";
 
@@ -474,11 +474,12 @@ def("pitched_roof", "Add a pitched roof over the walls or a boundary: {shape?: g
     for (const [s0, s1] of [[a0 - gt / 2, a0 + gt / 2], [a1 - gt / 2, a1 + gt / 2]]) gables.push(massCommon(m, { level, base: c.base ?? 0, ifc_class: "IfcWall", material: "Brick", discipline: "A", type_name: `Gable wall ${gt}`, name: "Gable wall" }, { kind: "mass", shape: "sweep", profile: tri, path: [world(s0, cb, 0), world(s1, cb, 0)] }).id); }
   return { id: roof.id, shape, pitch_deg: p, rise_m: +(rise / 1000).toFixed(3), plan_m: [+(L / 1000).toFixed(3), +(W / 1000).toFixed(3)], volume_m3: roof.volume_m3, gables };
 });
-// ---------- copy and rotate ----------
+// ---------- copy, rotate and mirror ----------
+const IN_PLACE = Symbol("copy in place"); // mirror copies first, then turns the copies over
 const PREFIX = { wall: "W", floor: "F", roof: "R", room: "S", mass: "M", door: "D", window: "N" };
 def("copy", "Copy elements: {ids:[...], by:[dx,dy] mm, count?: 1 (copies, each a further step of by), dz?: mm (solids only), to_level?: id (put the copies on another level)}. A wall takes its doors and windows; returns the new ids", (m, c) => {
   const d = pt(c.by ?? [0, 0], "by"); const n = Math.round(num(c.count ?? 1, "count", { min: 1, max: 500 })); const dz = num(c.dz ?? 0, "dz"); const toLevel = c.to_level != null ? m.level(c.to_level).id : null;
-  if (!d[0] && !d[1] && !dz && !toLevel) fail("give by:[dx,dy], dz or to_level: the copy would sit on the original");
+  if (!d[0] && !d[1] && !dz && !toLevel && !c[IN_PLACE]) fail("give by:[dx,dy], dz or to_level: the copy would sit on the original");
   const ids = c.ids || (c.id ? [c.id] : []); if (!ids.length) fail("give ids: the elements to copy"); const out = [];
   for (const id of ids) { const e = m.el(id); if (e.host) fail(`${id} is a ${e.kind}: copy its wall, or add a ${e.kind}`);
     for (let i = 1; i <= n; i++) { const by = [d[0] * i, d[1] * i]; const nid = m.newId(PREFIX[e.kind] || "M"); const x = clone(e); x.id = nid; if (toLevel) x.level = toLevel;
@@ -504,6 +505,20 @@ def("rotate", "Rotate elements in plan: {ids:[...], angle_deg (anticlockwise), c
     else fail(`${e.id} (${e.kind}) cannot be rotated`);
   }
   return { rotated: ids, center: ctr };
+});
+def("mirror", "Mirror elements in plan: {ids:[...], line:[[x,y],[x,y]], copy?: true keeps the originals}. A wall takes its doors and windows", (m, c) => {
+  if (!Array.isArray(c.line) || c.line.length !== 2) fail("line must be [[x,y],[x,y]]"); const p = pt(c.line[0], "line[0]"), q = pt(c.line[1], "line[1]"); if (dist(p, q) < 1) fail("line needs two different points");
+  let ids = c.ids || (c.id ? [c.id] : []); if (!ids.length) fail("give ids: the elements to mirror"); ids = [...new Set(ids)];
+  for (const id of ids) { const e = m.el(id); if (e.host) fail(`${id} is a ${e.kind}: mirror its wall`); if (e.kind !== "wall" && e.kind !== "mass" && !e.boundary) fail(`${id} (${e.kind}) cannot be mirrored`); }
+  const made = c.copy ? C.copy.run(m, { ids, by: [0, 0], [IN_PLACE]: true }).ids : null; const work = made ? made.filter((id) => !m.el(id).host) : ids;
+  const deg = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI, over = (x) => mirrorSpec({ shape: "mesh", verts: [[x[0], x[1], 0]], faces: [] }, p, deg).verts[0].slice(0, 2); let families = 0;
+  for (const id of work) { const e = m.el(id);
+    if (e.kind === "wall") { const L = dist(e.a, e.b); [e.a, e.b] = [over(e.b), over(e.a)]; // turned end for end, so that the left side of the wall stays its left side
+      for (const h of m.hosted(id)) { h.offset = L - h.offset; if (h.kind === "door") h.hinge = h.hinge === "end" ? "start" : "end"; } }
+    else if (e.boundary) { e.boundary = e.boundary.map(over).reverse(); if (e.at) e.at = over(e.at); }
+    else { const g = mirrorSpec(geomOf(e), p, deg); for (const k of GEOM_KEYS) delete e[k]; Object.assign(e, g); if (e.family) { e.rot = ((2 * deg - (e.rot || 0)) % 360 + 360) % 360; if (e.mirrored) delete e.mirrored; else e.mirrored = true; families++; } }
+  }
+  return { ids: made || ids, copied: !!c.copy, ...(families ? { families, note: "Revit places a mirrored family turned, not mirrored" } : {}) };
 });
 def("delete", "Delete elements: {ids:[...]} (a wall takes its doors and windows)", (m, c) => {
   const ids = c.ids || [c.id]; const gone = [];

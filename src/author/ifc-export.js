@@ -20,7 +20,7 @@ const f = (x) => { const v = Math.round(x * 1e6) / 1e6; return Number.isInteger(
 const fx = (x) => { const v = +(+x).toPrecision(15); return Number.isInteger(v) ? `${v}.` : String(v); }; // full precision for georeferencing
 
 export function exportIFC(model, opts = {}) { return model.indexed(() => writeIFC(model, opts)); }
-function writeIFC(model, { projectName, geo, site, neutral = false, buildingName, seed, coordinates = "local" }) {
+function writeIFC(model, { projectName, geo, site, neutral = false, buildingName, seed, coordinates = "local", time = null, writeSchedule = null }) {
   const L = []; let n = 0; const add = (s) => { L.push(`#${++n}=${s};`); return `#${n}`; };
   const pid = model.data.name || "BIMja project"; const own = neutral ? "Element" : "BIMja";
   // models of one federation share the site and the levels by name, but every file has its own ids for them; elements keep theirs
@@ -205,6 +205,10 @@ function writeIFC(model, { projectName, geo, site, neutral = false, buildingName
     const eq = add(`IFCELEMENTQUANTITY(${g(`qto/${i}/${q.owner}`)},$,${str(q.name)},$,$,(${qs.join(",")}))`);
     add(`IFCRELDEFINESBYPROPERTIES(${g(`defqto/${i}/${q.owner}`)},$,$,$,(${q.owner}),${eq})`);
   });
+  if (time && writeSchedule) { // the 4D programme, on the elements that are in this file
+    const at = {}; L.forEach((l, i) => { const q = l.match(/^#\d+=IFC\w+\('([\w$]{22})'/); if (q) at[q[1]] = `#${i + 1}`; });
+    writeSchedule({ time, add, g, str, f, project, product: (id) => at[ifcGuid(`${pid}/el/${id}`)] || null });
+  }
   const header = ["ISO-10303-21;", "HEADER;", "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
     `FILE_NAME(${str(`${projectName || pid}.ifc`)},'1970-01-01T00:00:00',(''),(${neutral ? "''" : "'BIMja'"}),${neutral ? "'','',''" : "'BIMja','BIMja 0.4',''"});`, "FILE_SCHEMA(('IFC4'));", "ENDSEC;", "DATA;"];
   return [...header, ...L, "ENDSEC;", "END-ISO-10303-21;", ""].join("\n");

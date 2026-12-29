@@ -24,8 +24,11 @@ Each delivery phase has a lead agent: Planner, Surveyor, Architect, Coordinator,
 
 ## Highlights
 
+- **Chats that look Revit up.** The bimjaagent plugin holds the public names of the Revit API for 2025, 2026 and 2027 and sourced facts on Revit, pyRevit and Dynamo. It checks a task before Revit opens, and **Try and take back** runs the whole task in Revit and undoes it. Not yet run in a real Revit: try it on a copy ([status](docs/STATUS.md)).
+- **Check the position against the survey.** `control_check` compares the model with surveyed control points in E, N and H, and tells a model that has to be moved from a single point that is wrong.
+- **4D inside the IFC.** **Export IFC with schedule** writes the programme into the model file: tasks, WBS, dates, links and the elements of each task.
 - **Model more of the building.** Structural columns and beams, straight stairs, and gable or mono-pitch roofs with the gable ends filled in. Draw columns, beams and stairs directly in the plan, or call `column`, `beam`, `stair` and `pitched_roof`. They export as `IfcColumn`, `IfcBeam`, `IfcStair` and `IfcRoof`, and appear in drawings, clash checks and quantities like every other element.
-- **Edit faster.** `copy` (once, in a row, or to another level; a wall takes its doors and windows) and `rotate`.
+- **Edit faster.** `copy` (once, in a row, or to another level; a wall takes its doors and windows), `rotate` and `mirror` (in place or as a mirrored copy).
 - **Document the structure.** Column, beam and stair schedules beside the wall, door, window and room schedules, each with a CSV download.
 - **Present the model.** The **Present** button opens a storyboard: save views as scenes with a title and speaker note (the section cut and x-ray are kept), reorder them, then play them full screen with the camera gliding from scene to scene. Scenes are saved with the project, and agents can write them with `scene`.
 - **A clearer workspace.** The BIMja logo and a new start screen, tools grouped as icon tiles, panel sections that fold away, standard views (3D, Top, Front, Side), an Edges view that reads like a drawing, and a keyboard shortcut list (press `?`).

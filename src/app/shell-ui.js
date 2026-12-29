@@ -29,6 +29,7 @@ const ICONS = {
   jali: "M4 4h16v16H4zM4 12l8-8 8 8-8 8z",
   inlay: "M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z",
   copy: "M8 8h12v12H8zM4 16V4h12",
+  mirror: "M12 3v18M9 7L3 17h6zM15 7l6 10h-6z",
   rotate: "M20 12a8 8 0 11-3-6.200M20 4v5h-5",
   array: "M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4z",
   family: "M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500",
@@ -71,8 +72,8 @@ export function installShellUI({ bus, viewer, run, toast, download, plan, state,
     else if ((e.key === "f" || e.key === "F") && !plan.on && !viewer.walk && !stage.on) run("camera", {});
   });
 
-  // ---------- copy / rotate start from the selection ----------
-  for (const [btn, extra] of [["#toolCopy", { by: [0, 3000] }], ["#toolRotate", { angle_deg: 90 }]]) $(btn).addEventListener("click", () => {
+  // ---------- copy / rotate / mirror start from the selection ----------
+  for (const [btn, extra] of [["#toolCopy", { by: [0, 3000] }], ["#toolRotate", { angle_deg: 90 }], ["#toolMirror", { line: [[0, 0], [0, 1000]], copy: true }]]) $(btn).addEventListener("click", () => {
     const id = window.__bimjaSelectedAuthored; if (id) setTimeout(() => ($("#palArgs").value = JSON.stringify({ ids: [id], ...extra }, null, 2)), 0); else toast("Tip: select an element first and its id is filled in"); });
 
   // ---------- start screen ----------

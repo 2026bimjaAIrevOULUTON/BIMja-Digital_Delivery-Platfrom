@@ -101,7 +101,7 @@ the desktop or a full path, and every export (IFC, FBX, PDF set, DXF, COBie, pro
 nothing overwritten. The bytes go between the PC and the BIMja window only. Pictures of the model are also shown to the chat.
 A network address (`\\server\...`) is refused. Files up to 380 MB; a bigger one is opened with Import.
 
-**What the chat can do in BIMja.** All 259 commands of the app, across the seven phases. Four are kept for the person on
+**What the chat can do in BIMja.** All 261 commands of the app, across the seven phases. Four are kept for the person on
 purpose: applying a waiting proposal, rejecting one, pausing agents, and approving the model for Revit. Commands for Revit
 need Revit open with the BIMja Bridge; path-traced pictures need the render worker; live maps, weather and OpenStreetMap
 need the internet.
@@ -359,7 +359,7 @@ The rendering app is not part of it.
 - **The installer on Windows** (`tests/agent/installer.ps1`): a PC with none of the three programs, an update from 1.5.0, the
   icons, an update while BIMja is open, uninstalling. Without a server: the plugin is there once and carries no server, a later run
   replaces an older one in OpenAI's program, managed settings are respected, and the live view follows a chat's work.
-- **Files and every command** (`tests/files.mjs` and by hand in a browser): each of the 259 commands was called through the server;
+- **Files and every command** (`tests/files.mjs` and by hand in a browser): each of the 259 commands of that version was called through the server;
   IFC, project, DXF, PDF, point cloud, survey, MS Project and GeoJSON files were opened by name, and exports were saved and opened again.
   The site tools were found and called through `document.modelContext` in Chromium 158: walls were drawn and an IFC was downloaded. Not run: OpenAI's own upload of the plugin, and its built-in browser.
 - **Without the internet**: with the network of the test machine switched off, the packed app was opened from its icon and

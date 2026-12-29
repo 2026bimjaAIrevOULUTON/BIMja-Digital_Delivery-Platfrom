@@ -1,7 +1,7 @@
 // M6 gates: imported task counts match IfcOpenShell's ifc4d readers; the timeline gives identical frames on repeat
 // (and after a log replay); bad input returns an error object, never a crash.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { Bus } from "../src/core/bus.js";
 import { installCore } from "../src/core/handlers.js";
@@ -56,6 +56,15 @@ const auto = b2.execute({ name: "auto_sequence", args: { start: "2026-01-05" }, 
 const frames = b2.execute({ name: "animate", args: { step_days: 5 }, actor: "human" }).data.frames;
 const last = frames[frames.length - 1]; assert.equal(last.counts.hidden + last.counts.active, 0);
 assert.ok(b2.extra.time.links.length >= 3, "auto sequence chains activities");
+// the programme in the IFC file: every task, link and linked element, counted; IfcOpenShell reads the file back (npm run validate-ifc)
+{ const plain = b2.execute({ name: "export_ifc", args: {}, actor: "human" }).data; assert.ok(!/IFCTASK/.test(plain), "only when asked for");
+  assert.ok(b2.execute({ name: "activity", args: { id: "TMP", name: "Scaffold", type: "temporary", start: "2026-01-06", finish: "2026-01-20", after: Object.keys(b2.extra.time.activities)[0], lag_hours: 48 }, actor: "human" }).ok);
+  const ex4 = async (b) => { const r = b.execute({ name: "export_ifc", args: { schedule: true }, actor: "human" }); return { ...r, data: await r.data }; }; const r = await ex4(b2); assert.ok(r.ok, JSON.stringify(r.refusals)); const t = b2.extra.time, n = (re) => (r.data.match(re) || []).length, acts = Object.values(t.activities), linked = new Set(acts.flatMap((a) => a.elements));
+  assert.equal(n(/=IFCTASKTIME\(/g), acts.length); assert.equal(n(/=IFCRELSEQUENCE\(/g), t.links.length); assert.equal(n(/=IFCWORKSCHEDULE\(/g), 1); assert.equal(n(/=IFCRELASSIGNSTOPRODUCT\(/g), linked.size, "each linked element points at its tasks"); assert.ok(r.data.includes("IFCDURATION('PT48H')"));
+  const ids = [...r.data.matchAll(/^#\d+=IFC\w+\('([\w$]{22})'/gm)].map((x) => x[1]); assert.equal(new Set(ids).size, ids.length, "GlobalIds are unique"); assert.equal(r.data, (await ex4(b2)).data, "the same file on repeat");
+  const wbs = (await ex4(bus)).data; assert.equal((wbs.match(/=IFCTASKTIME\(/g) || []).length, Object.keys(bus.extra.time.activities).length); assert.ok(/=IFCRELNESTS\(/.test(wbs), "the WBS of the imported programme is kept");
+  mkdirSync("dist-test", { recursive: true }); writeFileSync("dist-test/sample-house-4d.ifc", wbs); writeFileSync("dist-test/auto-sequence-4d.ifc", r.data);
+  assert.equal(make().execute({ name: "export_ifc", args: { schedule: true }, actor: "human" }).refusals[0].code, "bad_arg", "no schedule, no silent empty one"); }
 // agents propose by default; undo removes the schedule
 const b3 = make(); const p = b3.execute({ name: "activity", args: { name: "Agent task", start: "2026-01-01", duration_days: 3 }, actor: "agent:t" });
 assert.ok(p.proposal && !b3.extra.time?.activities?.A01, "agent activity is a proposal");

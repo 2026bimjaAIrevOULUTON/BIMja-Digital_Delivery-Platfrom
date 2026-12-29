@@ -1,0 +1,135 @@
+{
+ "about": "Check the building's position against four surveyed control points at grid crossings (one was typed a metre wrong, and is named), build a mirrored garage, and export the model with its 4D programme in one IFC4 file.",
+ "commands": [
+  {
+   "name": "geolocate",
+   "args": {
+    "lat": 25.2,
+    "lon": 55.27,
+    "height_m": 5
+   }
+  },
+  {
+   "name": "grid",
+   "args": {
+    "name": "1",
+    "start": [
+     0,
+     -2000
+    ],
+    "end": [
+     0,
+     10000
+    ]
+   }
+  },
+  {
+   "name": "grid",
+   "args": {
+    "name": "2",
+    "start": [
+     10000,
+     -2000
+    ],
+    "end": [
+     10000,
+     10000
+    ]
+   }
+  },
+  {
+   "name": "grid",
+   "args": {
+    "name": "A",
+    "start": [
+     -2000,
+     0
+    ],
+    "end": [
+     12000,
+     0
+    ]
+   }
+  },
+  {
+   "name": "grid",
+   "args": {
+    "name": "B",
+    "start": [
+     -2000,
+     8000
+    ],
+    "end": [
+     12000,
+     8000
+    ]
+   }
+  },
+  {
+   "name": "control_check",
+   "args": {
+    "csv": "name,E,N,H,model\nCP1,325692.858,2788214.437,5.002,1/A\nCP2,325702.847,2788214.313,5.001,2/A\nCP3,325702.959,2788222.316,4.998,2/B\nCP4,325693.957,2788222.439,5.000,1/B",
+    "tolerance_mm": 25
+   }
+  },
+  {
+   "name": "script",
+   "args": {
+    "commands": [
+     {
+      "name": "wall",
+      "as": "w",
+      "args": {
+       "start": [
+        14000,
+        0
+       ],
+       "end": [
+        18000,
+        0
+       ]
+      }
+     },
+     {
+      "name": "door",
+      "args": {
+       "wall": "$w",
+       "offset": 1200
+      }
+     },
+     {
+      "name": "mirror",
+      "args": {
+       "ids": [
+        "$w"
+       ],
+       "line": [
+        [
+         14000,
+         0
+        ],
+        [
+         14000,
+         1000
+        ]
+       ],
+       "copy": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "auto_sequence",
+   "args": {
+    "start": "2026-01-05"
+   }
+  },
+  {
+   "name": "export_ifc",
+   "args": {
+    "schedule": true
+   }
+  }
+ ]
+}

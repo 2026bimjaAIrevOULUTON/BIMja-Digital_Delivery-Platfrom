@@ -140,6 +140,10 @@ jobs:
           (cd plugin && [ -f mcp.json ] && [ -f tools/node/node.exe ] && zip -qr ../BIMja-chatgpt-plugin.zip .); [ "$(stat -c %s BIMja-chatgpt-plugin.zip)" -lt 100000000 ] # OpenAI takes up to 100 MB
           cp chat/bimjaagent.zip BIMja-inside-chatgpt.zip; unzip -l BIMja-inside-chatgpt.zip | grep -q skills/bimja-app/scripts/bimja.mjs; ! unzip -l BIMja-inside-chatgpt.zip | grep -qi mcp.json
           cat > notes.md <<END
+          **New in this version: for Revit, the chat looks things up instead of guessing.** The plugin holds the public Revit API of 2025, 2026 and 2027 and 725 facts on Revit, pyRevit and Dynamo with their sources. It checks a task and draws a title block before Revit opens, and "Try and take back" in Revit runs a whole task and undoes it. The app checks a model against surveyed control points, mirrors elements, and writes the 4D programme into the IFC file.
+
+          **This version has not run in a real Revit, AutoCAD or Navisworks, or in the ChatGPT app.** Try it on a copy of a model, with "Try and take back" first.
+
           **BIMja-windows.zip** is everything in one package: the BIMja app for this PC, which works without the internet; the BIMja tab for Navisworks, Revit (with Project Standards and Revit handover, which need pyRevit) and AutoCAD; and the plugin bimjaagent for ChatGPT's desktop app. The installer puts the one without a server into the app, and each later run replaces it; the one with a local server, which also works directly in the BIMja window and in the three programs, is a question that you can answer with no. BIMja runs no agent and asks no AI of its own.
 
           Close Navisworks, Revit, AutoCAD and ChatGPT, extract the zip and run INSTALL-BIMJA.cmd. START-HERE.md in it has the first steps. It also brings earlier versions up to date: there is one BIMja in the chat afterwards.
@@ -150,7 +154,7 @@ jobs:
 
           Checked by machine, on Windows also with OpenAI's own Codex program; not yet proven in the ChatGPT desktop app itself and inside the real Autodesk programs. Try it on a copy of a model. What is new: docs/STATUS.md.
 
-          The zips hold Node.js, and the first also OpenAI's tunnel-client, with their licences, checked against their publishers' lists. No key is in them. Not made or endorsed by Autodesk, pyRevit or OpenAI.
+          The zips that hold programs hold Node.js, and the first also OpenAI's tunnel-client and Microsoft's C# compiler, with their licences, checked against their publishers' lists. No key is in them. Not made or endorsed by Autodesk, pyRevit or OpenAI.
 
           SHA-256: BIMja-windows.zip $(sha256sum BIMja-windows.zip | cut -d' ' -f1), BIMja-chatgpt-plugin.zip $(sha256sum BIMja-chatgpt-plugin.zip | cut -d' ' -f1), BIMja-inside-chatgpt.zip $(sha256sum BIMja-inside-chatgpt.zip | cut -d' ' -f1)
           END

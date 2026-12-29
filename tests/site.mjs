@@ -8,7 +8,7 @@ import { installCore } from "../src/core/handlers.js";
 import { SAMPLE_HOUSE } from "./fixtures/house.js";
 import { parseSurvey, parseLAS, parsePLY } from "../src/site/survey.js";
 import { buildTIN, heightGrid, grade } from "../src/site/terrain.js";
-import { terrariumZ } from "../src/app/site-ui.js";
+import { terrariumZ } from "../src/app/terrain-tiles.js";
 
 mkdirSync("dist-test", { recursive: true });
 const mk = () => { const b = installCore(new Bus()); return { b, run: (n, a, actor = "human") => b.execute({ name: n, args: a, actor }) }; };
