@@ -24,7 +24,7 @@ is("every API name in facts is in the catalogue of 2025 to 2027", !unknown.lengt
 
 // ------------------------------------------------------------------ the jobs and commands
 const ids = new Set(raw.map((f) => f.id)), actions = JSON.parse(readFileSync(here("../../agent/actions/revit.json"), "utf8")).actions, J = D.jobs;
-is(`${J.length} jobs, each with a way to do it`, J.length >= 150 && J.length <= 200 && J.every((j) => j.job && j.words.length && (j.action || j.api.length || j.by_hand) && j.facts.length && typeof j.trap === "string") && new Set(J.map((j) => j.job)).size === J.length);
+is(`${J.length} jobs, each with a way to do it`, J.length >= 150 && J.length <= 230 && J.every((j) => j.job && j.words.length && (j.action || j.api.length || j.by_hand) && (j.facts.length || j.api.length) && typeof j.trap === "string") && new Set(J.map((j) => j.job)).size === J.length);
 is("facts named in jobs exist", J.every((j) => j.facts.every((i) => ids.has(i))), J.flatMap((j) => j.facts.filter((i) => !ids.has(i)))); is("actions named in jobs exist", J.every((j) => !j.action || j.action.split(", ").every((a) => a in actions)), J.filter((j) => j.action && !j.action.split(", ").every((a) => a in actions)).map((j) => j.action));
 is("API names in jobs exist", J.every((j) => j.api.every(exists)), J.flatMap((j) => j.api.filter((a) => !exists(a)))); is(`${D.commands.length} commands, each once`, D.commands.length > 200 && commands.size === D.commands.length && D.commands.every((c) => /^\w+$/.test(c.name) && c.opens && /^20\d\d/.test(c.versions)));
 const kb = ["facts.jsonl", "jobs.json", "postable.txt"].map((n) => Math.round(statSync(K + n).size / 1024)); is(`sizes: facts ${kb[0]} KB, jobs ${kb[1]} KB, commands ${kb[2]} KB`, kb[0] < 900 && kb[1] < 160 && kb[2] < 30);

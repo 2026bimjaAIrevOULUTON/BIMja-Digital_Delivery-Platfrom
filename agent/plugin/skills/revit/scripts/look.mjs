@@ -28,7 +28,7 @@ const JOINED = { __proto__: null, titleblock: "title block", titleblocks: "title
 /** Light stemming: plurals, -ing, -ed. */
 export const stem = (w) => { if (w.length < 4 || /\d/.test(w)) return w; let s = w; if (/ies$/.test(s) && s.length > 4) s = s.slice(0, -3) + "y"; else if (/(ss|us|is)$/.test(s)) return s; else if (/(ches|shes|xes|sses)$/.test(s)) s = s.slice(0, -2); else if (/s$/.test(s)) s = s.slice(0, -1); if (/ing$/.test(s) && s.length > 6) s = s.slice(0, -3); else if (/ed$/.test(s) && s.length > 5) s = s.slice(0, -2); if (/([bdfgmnprt])\1$/.test(s) && s.length > 4) s = s.slice(0, -1); return s.length > 4 && /e$/.test(s) ? s.slice(0, -1) : s; };
 // two words that together name one thing, so that a question about one is not answered with the other
-const COMPOUND = /\b(point|beam|model|divided|wall|slab|roof) (cloud|system|text|surface|sweep|edge|monitor)s?\b/gi, glue = (t) => String(t ?? "").normalize("NFKC").replace(COMPOUND, (_, a, b) => `${a.toLowerCase()}${b.toLowerCase()}`);
+const COMPOUND = /\b(?:(point|beam|model|divided|wall|slab|roof) (cloud|system|text|surface|sweep|edge|monitor)|(panel) (schedule))s?\b/gi, glue = (t) => String(t ?? "").normalize("NFKC").replace(COMPOUND, (_, a, b, c, d) => `${a ?? c}${b ?? d}`.toLowerCase());
 const HUMP = /[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g;
 /** The words of a text: names in camelCase or with underscores as a whole and in parts. `names` collects the whole ones. */
 export function words(text, names) {

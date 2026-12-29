@@ -20,6 +20,7 @@
     <Compile Include="../../agent/script/host/ScriptHost.cs" LinkBase="host" />
     <Compile Include="../../agent/core/*.cs" LinkBase="core" />
     <EmbeddedResource Include="../../agent/actions/revit.json" LogicalName="actions.revit.json" />
+    <EmbeddedResource Include="../../agent/plugin/skills/revit/knowledge/ready-scripts.txt" LogicalName="ready-scripts.txt" />
     <ProjectReference Include="fake/RevitAPI.csproj" />
     <!-- not a reference: the runner has to find and load it from its folder, as in Revit -->
     <ProjectReference Include="../../agent/script/BIMja.Script.csproj" ReferenceOutputAssembly="false" />

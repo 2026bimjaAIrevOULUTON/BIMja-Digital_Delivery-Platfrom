@@ -6,7 +6,7 @@
        -p:Stubs=true builds against the make-believe Navisworks in stubs/ instead, to check the code. That build is not usable. -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><PlatformTarget>x64</PlatformTarget>
-    <AssemblyName>BIMja.Agent.Navisworks</AssemblyName><RootNamespace>BIMja.Agent.Navisworks</RootNamespace><Version>1.9.0</Version>
+    <AssemblyName>BIMja.Agent.Navisworks</AssemblyName><RootNamespace>BIMja.Agent.Navisworks</RootNamespace><Version>1.10.0</Version>
     <Company>BIMja</Company><Product>BIMja for Navisworks</Product><Copyright>Copyright (c) 2026 Angad Tiwari (BIMja). All rights reserved.</Copyright>
     <BimjaDefines Condition="'$(BimjaDefines)' == ''">BIMJA_RIBBON;BIMJA_HIDE;BIMJA_COM</BimjaDefines><BimjaDefines Condition="'$(BimjaDefines)' == 'none'"></BimjaDefines>
     <DefineConstants>$(DefineConstants);$(BimjaDefines)</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems>

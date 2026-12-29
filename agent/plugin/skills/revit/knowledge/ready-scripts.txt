@@ -1,0 +1,670 @@
+# Ready C# scripts for code.run: jobs that no ready action does in one step. Each is compiled against the Revit API of 2025, 2026 and 2027 by tests/script.
+# None of them has run in a real Revit yet, so "Try and take back" comes first.
+# A script begins with "=== id". Then: job, words (to find it), one "input" line for each value (name = example in JSON | what it is), "mind", "reads: yes" when it only looks. The code follows "---".
+
+=== renumber-sheets
+job: Renumber a series of sheets in order, without the "number is in use" error
+words: sheet numbers, renumber sheets, renumber sheets without duplicate number error, sheet number already in use, new sheet numbering, duplicate sheet number, sheet series, sheet number badalna
+input: starts_with = "A" | only sheets whose number starts with this; "" takes all
+input: new_prefix = "A-" | what every new number starts with
+input: first = 101 | the first number
+mind: References to these sheets in text notes do not follow. A number that a sheet outside the series has stops the script.
+---
+var start = (string)inputs["starts_with"]; var prefix = (string)inputs["new_prefix"]; int first = Convert.ToInt32(inputs["first"]);
+var all = new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().ToList();
+var series = all.Where(s => !s.IsPlaceholder && s.SheetNumber.StartsWith(start)).OrderBy(s => s.SheetNumber, StringComparer.OrdinalIgnoreCase).ToList();
+if (series.Count == 0) throw new InvalidOperationException("No sheet number starts with \"" + start + "\".");
+var inSeries = series.Select(s => s.Id).ToHashSet(); var others = all.Where(s => !inSeries.Contains(s.Id)).Select(s => s.SheetNumber).ToHashSet();
+var made = series.Select((s, i) => prefix + (first + i)).ToList(); var taken = made.Where(others.Contains).ToList();
+if (taken.Count > 0) throw new InvalidOperationException("Other sheets have these numbers: " + string.Join(", ", taken));
+var was = series.Select(s => s.SheetNumber).ToList();
+// two rounds, so that a new number never meets an old one of the series
+for (int i = 0; i < series.Count; i++) series[i].SheetNumber = "~" + i + "~" + was[i];
+for (int i = 0; i < series.Count; i++) series[i].SheetNumber = made[i];
+return series.Select((s, i) => new { was = was[i], now = made[i], name = s.Name }).ToList();
+
+=== plans-for-levels
+job: Make a floor plan for every level that has none, with a view template
+words: plans for all levels, create floor plans, missing plans, plan views per level, every storey plan
+input: suffix = " - Plan" | added to the level's name
+input: template = "" | name of a view template; "" for none
+---
+var suffix = (string)inputs["suffix"]; var want = (string)inputs["template"]; View template = null;
+if (want != "")
+{
+    var templates = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => v.IsTemplate).ToList(); template = templates.FirstOrDefault(v => v.Name == want);
+    if (template == null) throw new InvalidOperationException("There is no view template \"" + want + "\". There are: " + string.Join(", ", templates.Select(v => v.Name).Take(30)));
+}
+var type = new FilteredElementCollector(doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().First(t => t.ViewFamily == ViewFamily.FloorPlan);
+var plans = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().ToList();
+var have = plans.Where(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null).Select(v => v.GenLevel.Id).ToHashSet(); var names = plans.Select(v => v.Name).ToHashSet();
+var made = new List<object>();
+foreach (var l in new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().OrderBy(l => l.Elevation).ToList())
+{
+    if (have.Contains(l.Id)) continue; var v = ViewPlan.Create(doc, type.Id, l.Id); var name = l.Name + suffix;
+    if (names.Add(name)) v.Name = name; else log("The name \"" + name + "\" is taken; Revit's own name was kept.");
+    if (template != null) { if (v.IsValidViewTemplate(template.Id)) v.ViewTemplateId = template.Id; else log("The template does not fit plans."); }
+    made.Add(new { id = v.Id.Value, name = v.Name });
+}
+return made;
+
+=== scope-box-to-views
+job: Give a scope box to views, so that all plans have the same frame
+words: scope box, assign scope box to views, same crop on all plans, crop all plans the same, volume of interest
+input: scope_box = "Zone A" | name of the scope box
+input: views_contain = "Plan" | only plans with this in the name; "" takes all plans
+mind: A view template that controls Scope Box locks it; those views are named in the result. Making the scope box itself is done by hand (View, Scope Box).
+---
+var want = (string)inputs["scope_box"]; var part = (string)inputs["views_contain"];
+var boxes = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_VolumeOfInterest).WhereElementIsNotElementType().ToList(); var box = boxes.FirstOrDefault(b => b.Name == want);
+if (box == null) throw new InvalidOperationException("There is no scope box \"" + want + "\". There are: " + string.Join(", ", boxes.Select(b => b.Name)));
+var done = new List<string>(); var locked = new List<string>();
+foreach (var v in new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && v.Name.Contains(part)).ToList())
+{
+    var p = v.get_Parameter(BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP);
+    if (p == null || p.IsReadOnly) locked.Add(v.Name); else { p.Set(box.Id); done.Add(v.Name); }
+}
+return new { done, locked };
+
+=== interior-elevations
+job: Make four interior elevations for each room of a level
+words: interior elevations, room elevations, elevation markers for rooms, internal elevation, wall elevations of rooms
+input: level = "Level 1" | rooms on this level
+input: room_contains = "" | only rooms with this in the name; "" takes all
+input: scale = 50 | view scale
+mind: Needs a floor plan of the level. Turned rooms get elevations along the axes of the project, not of the room.
+---
+var want = (string)inputs["level"]; var part = (string)inputs["room_contains"]; int scale = Convert.ToInt32(inputs["scale"]);
+var plan = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().FirstOrDefault(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null && v.GenLevel.Name == want);
+if (plan == null) throw new InvalidOperationException("There is no floor plan of level \"" + want + "\".");
+var types = new FilteredElementCollector(doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().Where(t => t.ViewFamily == ViewFamily.Elevation).ToList();
+var type = types.FirstOrDefault(t => t.Name.Contains("Interior")) ?? types.First(); log("Elevation type: " + type.Name);
+var names = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Select(v => v.Name).ToHashSet(); var made = new List<object>();
+foreach (var r in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Where(r => r.Area > 0 && r.LevelId == plan.GenLevel.Id && r.Name.Contains(part)).ToList())
+{
+    if (r.Location is not LocationPoint at) continue; var marker = ElevationMarker.CreateElevationMarker(doc, type.Id, at.Point, scale);
+    for (int i = 0; i < 4; i++)
+    {
+        var v = marker.CreateElevation(doc, plan.Id, i); var name = r.Number + " " + "ABCD"[i]; if (names.Add(name)) v.Name = name;
+        made.Add(new { id = v.Id.Value, room = r.Number, name = v.Name });
+    }
+}
+return made;
+
+=== views-find-replace
+job: Find and replace in the names of views and sheets
+words: rename views, find and replace view names, rename many views, view naming, change text in sheet names
+input: find = "Copy of " | the text to look for
+input: replace = "" | what comes in its place
+---
+var find = (string)inputs["find"]; var with = (string)inputs["replace"]; if (find == "") throw new InvalidOperationException("\"find\" is empty.");
+var done = new List<object>(); var left = new List<object>();
+foreach (var v in new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => v.Name.Contains(find)).ToList())
+{
+    var was = v.Name; var now = was.Replace(find, with).Trim();
+    try { v.Name = now; done.Add(new { was, now }); } catch (Autodesk.Revit.Exceptions.ArgumentException e) { left.Add(new { name = was, why = e.Message }); }
+}
+return new { done, left };
+
+=== views-not-on-sheets
+job: List the views that are on no sheet
+words: unplaced views, views not on sheets, unused views, clean up views
+reads: yes
+---
+var placed = new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>().Select(v => v.ViewId).ToHashSet();
+foreach (var s in new FilteredElementCollector(doc).OfClass(typeof(ScheduleSheetInstance)).Cast<ScheduleSheetInstance>()) placed.Add(s.ScheduleId);
+return new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate && v.CanBePrinted && v is not ViewSheet && !placed.Contains(v.Id)).OrderBy(v => v.ViewType.ToString()).ThenBy(v => v.Name).Select(v => new { id = v.Id.Value, type = v.ViewType.ToString(), name = v.Name }).ToList();
+
+=== align-viewports
+job: Put the plans of all sheets at the same place as on one sheet
+words: align viewports, place views on sheets aligned, same position on every sheet, plans at the same place, line up views on sheets
+input: like_sheet = "A-101" | the sheet that is right; it has one plan
+input: sheets_start_with = "A" | the sheets to change
+mind: Viewports line up by their centre, so the plans need the same crop: give them one scope box first (scope-box-to-views).
+---
+var like = (string)inputs["like_sheet"]; var start = (string)inputs["sheets_start_with"];
+var sheets = new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().ToList(); var right = sheets.FirstOrDefault(s => s.SheetNumber == like);
+if (right == null) throw new InvalidOperationException("There is no sheet \"" + like + "\".");
+List<Viewport> Plans(ViewSheet s) => s.GetAllViewports().Select(i => (Viewport)doc.GetElement(i)).Where(v => doc.GetElement(v.ViewId) is ViewPlan).ToList();
+var model = Plans(right); if (model.Count != 1) throw new InvalidOperationException("Sheet " + like + " has " + model.Count + " plans; it needs one.");
+var at = model[0].GetBoxCenter(); var size = model[0].GetBoxOutline(); double w = size.MaximumPoint.X - size.MinimumPoint.X, h = size.MaximumPoint.Y - size.MinimumPoint.Y;
+var moved = new List<string>(); var look = new List<string>();
+foreach (var s in sheets.Where(s => s.Id != right.Id && s.SheetNumber.StartsWith(start)))
+{
+    var l = Plans(s); if (l.Count != 1) { look.Add(s.SheetNumber + ": " + l.Count + " plans, left alone"); continue; }
+    var o = l[0].GetBoxOutline(); if (Math.Abs(o.MaximumPoint.X - o.MinimumPoint.X - w) > Mm(1) || Math.Abs(o.MaximumPoint.Y - o.MinimumPoint.Y - h) > Mm(1)) look.Add(s.SheetNumber + ": another size, so the grids may not line up");
+    if (l[0].Pinned) { look.Add(s.SheetNumber + ": pinned, left alone"); continue; }
+    l[0].SetBoxCenter(at); moved.Add(s.SheetNumber);
+}
+return new { moved, look };
+
+=== dimension-grids
+job: Dimension all grids of the open plan, in both directions
+words: dimension grids, auto dimension, grid dimensions, dimension string, automatic dimensions
+input: beyond_mm = 1500 | how far outside the grid ends the row stands
+mind: Straight grids along X or Y of the project only. The rest is counted in the result.
+---
+var v = doc.ActiveView; if (v is not ViewPlan) throw new InvalidOperationException("Open a plan first."); double off = Mm(Convert.ToDouble(inputs["beyond_mm"]));
+var grids = new FilteredElementCollector(doc, v.Id).OfClass(typeof(Grid)).Cast<Grid>().Where(g => g.Curve is Line).ToList(); var made = new List<object>(); int used = 0;
+foreach (var upright in new[] { true, false })
+{
+    double Pos(Grid g) => upright ? g.Curve.GetEndPoint(0).X : g.Curve.GetEndPoint(0).Y;
+    var l = grids.Where(g => Math.Abs(upright ? ((Line)g.Curve).Direction.X : ((Line)g.Curve).Direction.Y) < 1e-6).OrderBy(Pos).ToList(); if (l.Count < 2) continue; used += l.Count;
+    var refs = new ReferenceArray(); foreach (var g in l) refs.Append(new Reference(g));
+    var ends = l.SelectMany(g => new[] { g.Curve.GetEndPoint(0), g.Curve.GetEndPoint(1) }).ToList(); double z = ends[0].Z, a = Pos(l[0]), b = Pos(l[^1]);
+    double side = (upright ? ends.Max(p => p.Y) : ends.Max(p => p.X)) + off;
+    var line = upright ? Line.CreateBound(new XYZ(a, side, z), new XYZ(b, side, z)) : Line.CreateBound(new XYZ(side, a, z), new XYZ(side, b, z));
+    var d = doc.Create.NewDimension(v, line, refs); made.Add(new { id = d.Id.Value, grids = l.Count });
+}
+return new { made, other_grids = grids.Count - used };
+
+=== tag-missing
+job: Tag what has no tag yet in the open view
+words: tag all not tagged, missing tags, untagged doors, untagged windows, tag the rest
+input: category = "Doors" | a category that has a tag family loaded, as Revit calls it
+input: up_mm = 500 | how far above the element's middle the tag stands
+mind: Rooms, areas and spaces have tags of their own: use the action tag.create for them.
+---
+var want = (string)inputs["category"]; double up = Mm(Convert.ToDouble(inputs["up_mm"])); var v = doc.ActiveView;
+var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == want); if (cat == null) throw new InvalidOperationException("Revit has no category \"" + want + "\" in this language.");
+var tagged = new FilteredElementCollector(doc, v.Id).OfClass(typeof(IndependentTag)).Cast<IndependentTag>().SelectMany(t => t.GetTaggedLocalElementIds()).ToHashSet(); var made = new List<long>(); var failed = new List<long>();
+foreach (var e in new FilteredElementCollector(doc, v.Id).OfCategoryId(cat.Id).WhereElementIsNotElementType().ToList())
+{
+    if (tagged.Contains(e.Id)) continue; var b = e.get_BoundingBox(v); if (b == null) { failed.Add(e.Id.Value); continue; }
+    try { made.Add(IndependentTag.Create(doc, v.Id, new Reference(e), false, TagMode.TM_ADDBY_CATEGORY, TagOrientation.Horizontal, (b.Min + b.Max) / 2 + v.UpDirection * up).Id.Value); }
+    catch (Autodesk.Revit.Exceptions.InvalidOperationException x) { if (failed.Count == 0) log(x.Message); failed.Add(e.Id.Value); }
+}
+return new { view = v.Name, had_a_tag = tagged.Count, made, failed };
+
+=== rooms-in-closed-areas
+job: Place a room in every closed area of a level that has none
+words: auto place rooms, rooms in all enclosed areas, place rooms automatically, fill level with rooms
+input: level = "Level 1" | the level
+input: name = "Room" | name of the new rooms
+input: smallest_m2 = 1.5 | shafts and gaps smaller than this are left out
+---
+var want = (string)inputs["level"]; var levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList(); var l = levels.FirstOrDefault(x => x.Name == want);
+if (l == null) throw new InvalidOperationException("There is no level \"" + want + "\". There are: " + string.Join(", ", levels.Select(x => x.Name)));
+double least = UnitUtils.ConvertToInternalUnits(Convert.ToDouble(inputs["smallest_m2"]), UnitTypeId.SquareMeters); var made = new List<object>(); int small = 0;
+foreach (PlanCircuit c in doc.get_PlanTopology(l).Circuits)
+{
+    if (c.IsRoomLocated) continue; if (c.Area < least) { small++; continue; }
+    var r = doc.Create.NewRoom(null, c); r.get_Parameter(BuiltInParameter.ROOM_NAME).Set((string)inputs["name"]); made.Add(new { id = r.Id.Value, number = r.Number });
+}
+return new { made, too_small = small };
+
+=== floor-finish-by-room
+job: Make a finish floor in every room, to the face of its walls
+words: floor finish per room, finish floors, floors from rooms, flooring by room, room floor automatically
+input: level = "Level 1" | rooms on this level
+input: floor_type = "Finish 20" | name of the floor type
+input: room_contains = "" | only rooms with this in the name; "" takes all
+input: height_mm = 20 | height of the top above the level
+mind: Door openings are not filled. A room that has such a floor already gets a second one, so run it once.
+---
+var want = (string)inputs["level"]; var part = (string)inputs["room_contains"]; var types = new FilteredElementCollector(doc).OfClass(typeof(FloorType)).Cast<FloorType>().ToList();
+var type = types.FirstOrDefault(t => t.Name == (string)inputs["floor_type"]); if (type == null) throw new InvalidOperationException("There is no such floor type. There are: " + string.Join(", ", types.Select(t => t.Name)));
+var opt = new SpatialElementBoundaryOptions { SpatialElementBoundaryLocation = SpatialElementBoundaryLocation.Finish }; var made = new List<object>(); var failed = new List<string>();
+foreach (var r in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Where(r => r.Area > 0 && r.Level.Name == want && r.Name.Contains(part)).ToList())
+{
+    try
+    {
+        var loops = r.GetBoundarySegments(opt).Select(s => CurveLoop.Create(s.Select(x => x.GetCurve()).ToList())).ToList(); var f = Floor.Create(doc, loops, type.Id, r.LevelId);
+        f.get_Parameter(BuiltInParameter.FLOOR_HEIGHTABOVELEVEL_PARAM).Set(Mm(Convert.ToDouble(inputs["height_mm"]))); made.Add(new { room = r.Number, floor = f.Id.Value });
+    }
+    catch (Autodesk.Revit.Exceptions.ApplicationException e) { failed.Add(r.Number + ": " + e.Message); }
+}
+return new { made, failed };
+
+=== ceilings-by-room
+job: Make a ceiling in every room of a level
+words: ceilings in all rooms, automatic ceilings, ceiling per room, create ceiling in room
+input: level = "Level 1" | rooms on this level
+input: ceiling_type = "Compound ceiling" | name of the ceiling type
+input: height_mm = 2700 | height above the level
+---
+var want = (string)inputs["level"]; var types = new FilteredElementCollector(doc).OfClass(typeof(CeilingType)).Cast<CeilingType>().ToList();
+var type = types.FirstOrDefault(t => t.Name == (string)inputs["ceiling_type"]); if (type == null) throw new InvalidOperationException("There is no such ceiling type. There are: " + string.Join(", ", types.Select(t => t.Name)));
+var opt = new SpatialElementBoundaryOptions { SpatialElementBoundaryLocation = SpatialElementBoundaryLocation.Finish }; var made = new List<object>(); var failed = new List<string>();
+foreach (var r in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Where(r => r.Area > 0 && r.Level.Name == want).ToList())
+{
+    try
+    {
+        var loops = r.GetBoundarySegments(opt).Select(s => CurveLoop.Create(s.Select(x => x.GetCurve()).ToList())).ToList(); var c = Ceiling.Create(doc, loops, type.Id, r.LevelId);
+        c.get_Parameter(BuiltInParameter.CEILING_HEIGHTABOVELEVEL_PARAM).Set(Mm(Convert.ToDouble(inputs["height_mm"]))); made.Add(new { room = r.Number, ceiling = c.Id.Value });
+    }
+    catch (Autodesk.Revit.Exceptions.ApplicationException e) { failed.Add(r.Number + ": " + e.Message); }
+}
+return new { made, failed };
+
+=== number-doors-by-room
+job: Number doors after the room they lead to: 101a, 101b
+words: door numbers by room, door mark from room number, number doors, renumber doors after rooms
+input: parameter = "Mark" | the text parameter that takes the number
+mind: A door takes the room it opens into, or the room behind it when that is outside. Rooms of the last phase are used.
+---
+var name = (string)inputs["parameter"]; var phase = doc.Phases.get_Item(doc.Phases.Size - 1); var none = new List<long>(); var done = new List<object>(); var groups = new SortedDictionary<string, List<FamilyInstance>>(StringComparer.Ordinal);
+foreach (var d in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType().OfType<FamilyInstance>())
+{
+    var room = d.get_ToRoom(phase) ?? d.get_FromRoom(phase); if (room == null) { none.Add(d.Id.Value); continue; }
+    if (!groups.TryGetValue(room.Number, out var l)) groups[room.Number] = l = new List<FamilyInstance>(); l.Add(d);
+}
+foreach (var g in groups)
+{
+    int i = 0; foreach (var d in g.Value.OrderBy(x => (x.Location as LocationPoint)?.Point.X ?? 0).ThenBy(x => (x.Location as LocationPoint)?.Point.Y ?? 0))
+    {
+        var p = d.LookupParameter(name); if (p == null || p.IsReadOnly || p.StorageType != StorageType.String) { none.Add(d.Id.Value); continue; }
+        var n = g.Key + (g.Value.Count == 1 ? "" : i < 26 ? ((char)('a' + i)).ToString() : "-" + (i + 1)); i++; p.Set(n); done.Add(new { id = d.Id.Value, number = n });
+    }
+}
+return new { done, without_a_room_or_parameter = none };
+
+=== door-handing
+job: Write left or right hand into the doors
+words: door handing, door swing in schedule, left hand right hand, LH RH, door hand
+input: parameter = "Comments" | a text parameter of the door
+input: drawn = "L" | the hand that your door families are drawn with: L or R
+mind: Check one door of each family by eye first, because families are drawn with either hand. Run it again before each issue.
+---
+bool left = (string)inputs["drawn"] == "L"; int n = 0; var skipped = new List<long>();
+foreach (var d in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType().OfType<FamilyInstance>())
+{
+    var p = d.LookupParameter((string)inputs["parameter"]); if (p == null || p.IsReadOnly || p.StorageType != StorageType.String) { skipped.Add(d.Id.Value); continue; }
+    bool turned = d.HandFlipped != d.FacingFlipped; p.Set(left != turned ? "LH" : "RH"); n++;
+}
+return new { written = n, skipped };
+
+=== rooms-against-brief
+job: Compare the rooms with the areas of the brief
+words: area programme, space programme check, room areas against brief, area schedule compare, required area, room too small
+input: brief = {"Office": 12, "Meeting": 20} | room name and the area it needs in m2
+input: tolerance_percent = 5 | how much smaller is still all right
+reads: yes
+---
+var brief = (IDictionary<string, object>)inputs["brief"]; double tol = 1 - Convert.ToDouble(inputs["tolerance_percent"]) / 100;
+var rooms = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Where(r => r.Location != null).Select(r => new { r.Number, Name = r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? "", M2 = Math.Round(UnitUtils.ConvertFromInternalUnits(r.Area, UnitTypeId.SquareMeters), 2) }).ToList();
+var rows = new List<object>();
+foreach (var b in brief)
+{
+    double need = Convert.ToDouble(b.Value); var l = rooms.Where(r => string.Equals(r.Name, b.Key, StringComparison.OrdinalIgnoreCase)).ToList();
+    rows.Add(new { room = b.Key, needs_m2 = need, there = l.Count, too_small = l.Where(r => r.M2 < need * tol).Select(r => r.Number + ": " + r.M2 + " m2").ToList() });
+}
+return new { rows, not_in_brief = rooms.Where(r => !brief.Keys.Any(k => string.Equals(k, r.Name, StringComparison.OrdinalIgnoreCase))).Select(r => r.Number + " " + r.Name).ToList(), not_closed = rooms.Where(r => r.M2 == 0).Select(r => r.Number).ToList() };
+
+=== count-by-room
+job: Count furniture or equipment in each room
+words: furniture per room, count per room, items by room, equipment list per room, FF&E schedule
+input: category = "Furniture" | the category, as Revit calls it
+reads: yes
+---
+var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == (string)inputs["category"]); if (cat == null) throw new InvalidOperationException("Revit has no such category in this language.");
+var phase = doc.Phases.get_Item(doc.Phases.Size - 1);
+return new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType().OfType<FamilyInstance>().GroupBy(f => { var r = f.get_Room(phase); return r == null ? "no room" : r.Number + " " + r.Name; }).OrderBy(g => g.Key).Select(g => new { room = g.Key, items = g.GroupBy(f => f.Symbol.FamilyName + ": " + f.Symbol.Name).ToDictionary(t => t.Key, t => t.Count()) }).ToList();
+
+=== cad-lines-to-walls
+job: Make walls along the lines of a layer in a linked or imported DWG
+words: cad to walls, dwg lines to walls, trace cad, convert cad lines into walls, autocad to revit walls, walls from dwg layer
+input: dwg = "plan" | part of the name of the DWG
+input: layer = "A-WALL-CENTER" | the layer
+input: wall_type = "Generic - 200mm" | name of the wall type
+input: level = "Level 1" | base of the walls
+input: height_mm = 3000 | height
+input: shortest_mm = 300 | shorter lines are left out
+mind: One wall per line, so the layer has to hold centre lines. When walls are drawn as two faces, every wall would come twice: make a centre line layer first. Arcs are counted, not made. Exploded blocks may give lines that are not walls.
+---
+var part = (string)inputs["dwg"]; var layer = (string)inputs["layer"]; double least = Mm(Convert.ToDouble(inputs["shortest_mm"]));
+var level = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().FirstOrDefault(l => l.Name == (string)inputs["level"]); if (level == null) throw new InvalidOperationException("There is no such level.");
+var type = new FilteredElementCollector(doc).OfClass(typeof(WallType)).Cast<WallType>().FirstOrDefault(t => t.Name == (string)inputs["wall_type"]); if (type == null) throw new InvalidOperationException("There is no such wall type.");
+var cads = new FilteredElementCollector(doc).OfClass(typeof(ImportInstance)).Cast<ImportInstance>().Where(i => (i.Category?.Name ?? "").Contains(part)).ToList(); if (cads.Count != 1) throw new InvalidOperationException(cads.Count + " DWG files have \"" + part + "\" in the name; it has to be one.");
+var lines = new List<Line>(); var layers = new SortedSet<string>(); int arcs = 0;
+void Take(GeometryElement g)
+{
+    foreach (var o in g)
+    {
+        if (o is GeometryInstance i) { Take(i.GetInstanceGeometry()); continue; }
+        var on = (doc.GetElement(o.GraphicsStyleId) as GraphicsStyle)?.GraphicsStyleCategory?.Name ?? ""; layers.Add(on); if (on != layer) continue;
+        if (o is Line l && l.IsBound) lines.Add(l); else if (o is PolyLine p) { var c = p.GetCoordinates(); for (int k = 1; k < c.Count; k++) if (c[k].DistanceTo(c[k - 1]) > Mm(1)) lines.Add(Line.CreateBound(c[k - 1], c[k])); } else if (o is Arc) arcs++;
+    }
+}
+Take(cads[0].get_Geometry(new Options())); if (lines.Count == 0) throw new InvalidOperationException("No lines on layer \"" + layer + "\". Layers: " + string.Join(", ", layers));
+var made = new List<long>(); int shorter = 0, twice = 0; var seen = new HashSet<string>();
+foreach (var l in lines)
+{
+    XYZ a = l.GetEndPoint(0), b = l.GetEndPoint(1); a = new XYZ(a.X, a.Y, level.ProjectElevation); b = new XYZ(b.X, b.Y, level.ProjectElevation); if (a.DistanceTo(b) < least) { shorter++; continue; }
+    string K(XYZ p) => Math.Round(ToMm(p.X)) + "," + Math.Round(ToMm(p.Y)); var key = string.CompareOrdinal(K(a), K(b)) < 0 ? K(a) + " " + K(b) : K(b) + " " + K(a); if (!seen.Add(key)) { twice++; continue; }
+    made.Add(Wall.Create(doc, Line.CreateBound(a, b), type.Id, level.Id, Mm(Convert.ToDouble(inputs["height_mm"])), 0, false, false).Id.Value);
+}
+return new { made = made.Count, ids = made.Take(500).ToList(), shorter, twice, arcs };
+
+=== cad-layers
+job: List the layers of the linked and imported DWG files, with what is on them
+words: dwg layers, which layers has the cad, cad layer list, layers of import
+reads: yes
+---
+var all = new List<object>();
+foreach (var c in new FilteredElementCollector(doc).OfClass(typeof(ImportInstance)).Cast<ImportInstance>())
+{
+    var n = new SortedDictionary<string, int>(); void Take(GeometryElement g) { if (g == null) return; foreach (var o in g) { if (o is GeometryInstance i) { Take(i.GetInstanceGeometry()); continue; } var on = (doc.GetElement(o.GraphicsStyleId) as GraphicsStyle)?.GraphicsStyleCategory?.Name ?? "none"; n[on] = n.GetValueOrDefault(on) + 1; } }
+    Take(c.get_Geometry(new Options())); all.Add(new { id = c.Id.Value, dwg = c.Category?.Name, linked = c.IsLinked, only_in_view = c.ViewSpecific, layers = n });
+}
+return all;
+
+=== lines-to-walls
+job: Make walls along model lines or detail lines of one line style in the open plan
+words: model lines to walls, detail lines into walls, walls from lines, sketch to walls, pick lines automatically
+input: line_style = "Wall centre" | name of the line style
+input: wall_type = "Generic - 200mm" | name of the wall type
+input: height_mm = 3000 | height
+input: delete_lines = false | true takes the lines away afterwards
+---
+var plan = doc.ActiveView as ViewPlan; if (plan == null || plan.GenLevel == null) throw new InvalidOperationException("Open the floor plan first."); var style = (string)inputs["line_style"];
+var type = new FilteredElementCollector(doc).OfClass(typeof(WallType)).Cast<WallType>().FirstOrDefault(t => t.Name == (string)inputs["wall_type"]); if (type == null) throw new InvalidOperationException("There is no such wall type.");
+var all = new FilteredElementCollector(doc, plan.Id).OfClass(typeof(CurveElement)).Cast<CurveElement>().Where(c => c is ModelCurve || c is DetailCurve).ToList(); var take = all.Where(c => c.LineStyle?.Name == style).ToList();
+if (take.Count == 0) throw new InvalidOperationException("No lines of that style here. There are: " + string.Join(", ", all.Select(c => c.LineStyle?.Name).Distinct()));
+var made = new List<long>(); var left = new List<long>(); var used = new List<ElementId>(); double z = plan.GenLevel.ProjectElevation;
+foreach (var c in take)
+{
+    var g = c.GeometryCurve; if (!g.IsBound || g is not (Line or Arc) || Math.Abs(g.GetEndPoint(0).Z - g.GetEndPoint(1).Z) > Mm(1)) { left.Add(c.Id.Value); continue; }
+    var at = g.CreateTransformed(Transform.CreateTranslation(new XYZ(0, 0, z - g.GetEndPoint(0).Z))); made.Add(Wall.Create(doc, at, type.Id, plan.GenLevel.Id, Mm(Convert.ToDouble(inputs["height_mm"])), 0, false, false).Id.Value); used.Add(c.Id);
+}
+if ((bool)inputs["delete_lines"] && used.Count > 0) doc.Delete(used);
+return new { made, left };
+
+=== columns-at-grids
+job: Place a column at every crossing of two grids
+words: columns at grid intersections, structural columns on grids, column placement, auto columns
+input: column_type = "UC 254x254x73" | name of the structural column type
+input: base_level = "Level 1" | base
+input: top_level = "Level 2" | top of the columns
+---
+var levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList(); var low = levels.FirstOrDefault(l => l.Name == (string)inputs["base_level"]); var high = levels.FirstOrDefault(l => l.Name == (string)inputs["top_level"]);
+if (low == null || high == null || high.Elevation <= low.Elevation) throw new InvalidOperationException("Give two levels that are there, the base below the top. There are: " + string.Join(", ", levels.OrderBy(l => l.Elevation).Select(l => l.Name)));
+var types = new FilteredElementCollector(doc).OfClass(typeof(FamilySymbol)).OfCategory(BuiltInCategory.OST_StructuralColumns).Cast<FamilySymbol>().ToList(); var type = types.FirstOrDefault(t => t.Name == (string)inputs["column_type"]);
+if (type == null) throw new InvalidOperationException("There is no such column type. There are: " + string.Join(", ", types.Select(t => t.Name).Take(40))); if (!type.IsActive) { type.Activate(); doc.Regenerate(); }
+var lines = new FilteredElementCollector(doc).OfClass(typeof(Grid)).Cast<Grid>().Where(g => g.Curve is Line).Select(g => (g.Name, L: (Line)g.Curve)).ToList(); var made = new List<object>(); var points = new List<XYZ>(); double slack = Mm(10);
+for (int i = 0; i < lines.Count; i++) for (int j = i + 1; j < lines.Count; j++)
+{
+    Line a = lines[i].L, b = lines[j].L; XYZ d = a.Direction, e = b.Direction, o = b.GetEndPoint(0) - a.GetEndPoint(0); double c = d.X * e.Y - d.Y * e.X; if (Math.Abs(c) < 1e-6) continue;
+    double t = (o.X * e.Y - o.Y * e.X) / c, u = (o.X * d.Y - o.Y * d.X) / c; if (t < -slack || t > a.Length + slack || u < -slack || u > b.Length + slack) continue; // the lines do not reach each other
+    var p = a.GetEndPoint(0) + d * t; p = new XYZ(p.X, p.Y, low.ProjectElevation); if (points.Any(q => q.DistanceTo(p) < slack)) continue; points.Add(p);
+    var k = doc.Create.NewFamilyInstance(p, type, low, StructuralType.Column); k.get_Parameter(BuiltInParameter.FAMILY_TOP_LEVEL_PARAM)?.Set(high.Id); k.get_Parameter(BuiltInParameter.FAMILY_TOP_LEVEL_OFFSET_PARAM)?.Set(0.0); made.Add(new { id = k.Id.Value, at = lines[i].Name + "/" + lines[j].Name });
+}
+return made;
+
+=== walls-to-level-above
+job: Take the top of the walls of a level to the next level
+words: wall top constraint, wall height to level above, walls up to level, connect walls to upper level
+input: level = "Level 1" | base of the walls
+input: top_level = "Level 2" | the level they go up to
+input: top_offset_mm = 0 | below it is a minus figure
+---
+var levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList(); var low = levels.FirstOrDefault(l => l.Name == (string)inputs["level"]); var high = levels.FirstOrDefault(l => l.Name == (string)inputs["top_level"]);
+if (low == null || high == null || high.Elevation <= low.Elevation) throw new InvalidOperationException("Give two levels that are there, the base below the top. There are: " + string.Join(", ", levels.OrderBy(l => l.Elevation).Select(l => l.Name)));
+int n = 0; var left = new List<long>();
+foreach (var w in new FilteredElementCollector(doc).OfClass(typeof(Wall)).Cast<Wall>().Where(w => w.LevelId == low.Id).ToList())
+{
+    var top = w.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE); if (top == null || top.IsReadOnly) { left.Add(w.Id.Value); continue; }
+    top.Set(high.Id); w.get_Parameter(BuiltInParameter.WALL_TOP_OFFSET)?.Set(Mm(Convert.ToDouble(inputs["top_offset_mm"]))); n++;
+}
+return new { changed = n, left };
+
+=== terrain-from-points
+job: Make terrain (a toposolid) from surveyed points
+words: toposolid from points, terrain from csv, topography from survey points, site from points, contour points to terrain
+input: points = [[0, 0, 0], [20000, 0, 500], [20000, 15000, 900], [0, 15000, 200]] | x, y, z in mm in the project's own coordinates
+input: level = "Level 1" | level it belongs to
+mind: Points in map coordinates have to be moved to the project first; points far from the origin make Revit inaccurate. A CSV is read by the chat, which puts its rows into "points".
+---
+var level = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().FirstOrDefault(l => l.Name == (string)inputs["level"]); if (level == null) throw new InvalidOperationException("There is no such level.");
+var type = new FilteredElementCollector(doc).OfClass(typeof(ToposolidType)).FirstElementId(); if (type == ElementId.InvalidElementId) throw new InvalidOperationException("The project has no toposolid type.");
+var seen = new HashSet<string>(); var points = new List<XYZ>(); int twice = 0;
+foreach (var row in ((IEnumerable<object>)inputs["points"]).Select(p => ((IEnumerable<object>)p).Select(x => Convert.ToDouble(x)).ToList()))
+{ if (row.Count != 3) throw new InvalidOperationException("Every point needs x, y and z."); if (!seen.Add(Math.Round(row[0]) + "," + Math.Round(row[1]))) { twice++; continue; } points.Add(new XYZ(Mm(row[0]), Mm(row[1]), Mm(row[2]))); }
+if (points.Count < 3) throw new InvalidOperationException("At least three different points are needed.");
+if (points.Any(p => p.GetLength() > Mm(16000000))) throw new InvalidOperationException("Points are more than 16 km from the origin: take map coordinates down to the project first.");
+var t = Toposolid.Create(doc, points, type, level.Id); return new { id = t.Id.Value, points = points.Count, left_out_twice = twice };
+
+=== wall-type-layers
+job: Make a wall type with your own layers
+words: new wall type, wall layers, compound wall, wall build-up, wall type with materials
+input: like = "Generic - 200mm" | the basic wall type to copy
+input: name = "Ext 300" | name of the new type
+input: layers = [["Finish1", 15, "Plaster"], ["Structure", 200, "Concrete"], ["Insulation", 70, ""], ["Finish2", 15, "Plaster"]] | from outside to inside: function, mm, material ("" for none). Functions: Structure, Substrate, Insulation, Finish1, Finish2, Membrane
+mind: Everything outside the first and last Structure layer becomes the shell, which wraps at openings.
+---
+var types = new FilteredElementCollector(doc).OfClass(typeof(WallType)).Cast<WallType>().Where(t => t.Kind == WallKind.Basic).ToList(); var like = types.FirstOrDefault(t => t.Name == (string)inputs["like"]);
+if (like == null) throw new InvalidOperationException("There is no such basic wall type. There are: " + string.Join(", ", types.Select(t => t.Name).Take(40))); if (types.Any(t => t.Name == (string)inputs["name"])) throw new InvalidOperationException("The name is taken.");
+var materials = new FilteredElementCollector(doc).OfClass(typeof(Material)).Cast<Material>().GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.First().Id); var layers = new List<CompoundStructureLayer>();
+foreach (var r in ((IEnumerable<object>)inputs["layers"]).Select(l => ((IEnumerable<object>)l).ToList()))
+{
+    var what = (string)r[0] switch { "Structure" => MaterialFunctionAssignment.Structure, "Substrate" => MaterialFunctionAssignment.Substrate, "Insulation" => MaterialFunctionAssignment.Insulation, "Finish1" => MaterialFunctionAssignment.Finish1, "Finish2" => MaterialFunctionAssignment.Finish2, "Membrane" => MaterialFunctionAssignment.Membrane, _ => throw new InvalidOperationException("Unknown layer function: " + r[0]) };
+    var id = ElementId.InvalidElementId; var m = (string)r[2]; if (m != "" && !materials.TryGetValue(m, out id)) throw new InvalidOperationException("There is no material \"" + m + "\".");
+    layers.Add(new CompoundStructureLayer(Mm(Convert.ToDouble(r[1])), what, id));
+}
+int first = layers.FindIndex(l => l.Function == MaterialFunctionAssignment.Structure), last = layers.FindLastIndex(l => l.Function == MaterialFunctionAssignment.Structure); if (first < 0) throw new InvalidOperationException("One layer has to be Structure.");
+var made = (WallType)like.Duplicate((string)inputs["name"]); var cs = CompoundStructure.CreateSimpleCompoundStructure(layers); cs.SetNumberOfShellLayers(ShellLayerType.Exterior, first); cs.SetNumberOfShellLayers(ShellLayerType.Interior, layers.Count - 1 - last); made.SetCompoundStructure(cs);
+return new { id = made.Id.Value, mm = Math.Round(ToMm(made.Width), 1) };
+
+=== openings-needed
+job: List where ducts, pipes and trays go through walls and floors, with the size of the opening
+words: builders work openings, penetrations, sleeves, openings for ducts, holes in walls for pipes, provision for voids
+input: clearance_mm = 50 | added on each side
+reads: yes
+mind: It looks inside this model only. For services in a linked model use Navisworks.
+---
+double add = 2 * Convert.ToDouble(inputs["clearance_mm"]); var rows = new List<object>(); double Of(Element e, BuiltInParameter p) => e.get_Parameter(p)?.AsDouble() ?? 0;
+var hosts = new ElementMulticategoryFilter(new[] { BuiltInCategory.OST_Walls, BuiltInCategory.OST_Floors });
+foreach (var m in new FilteredElementCollector(doc).OfClass(typeof(MEPCurve)).Cast<MEPCurve>().ToList())
+{
+    if (m.Category == null || m is InsulationLiningBase) continue; double round = Math.Max(Of(m, BuiltInParameter.RBS_PIPE_OUTER_DIAMETER), Of(m, BuiltInParameter.RBS_CURVE_DIAMETER_PARAM)), w = Of(m, BuiltInParameter.RBS_CURVE_WIDTH_PARAM), h = Of(m, BuiltInParameter.RBS_CURVE_HEIGHT_PARAM);
+    if (m.Category.BuiltInCategory == BuiltInCategory.OST_CableTray) { w = Of(m, BuiltInParameter.RBS_CABLETRAY_WIDTH_PARAM); h = Of(m, BuiltInParameter.RBS_CABLETRAY_HEIGHT_PARAM); } if (m.Category.BuiltInCategory == BuiltInCategory.OST_Conduit) round = Of(m, BuiltInParameter.RBS_CONDUIT_OUTER_DIAM_PARAM);
+    if (m.get_BoundingBox(null) == null) continue;
+    foreach (var e in new FilteredElementCollector(doc).WherePasses(hosts).WhereElementIsNotElementType().WherePasses(new ElementIntersectsElementFilter(m)))
+        rows.Add(new { service = m.Id.Value, kind = m.Category.Name, system = m.MEPSystem?.Name, host = e.Id.Value, in_a = e.Category.Name, opening_mm = round > 0 ? "dia " + Math.Ceiling(ToMm(round) + add) : Math.Ceiling(ToMm(w) + add) + " x " + Math.Ceiling(ToMm(h) + add) });
+}
+return new { count = rows.Count, rows };
+
+=== open-ends
+job: Find ducts, pipes and trays that are not connected
+words: open ends, disconnected ducts, unconnected pipes, loose connectors, not connected
+reads: yes
+---
+var rows = new List<object>();
+foreach (var c in new FilteredElementCollector(doc).OfClass(typeof(MEPCurve)).Cast<MEPCurve>())
+{
+    if (c is InsulationLiningBase || c.ConnectorManager == null) continue;
+    foreach (Connector k in c.ConnectorManager.Connectors) if (k.ConnectorType == ConnectorType.End && !k.IsConnected) rows.Add(new { id = c.Id.Value, kind = c.Category?.Name, system = c.MEPSystem?.Name, level = c.ReferenceLevel?.Name, x_mm = Math.Round(ToMm(k.Origin.X)), y_mm = Math.Round(ToMm(k.Origin.Y)), z_mm = Math.Round(ToMm(k.Origin.Z)) });
+}
+return new { count = rows.Count, rows };
+
+=== model-health
+job: A health report of the model: warnings, imports, in-place families, unplaced rooms, views, groups
+words: model health, model audit, quality check, check my model, qa report, slow model, model checker, clean up model
+reads: yes
+---
+int Count(BuiltInCategory c) => new FilteredElementCollector(doc).OfCategory(c).WhereElementIsNotElementType().GetElementCount(); var warnings = doc.GetWarnings();
+var cad = new FilteredElementCollector(doc).OfClass(typeof(ImportInstance)).Cast<ImportInstance>().ToList(); var rooms = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().ToList();
+var placed = new FilteredElementCollector(doc).OfClass(typeof(Viewport)).Cast<Viewport>().Select(v => v.ViewId).ToHashSet(); var views = new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate && v.CanBePrinted && v is not ViewSheet && v is not ViewSchedule).ToList();
+return new {
+    warnings = warnings.Count, worst = warnings.GroupBy(w => w.GetDescriptionText()).OrderByDescending(g => g.Count()).Take(10).Select(g => new { text = g.Key, count = g.Count() }).ToList(),
+    cad_imported_not_linked = cad.Where(i => !i.IsLinked).Select(i => new { id = i.Id.Value, name = i.Category?.Name }).ToList(), cad_linked = cad.Count(i => i.IsLinked),
+    in_place_families = new FilteredElementCollector(doc).OfClass(typeof(Family)).Cast<Family>().Where(f => f.IsInPlace).Select(f => f.Name).ToList(),
+    rooms = rooms.Count, rooms_not_placed = rooms.Count(r => r.Location == null), rooms_not_closed = rooms.Where(r => r.Location != null && r.Area == 0).Select(r => r.Number).ToList(),
+    views = views.Count, views_not_on_sheets = views.Count(v => !placed.Contains(v.Id)), views_without_template = views.Count(v => v.ViewTemplateId == ElementId.InvalidElementId),
+    groups = new FilteredElementCollector(doc).OfClass(typeof(Group)).GetElementCount(), design_options = new FilteredElementCollector(doc).OfClass(typeof(DesignOption)).GetElementCount(), walls = Count(BuiltInCategory.OST_Walls), doors = Count(BuiltInCategory.OST_Doors)
+};
+
+=== twice-in-place
+job: Find elements that stand twice at the same place
+words: duplicate elements, identical instances in the same place, double elements, overlapping copies, elements on top of each other
+reads: yes
+---
+var rows = new List<object>(); var seen = new Dictionary<string, long>();
+foreach (var f in new FilteredElementCollector(doc).OfClass(typeof(FamilyInstance)).Cast<FamilyInstance>())
+{
+    if (f.Location is not LocationPoint p || f.SuperComponent != null || f.ViewSpecific) continue; var key = f.GetTypeId().Value + "|" + Math.Round(ToMm(p.Point.X)) + "|" + Math.Round(ToMm(p.Point.Y)) + "|" + Math.Round(ToMm(p.Point.Z)) + "|" + (f.DesignOption?.Id.Value ?? 0);
+    if (seen.TryGetValue(key, out var other)) rows.Add(new { id = f.Id.Value, same_as = other, category = f.Category?.Name, type = f.Name }); else seen[key] = f.Id.Value;
+}
+return new { count = rows.Count, rows };
+
+=== parameters-filled
+job: Check which parameters are still empty, by category
+words: empty parameters, missing data, data completeness, cobie data check, parameter completeness, information requirements check
+input: check = {"Doors": ["Mark", "Fire Rating"], "Rooms": ["Number", "Name"]} | category and the parameters it needs
+reads: yes
+---
+var rows = new List<object>();
+foreach (var c in (IDictionary<string, object>)inputs["check"])
+{
+    var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(x => x.Name == c.Key); if (cat == null) { rows.Add(new { category = c.Key, parameter = "", state = "Revit has no such category in this language" }); continue; }
+    var all = new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType().ToList();
+    foreach (var name in ((IEnumerable<object>)c.Value).Cast<string>())
+    {
+        int none = 0; var empty = new List<long>();
+        foreach (var e in all) { var p = e.LookupParameter(name) ?? doc.GetElement(e.GetTypeId())?.LookupParameter(name); if (p == null) none++; else if (!p.HasValue || p.StorageType == StorageType.String && string.IsNullOrWhiteSpace(p.AsString())) empty.Add(e.Id.Value); }
+        rows.Add(new { category = c.Key, parameter = name, elements = all.Count, filled = all.Count - none - empty.Count, without_the_parameter = none, empty = empty.Count, ids = empty.Take(100).ToList() });
+    }
+}
+return rows;
+
+=== names-by-pattern
+job: Check names of views, sheets, types or levels against a naming rule
+words: naming convention, naming standard check, iso 19650 names, wrong names, name rule
+input: what = "views" | views, sheets, levels, wall types, families
+input: pattern = "^[A-Z]{2}-[0-9]{3}" | the rule as a regular expression
+reads: yes
+---
+var rule = new Regex((string)inputs["pattern"]);
+IEnumerable<(ElementId Id, string Name)> All() => (string)inputs["what"] switch
+{
+    "views" => new FilteredElementCollector(doc).OfClass(typeof(View)).Cast<View>().Where(v => !v.IsTemplate && v.CanBePrinted && v is not ViewSheet).Select(v => (v.Id, v.Name)), "sheets" => new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).Cast<ViewSheet>().Select(s => (s.Id, s.SheetNumber)),
+    "levels" => new FilteredElementCollector(doc).OfClass(typeof(Level)).Select(l => (l.Id, l.Name)), "wall types" => new FilteredElementCollector(doc).OfClass(typeof(WallType)).Select(t => (t.Id, t.Name)),
+    "families" => new FilteredElementCollector(doc).OfClass(typeof(Family)).Select(f => (f.Id, f.Name)), _ => throw new InvalidOperationException("\"what\" is one of: views, sheets, levels, wall types, families.")
+};
+var l2 = All().ToList(); var wrong = l2.Where(x => !rule.IsMatch(x.Name)).Select(x => new { id = x.Id.Value, name = x.Name }).ToList(); return new { looked_at = l2.Count, wrong };
+
+=== on-this-level
+job: What hangs on a level, before it is moved or deleted
+words: elements on a level, which elements host on level before deleting level, change level elevation, delete level safely, level dependents, what is hosted on level, change level without losing elements
+input: level = "Level 2" | the level
+reads: yes
+---
+var l = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().FirstOrDefault(x => x.Name == (string)inputs["level"]); if (l == null) throw new InvalidOperationException("There is no such level.");
+var direct = new FilteredElementCollector(doc).WherePasses(new ElementLevelFilter(l.Id)).WhereElementIsNotElementType().Where(e => e.Category != null).GroupBy(e => e.Category.Name).OrderByDescending(g => g.Count()).ToDictionary(g => g.Key, g => g.Count());
+var tops = new FilteredElementCollector(doc).OfClass(typeof(Wall)).Where(w => w.get_Parameter(BuiltInParameter.WALL_HEIGHT_TYPE)?.AsElementId() == l.Id).Select(w => w.Id.Value).ToList();
+var views = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>().Where(v => !v.IsTemplate && v.GenLevel != null && v.GenLevel.Id == l.Id).Select(v => v.Name).ToList();
+return new { level = l.Name, height_mm = Math.Round(ToMm(l.Elevation)), on_it = direct, walls_that_end_at_it = tops.Count, wall_ids = tops.Take(200).ToList(), plans = views };
+
+=== fire-doors-check
+job: Compare the fire rating of doors with that of their walls
+words: fire door check, fire rating door wall, doors in fire walls, fire compartment doors
+input: parameter = "Fire Rating" | the type parameter that both have
+reads: yes
+mind: It compares two texts in the model. It is no fire safety check: which rating a door needs is for the fire engineer to say.
+---
+var name = (string)inputs["parameter"]; string Of(Element e) => (doc.GetElement(e.GetTypeId())?.LookupParameter(name) ?? e.LookupParameter(name))?.AsString() ?? ""; var rows = new List<object>(); int same = 0;
+foreach (var d in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType().OfType<FamilyInstance>())
+{
+    if (d.Host is not Wall w) continue; string a = Of(w).Trim(), b = Of(d).Trim(); if (a == b) { same++; continue; }
+    rows.Add(new { door = d.Id.Value, mark = d.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString(), door_has = b, wall_has = a });
+}
+return new { same_or_both_empty = same, different = rows };
+
+=== narrow-doors
+job: List doors that are narrower than a width you give
+words: door width check, accessibility door width, clear width, wheelchair doors, narrow doors, accessibility clearance check
+input: at_least_mm = 900 | the width
+input: parameter = "Width" | the type parameter that holds it
+reads: yes
+mind: Width is mostly the size of the leaf or of the opening, not the clear width. Which width a code asks for has to come from the person or from the code itself.
+---
+double least = Mm(Convert.ToDouble(inputs["at_least_mm"])); var name = (string)inputs["parameter"]; var rows = new List<object>(); int n = 0, none = 0;
+foreach (var d in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType().OfType<FamilyInstance>())
+{
+    n++; var p = d.Symbol.LookupParameter(name) ?? d.LookupParameter(name); if (p == null || p.StorageType != StorageType.Double) { none++; continue; }
+    if (p.AsDouble() < least - Mm(0.5)) rows.Add(new { id = d.Id.Value, type = d.Symbol.FamilyName + ": " + d.Symbol.Name, mark = d.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString(), mm = Math.Round(ToMm(p.AsDouble())) });
+}
+return new { doors = n, without_that_parameter = none, narrower = rows };
+
+=== shared-coordinates-of
+job: Read the survey coordinates of elements: east, north and height
+words: survey coordinates of element, shared coordinates, easting northing, coordinates of columns, setting out points, real world coordinates
+input: category = "Structural Columns" | the category, as Revit calls it
+reads: yes
+mind: The figures are only as right as the shared coordinates of the project. They are read from the model, not measured on site.
+---
+var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == (string)inputs["category"]); if (cat == null) throw new InvalidOperationException("Revit has no such category in this language."); var site = doc.ActiveProjectLocation; var rows = new List<object>();
+double M(double feet) => Math.Round(ToMm(feet) / 1000, 3);
+foreach (var e in new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType())
+{ if (e.Location is not LocationPoint p) continue; var s = site.GetProjectPosition(p.Point); rows.Add(new { id = e.Id.Value, mark = e.get_Parameter(BuiltInParameter.ALL_MODEL_MARK)?.AsString(), east_m = M(s.EastWest), north_m = M(s.NorthSouth), height_m = M(s.Elevation) }); }
+return new { site = site.Name, rows };
+
+=== material-quantities
+job: Volume and area of every material, by category
+words: material quantities, material takeoff, concrete volume, quantity by material, boq from model
+input: categories = ["Walls", "Floors", "Structural Columns", "Structural Framing"] | categories, as Revit calls them
+reads: yes
+mind: Figures of the model as it is drawn, without waste or reinforcement. Paint is left out.
+---
+var sums = new SortedDictionary<string, (double V, double A, int N)>(); var missing = new List<string>();
+foreach (var name in ((IEnumerable<object>)inputs["categories"]).Cast<string>())
+{
+    var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == name); if (cat == null) { missing.Add(name); continue; }
+    foreach (var e in new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType()) foreach (var id in e.GetMaterialIds(false))
+    { var k = name + " | " + (doc.GetElement(id)?.Name ?? "none"); var s = sums.GetValueOrDefault(k); sums[k] = (s.V + e.GetMaterialVolume(id), s.A + e.GetMaterialArea(id, false), s.N + 1); }
+}
+return new { rows = sums.Select(s => new { what = s.Key, m3 = Math.Round(UnitUtils.ConvertFromInternalUnits(s.Value.V, UnitTypeId.CubicMeters), 3), m2 = Math.Round(UnitUtils.ConvertFromInternalUnits(s.Value.A, UnitTypeId.SquareMeters), 2), elements = s.Value.N }).ToList(), no_such_category = missing };
+
+=== copy-parameter
+job: Copy one parameter into another, for a whole category
+words: copy parameter value, move data to another parameter, transfer parameter, parameter to parameter
+input: category = "Windows" | the category, as Revit calls it
+input: from = "Comments" | where the value is
+input: to = "Mark" | where it goes; the same kind of parameter, or text
+input: only_empty = true | true leaves values alone that are there
+---
+var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == (string)inputs["category"]); if (cat == null) throw new InvalidOperationException("Revit has no such category in this language."); int n = 0, had = 0; var left = new List<long>();
+foreach (var e in new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType().ToList())
+{
+    var a = e.LookupParameter((string)inputs["from"]) ?? doc.GetElement(e.GetTypeId())?.LookupParameter((string)inputs["from"]); var b = e.LookupParameter((string)inputs["to"]); if (a == null || !a.HasValue || b == null || b.IsReadOnly) { left.Add(e.Id.Value); continue; }
+    if ((bool)inputs["only_empty"] && b.HasValue && (b.StorageType != StorageType.String || !string.IsNullOrEmpty(b.AsString()))) { had++; continue; }
+    if (b.StorageType == StorageType.String) b.Set(a.StorageType == StorageType.String ? a.AsString() ?? "" : a.AsValueString() ?? ""); else if (a.StorageType != b.StorageType) { left.Add(e.Id.Value); continue; } else if (a.StorageType == StorageType.Double) b.Set(a.AsDouble()); else if (a.StorageType == StorageType.Integer) b.Set(a.AsInteger()); else b.Set(a.AsElementId()); n++;
+}
+return new { copied = n, had_a_value = had, left };
+
+=== worksets-by-category
+job: Put categories on their worksets
+words: assign worksets, worksets by category, elements to workset, workset create, workset for grids and levels
+input: rules = {"Furniture": "Interior", "Curtain Panels": "Facade"} | category and workset; a workset that is missing is made
+mind: Only in a workshared model. Elements that someone else has checked out are left out and named.
+---
+if (!doc.IsWorkshared) throw new InvalidOperationException("This model is not workshared."); var sets = new FilteredWorksetCollector(doc).OfKind(WorksetKind.UserWorkset).ToDictionary(w => w.Name, w => w.Id); var rows = new List<object>();
+foreach (var r in (IDictionary<string, object>)inputs["rules"])
+{
+    var cat = doc.Settings.Categories.Cast<Category>().FirstOrDefault(c => c.Name == r.Key); if (cat == null) { rows.Add(new { category = r.Key, state = "Revit has no such category in this language" }); continue; }
+    var name = (string)r.Value; if (!sets.TryGetValue(name, out var set)) sets[name] = set = Workset.Create(doc, name).Id; int n = 0; var left = new List<long>();
+    foreach (var e in new FilteredElementCollector(doc).OfCategoryId(cat.Id).WhereElementIsNotElementType().ToList())
+    {
+        var p = e.get_Parameter(BuiltInParameter.ELEM_PARTITION_PARAM); if (p == null || p.AsInteger() == set.IntegerValue) continue;
+        if (p.IsReadOnly || WorksharingUtils.GetCheckoutStatus(doc, e.Id) == CheckoutStatus.OwnedByOtherUser) { left.Add(e.Id.Value); continue; } p.Set(set.IntegerValue); n++;
+    }
+    rows.Add(new { category = r.Key, workset = name, moved = n, left });
+}
+return rows;
+
+=== rooms-from-link
+job: Make rooms where a linked model has them, with number and name
+words: rooms from linked model, copy rooms from link, linked rooms, architect rooms into my model
+input: link = "ARC" | part of the name of the link
+mind: The rooms are placed at the same points; their size comes from walls that bound rooms here, so the link has to be Room Bounding (type properties of the link). Levels are matched by height.
+---
+var links = new FilteredElementCollector(doc).OfClass(typeof(RevitLinkInstance)).Cast<RevitLinkInstance>().Where(l => l.Name.Contains((string)inputs["link"])).ToList(); if (links.Count != 1) throw new InvalidOperationException(links.Count + " links have that name; it has to be one.");
+var other = links[0].GetLinkDocument(); if (other == null) throw new InvalidOperationException("The link is not loaded."); var t = links[0].GetTotalTransform(); var levels = new FilteredElementCollector(doc).OfClass(typeof(Level)).Cast<Level>().ToList();
+var taken = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Select(r => r.Number).ToHashSet(); var made = new List<object>(); var left = new List<string>();
+foreach (var r in new FilteredElementCollector(other).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>())
+{
+    if (r.Location is not LocationPoint at || r.Area == 0) continue; double z = t.OfPoint(new XYZ(0, 0, r.Level.ProjectElevation)).Z; var level = levels.FirstOrDefault(l => Math.Abs(l.ProjectElevation - z) < Mm(20));
+    if (level == null) { left.Add(r.Number + ": no level at that height"); continue; } if (!taken.Add(r.Number)) { left.Add(r.Number + ": the number is there already"); continue; }
+    var p = t.OfPoint(at.Point); var n = doc.Create.NewRoom(level, new UV(p.X, p.Y)); n.Number = r.Number; n.get_Parameter(BuiltInParameter.ROOM_NAME).Set(r.get_Parameter(BuiltInParameter.ROOM_NAME).AsString() ?? ""); made.Add(new { id = n.Id.Value, number = n.Number });
+}
+return new { made, left };
