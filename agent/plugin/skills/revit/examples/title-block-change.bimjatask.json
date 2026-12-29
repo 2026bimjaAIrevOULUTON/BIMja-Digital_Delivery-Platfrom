@@ -1,0 +1,15 @@
+{
+ "format": "bimjatask", "version": 1, "app": "revit",
+ "title": "Change a title block",
+ "about": "Runs in the title block family (.rfa), not in the project. Draws a frame in its own line style, restyles a note, changes the mark, and moves the bottom corner. The labels keep what they show. Put the real path of the picture in before running it.",
+ "steps": [
+  { "id": "look", "do": "rfa.drawn", "with": { "within": [[660, 0], [841, 120]] }, "note": "What is in the bottom right corner now" },
+  { "id": "style", "do": "style.line", "with": { "name": "Frame", "weight": 5, "colour": "#222222" } },
+  { "id": "frame", "do": "detail.line", "with": { "points": [[10, 10], [831, 10], [831, 584], [10, 584]], "closed": true, "style": "Frame" } },
+  { "id": "big", "do": "style.text", "with": { "name": "Title 7 mm", "size_mm": 7, "bold": true } },
+  { "id": "name", "do": "text.set", "with": { "items": { "kind": "text", "text": "EXAMPLE STUDIO" }, "type": "Title 7 mm", "at": [670, 565] } },
+  { "id": "mark", "do": "image.place", "with": { "path": "C:\\Path\\to\\picture.png", "instead_of": { "kind": "image" } } },
+  { "id": "corner", "do": "items.move", "with": { "items": { "kind": ["text", "label"], "within": [[665, 25], [835, 55]] }, "by": [0, 3] } },
+  { "id": "status", "do": "text.create", "with": { "text": "Status", "at": [670, 80] } }
+ ]
+}

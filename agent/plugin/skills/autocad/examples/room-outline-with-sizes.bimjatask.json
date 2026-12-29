@@ -1,0 +1,14 @@
+{
+ "format": "bimjatask", "version": 1, "app": "autocad",
+ "title": "A room outline with sizes and a name",
+ "about": "Makes three layers and draws a 6000 by 4000 room with dimensions and its name. For a drawing in millimetres.",
+ "steps": [
+  { "id": "wall_layer", "do": "layer.set", "with": { "name": "A-WALL", "colour": 7, "lineweight_mm": 0.5 } },
+  { "id": "dim_layer", "do": "layer.set", "with": { "name": "A-DIMS", "colour": 3 } },
+  { "id": "room", "do": "draw.rectangle", "with": { "from": [0, 0], "to": [6000, 4000], "layer": "A-WALL" } },
+  { "id": "width", "do": "draw.dimension", "with": { "points": [[0, 0], [6000, 0]], "offset": -600, "kind": "horizontal", "layer": "A-DIMS" } },
+  { "id": "depth", "do": "draw.dimension", "with": { "points": [[0, 0], [0, 4000]], "offset": -600, "kind": "vertical", "layer": "A-DIMS" } },
+  { "id": "name", "do": "draw.text", "with": { "at": [3000, 2100], "text": "MEETING\n24.0 m2", "height": 200, "width": 3000, "align": "centre", "layer": "A-TEXT" } },
+  { "id": "see", "do": "view.zoom", "with": {} }
+ ]
+}

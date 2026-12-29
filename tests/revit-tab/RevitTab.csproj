@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The add-in's real Ribbon.cs on a make-believe Revit ribbon: one BIMja tab with pyRevit, whichever loads first, also after its Reload.
+       dotnet run -c Release (from this folder, or with the project option from anywhere) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../revit/BIMja.Bridge/Ribbon.cs" Link="Ribbon.cs" />
+  </ItemGroup>
+</Project>

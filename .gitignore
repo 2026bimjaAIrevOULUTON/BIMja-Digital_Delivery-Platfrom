@@ -1,0 +1,30 @@
+node_modules/
+dist/
+dist-agent/
+dist-test/
+revit/**/bin/
+revit/**/obj/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+tests/UnityAdapter/bin/
+tests/UnityAdapter/obj/
+tests/revit-tab/bin/
+tests/revit-tab/obj/
+tests/revit-family/bin/
+tests/revit-family/obj/
+tests/autocad/bin/
+tests/autocad/obj/
+artifacts/
+
+# OpenAI tunnel-client and Node.js for a packed folder are never committed (scripts/pack-agent.mjs)
+/tunnel-client/
+/tools/node/
+
+# The relay is deployed with wrangler from relay/; its local state and packages are never committed
+/relay/.wrangler/
+/relay/node_modules/
+
+__pycache__/

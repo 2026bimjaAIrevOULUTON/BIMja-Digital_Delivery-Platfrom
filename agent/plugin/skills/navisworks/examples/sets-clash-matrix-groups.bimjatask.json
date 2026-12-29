@@ -1,0 +1,13 @@
+{
+ "format": "bimjatask", "version": 1, "app": "navisworks",
+ "title": "Sets by category, clash matrix, groups and report",
+ "about": "Makes a search set for each category, tests ducts, pipes and walls against each other, groups the clashes by the second element and writes a report.",
+ "steps": [
+  { "id": "sets", "do": "sets.create_by", "note": "One search set for each category", "with": { "property": "Element/Category", "folder": "By category", "replace": true } },
+  { "id": "tests", "do": "clash.matrix", "note": "Every pair, 25 mm", "with": { "sets": ["By category/Ducts", "By category/Pipes", "By category/Walls"], "tolerance_mm": 25, "run": true } },
+  { "id": "groups", "do": "clash.group", "note": "One group for each element that is crossed", "with": { "by": "item_b" } },
+  { "id": "open", "do": "clash.results", "with": { "properties": ["Element/System Name"] } },
+  { "id": "views", "do": "view.save_each", "with": { "from": "open", "limit": 20 } },
+  { "id": "report", "do": "clash.report", "with": { "name": "Clash report", "pictures": 20 } }
+ ]
+}

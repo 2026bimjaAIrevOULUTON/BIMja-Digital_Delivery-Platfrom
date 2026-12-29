@@ -1,0 +1,6 @@
+title: Project Standards
+tooltip: Load a standard, save this file as the standard, and see the records.
+layout:
+  - Load
+  - Save
+  - Records

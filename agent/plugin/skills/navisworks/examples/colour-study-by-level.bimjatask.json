@@ -1,0 +1,11 @@
+{
+ "format": "bimjatask", "version": 1, "app": "navisworks",
+ "title": "Colour study by level",
+ "about": "Counts the elements on each level, colours them by level and saves the view and a picture.",
+ "steps": [
+  { "id": "count", "do": "model.count_by", "with": { "property": "Element/Level" } },
+  { "id": "colour", "do": "appearance.colour_by", "with": { "property": "Element/Level", "limit": 12 } },
+  { "id": "view", "do": "view.save", "with": { "name": "Levels in colour", "folder": "BIMja studies", "replace": true } },
+  { "id": "picture", "do": "view.image", "with": { "name": "Levels in colour" } }
+ ]
+}

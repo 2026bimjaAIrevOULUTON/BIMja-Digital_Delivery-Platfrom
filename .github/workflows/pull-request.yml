@@ -1,0 +1,170 @@
+name: Pull request validation
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Record verified build provenance
+        env:
+          BIMJA_BASE_REF: ${{ github.base_ref || 'main' }}
+          BIMJA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          BIMJA_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/build-provenance.mjs
+      - run: npm ci
+      - name: Tools for gates (xmllint for BCF XSD validation)
+        run: sudo apt-get install -y -qq libxml2-utils >/dev/null
+      - name: Reference tools, CI only (IfcOpenShell + ifc4d are LGPL, never bundled)
+        run: pip install --quiet ifcopenshell==0.9.0.post1 && pip install --quiet --no-deps ifc4d==0.9.0 ifc5d==0.9.0 && pip install --quiet openpyxl==3.1.5 ezdxf==1.4.2 pypdf==6.1.3
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Unity adapter timestamp selection (no Editor required)
+        run: dotnet run --project tests/UnityAdapter/UnityAdapter.csproj -c Release
+      - name: Revit bridge harness (the add-in's real WebSocket server, for tests/revit.mjs)
+        run: dotnet build revit/BIMja.Bridge.Harness -c Release --nologo
+      - name: Real DWG test drawings (LibreDWG public test data, GPL, fetched for tests only, never bundled)
+        run: |
+          mkdir -p /tmp/dwg && for f in example_r14.dwg example_2018.dwg example_2000.dwg example_2000.dxf; do
+            curl -fsSL --retry 3 -o /tmp/dwg/$f https://raw.githubusercontent.com/LibreDWG/libredwg/7121ef387234052749075c79eff025678791dfeb/test/test-data/$f; done
+          echo "BIMJA_DWG_DIR=/tmp/dwg" >> "$GITHUB_ENV"
+      - run: npm test
+      - name: Agent evaluation report (scores per brief)
+        run: npm run eval:agents
+      - name: Validate exported IFC with IfcOpenShell
+        run: npm run validate-ifc
+      - name: Reference gates (clash vs IfcOpenShell 0.8.5, CRS vs PROJ); CI only
+        run: pip install --quiet --target /tmp/ios085 --no-deps ifcopenshell==0.8.5 && pip install --quiet pyproj==3.8.0 && IFCOS08=/tmp/ios085 npm run test:ref
+      - run: npm run build
+      - name: Load budget (fails over 600 KB gzipped first load)
+        run: node scripts/budget.mjs --report artifacts/budget.json
+      - name: SBOM (CycloneDX)
+        run: npm run sbom
+      - name: Retain validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-evidence
+          path: artifacts/
+          if-no-files-found: warn
+  windows:
+    # The folder for a Windows PC and the ChatGPT desktop app's local server, on Windows itself (stand-in app, no key, no OpenAI).
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tests/chatgpt-desktop.mjs
+      - run: node tests/app-pack.mjs
+  relay:
+    # The relay for ChatGPT's Server URL, as the Worker that would be deployed: built without an account (dry run), then
+    # the same checks as the Node relay against it in Cloudflare's local runtime. Nothing is deployed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci
+        working-directory: relay
+      - name: Build the Worker (dry run)
+        working-directory: relay
+        run: npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/relay"
+        env: { WRANGLER_SEND_METRICS: "false" }
+      - name: Sign-in and tool calls against the Worker in the local runtime
+        env: { WRANGLER_SEND_METRICS: "false" }
+        run: |
+          (cd relay && npx wrangler dev --port 8787 --ip 127.0.0.1 > "$RUNNER_TEMP/wrangler.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8787/health && break; sleep 1; done
+          BIMJA_RELAY=http://127.0.0.1:8787 node tests/online-link.mjs || { tail -40 "$RUNNER_TEMP/wrangler.log"; exit 1; }
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium firefox
+      - run: sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq && sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install --no-install-recommends -y -qq ffmpeg blender xvfb python3-numpy
+      - run: node tests/logistics-blender.mjs
+      - name: Real DWG test drawings (LibreDWG public test data, GPL, fetched for tests only, never bundled)
+        run: |
+          mkdir -p /tmp/dwg && for f in example_r14.dwg example_2018.dwg example_2000.dwg example_2000.dxf; do
+            curl -fsSL --retry 3 -o /tmp/dwg/$f https://raw.githubusercontent.com/LibreDWG/libredwg/7121ef387234052749075c79eff025678791dfeb/test/test-data/$f; done
+          echo "BIMJA_DWG_DIR=/tmp/dwg" >> "$GITHUB_ENV"
+      - run: npm run build && node tests/shell-browser.mjs && node tests/idle-browser.mjs && node tests/context-browser.mjs && node tests/existing-browser.mjs && node tests/dwg-browser.mjs && node tests/dwg-links-browser.mjs
+      - run: node tests/wind-browser.mjs
+      - name: BIMja inside a chat, its script and its one-file page in a closed frame
+        run: BIMJA_CHROMIUM="$(node -e 'import("playwright").then((p) => console.log(p.chromium.executablePath()))')" node tests/inside.mjs
+      - run: node tests/logistics-browser.mjs
+      - run: xvfb-run -a node tests/render-browser.mjs
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MOZ_WEBRENDER: "1"
+          BIMJA_BROWSERS: chromium,firefox
+      - name: Render the exported scene with external Cycles
+        run: node scripts/render-offline.mjs --scene artifacts/offline/scene.glb --manifest artifacts/offline/render-manifest.json --out artifacts/cycles
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendering-browser-evidence
+          path: artifacts/
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps webkit
+      - run: xvfb-run -a node tests/render-browser.mjs
+        env:
+          BIMJA_BROWSERS: webkit
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendering-webkit-evidence
+          path: artifacts/
+
+  software-webgpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.65.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/fetch-oidn-test-weights.mjs /tmp/bimja-oidn.tza
+      - run: node tests/gpu-effects.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: software-webgpu-evidence
+          path: artifacts/software-webgpu.json

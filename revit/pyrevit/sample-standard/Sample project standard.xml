@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A made-up standard that shows every part of the file. Nothing in it comes from a real project.
+     Make your own with "Save this file as the standard", then add the name rules. Guide: ../STANDARDS.md -->
+<BimjaProjectStandard version="1" name="Sample project standard" revision="P01">
+
+  <!-- added when missing; categories are added, never taken away -->
+  <SharedParameters>
+    <Parameter guid="6b0e1a52-3f1c-4d7e-9a35-1c2f4e8d7a01" name="BJ_Zone" spec="autodesk.spec:spec.string-2.0.0" group="autodesk.parameter.group:identityData-1.0.0" binding="instance" varies="yes" description="Coordination zone">
+      <Category name="OST_Walls" />
+      <Category name="OST_Doors" />
+      <Category name="OST_Rooms" />
+    </Parameter>
+    <Parameter guid="6b0e1a52-3f1c-4d7e-9a35-1c2f4e8d7a02" name="BJ_Suitability" spec="autodesk.spec:spec.string-2.0.0" group="autodesk.parameter.group:identityData-1.0.0" binding="instance">
+      <Category name="OST_Sheets" />
+    </Parameter>
+  </SharedParameters>
+
+  <Units>
+    <Unit spec="autodesk.spec.aec:length-2.0.0" unit="autodesk.unit.unit:millimeters-1.0.1" accuracy="1" />
+    <Unit spec="autodesk.spec.aec:area-2.0.0" unit="autodesk.unit.unit:squareMeters-1.0.1" accuracy="0.01" />
+  </Units>
+
+  <!-- with file="My content.rvt" beside this file, missing items are copied from it -->
+  <Content>
+    <Item kind="ViewTemplate" name="BJ PLAN 100" scale="100" detail="Medium" discipline="Coordination" />
+    <Item kind="TextNoteType" name="BJ 2.5 mm" />
+  </Content>
+
+  <Worksets>
+    <Workset name="Shared Levels and Grids" />
+    <Workset name="Architecture" />
+    <Workset name="Links" />
+  </Worksets>
+
+  <!-- the linked project coordinates model decides; fix="ask" means a person ticks it -->
+  <Coordinates source="link" link="*PCM*.rvt" tolerance_mm="1" pin="yes" fix="ask" />
+
+  <!-- pattern: what a right name looks like. Replace: tried in order on a wrong name. Rename: one exact name to another -->
+  <Names>
+    <Rule target="Family" categories="OST_Doors" pattern="^BJ_DOR_[A-Za-z0-9-]+$" example="BJ_DOR_SingleFlush">
+      <Rename from="M_Single-Flush" to="BJ_DOR_SingleFlush" />
+      <Replace find="[ _]+" with="-" />
+      <Replace find="^(?!BJ_DOR_)" with="BJ_DOR_" />
+    </Rule>
+    <Rule target="SheetNumber" pattern="^[A-Z]-[0-9]{4}$" example="A-0101" fix="ask">
+      <Replace find="^([A-Z])([0-9]{4})$" with="\1-\2" />
+    </Rule>
+    <Rule target="View" pattern="^[^a-z]*$" example="PLAN LEVEL 01" ignore="^\{3D" />
+    <Rule target="File" pattern="^BJ-[A-Z]{3}-[A-Z]{2}-M3-[A-Z]-[0-9]{4}" example="BJ-ABC-XX-M3-A-0001" />
+  </Names>
+
+  <UseTemplates>
+    <Use view_type="FloorPlan" name="^PLAN" template="BJ PLAN 100" />
+  </UseTemplates>
+
+  <TitleBlocks>
+    <TitleBlock family="BJ A1" type="A1" replaces="A1 metric" />
+  </TitleBlocks>
+
+  <Sheets>
+    <Sheet number="G-0000" name="COVER SHEET" titleblock="BJ A1 : A1" content="yes" start="yes" />
+    <Sheet number="G-0001" name="DRAWING LIST" titleblock="BJ A1 : A1" />
+  </Sheets>
+
+  <Values>
+    <Value target="ProjectInformation" parameter="Project Number" builtin="PROJECT_NUMBER" value="BJ-SAMPLE" />
+    <Value target="ProjectInformation" parameter="Client Name" builtin="CLIENT_NAME" required="yes" />
+    <Value target="Sheet" parameter="BJ_Suitability" guid="6b0e1a52-3f1c-4d7e-9a35-1c2f4e8d7a02" pattern="^S[0-7]$" />
+  </Values>
+
+  <!-- the Revit API can only check these -->
+  <Phases>
+    <Phase name="Existing" />
+    <Phase name="New Construction" />
+  </Phases>
+  <Browser sheets="BJ sheets" />
+</BimjaProjectStandard>

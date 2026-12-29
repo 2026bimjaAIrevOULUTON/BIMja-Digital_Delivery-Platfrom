@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the add-in's actions on an invented model in the make-believe Navisworks of ../stubs: the logic, not Navisworks itself. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><AssemblyName>BIMja.Agent.Navisworks.Try</AssemblyName><RootNamespace>BIMja.Agent.Navisworks</RootNamespace><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>$(NoWarn);CA1416</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" /><Compile Include="../Host.cs;../Model.cs;../Clash.cs;../Work.cs" /><Compile Include="../../core/*.cs" LinkBase="core" /><EmbeddedResource Include="../../actions/navisworks.json" LogicalName="actions.navisworks.json" />
+    <ProjectReference Include="../stubs/Stubs.csproj" /><PackageReference Include="System.Drawing.Common" Version="8.0.10" />
+  </ItemGroup>
+</Project>

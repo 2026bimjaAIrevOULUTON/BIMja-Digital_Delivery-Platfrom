@@ -1,0 +1,14 @@
+@echo off
+rem Starts BIMja with its ChatGPT connection: Settings, ChatGPT connection takes the tunnel ID and key. See docs\CHATGPT.md.
+rem For a copy of the repository. The package for everyone (BIMja-windows.zip) has INSTALL-BIMJA.cmd and BIMja.cmd instead.
+rem The terminal route still works: node plugin\chatgpt\start.mjs
+setlocal
+set "NODE=%~dp0tools\node\node.exe"
+if not exist "%NODE%" (where node >nul 2>nul && set "NODE=node")
+if not exist "%NODE%" if not "%NODE%"=="node" (echo Node.js 20 or later is needed: https://nodejs.org & pause & exit /b 1)
+if not exist "%~dp0node_modules\ws" (
+  where npm >nul 2>nul || (echo The packages are missing and npm was not found. Use the packaged folder, or install Node.js 20 or later: https://nodejs.org & pause & exit /b 1)
+  echo Installing packages, once... & pushd "%~dp0" & call npm ci & popd
+)
+"%NODE%" "%~dp0plugin\chatgpt\connect.mjs" %*
+pause

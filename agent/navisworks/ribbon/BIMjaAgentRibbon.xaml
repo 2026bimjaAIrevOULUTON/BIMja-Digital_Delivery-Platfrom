@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The BIMja tab on the Navisworks ribbon. Navisworks reads this file when it starts; the ids match the attributes in Plugin.cs. -->
+<RibbonControl x:Uid="BIMjaAgentRibbon"
+               xmlns="clr-namespace:Autodesk.Windows;assembly=AdWindows"
+               xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:local="clr-namespace:Autodesk.Navisworks.Gui.Roamer.AIRLook;assembly=navisworks.gui.roamer">
+  <RibbonTab Id="ID_BIMjaAgent_Tab" Title="BIMja" KeyTip="BA">
+    <RibbonPanel x:Uid="BIMjaAgent_Panel">
+      <RibbonPanelSource x:Uid="BIMjaAgent_PanelSource" Title="Agent" KeyTip="A">
+        <local:NWRibbonButton x:Uid="BIMjaAgent_Button_context" Id="ID_BIMjaAgent_context" Text="Task Context" Size="Large" ShowText="True" Orientation="Vertical" />
+        <local:NWRibbonButton x:Uid="BIMjaAgent_Button_run" Id="ID_BIMjaAgent_run" Text="Task Run" Size="Large" ShowText="True" Orientation="Vertical" />
+        <local:NWRibbonButton x:Uid="BIMjaAgent_Button_agent" Id="ID_BIMjaAgent_agent" Text="Agent Control" Size="Large" ShowText="True" Orientation="Vertical" />
+        <local:NWRibbonButton x:Uid="BIMjaAgent_Button_centre" Id="ID_BIMjaAgent_centre" Text="MCP Control Centre" Size="Large" ShowText="True" Orientation="Vertical" />
+      </RibbonPanelSource>
+    </RibbonPanel>
+  </RibbonTab>
+</RibbonControl>

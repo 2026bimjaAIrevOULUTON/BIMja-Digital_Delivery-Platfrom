@@ -1,0 +1,10 @@
+{
+ "format": "bimjatask", "version": 1, "app": "autocad",
+ "title": "Fill in the title blocks and plot",
+ "about": "Checks the drawing, writes the revision into every title block and plots all layouts to PDF. Change the block name and the tags to yours.",
+ "steps": [
+  { "id": "check", "do": "drawing.check", "with": {} },
+  { "id": "titles", "do": "block.attributes", "with": { "items": { "block": "TITLE*" }, "values": { "REV": "P02", "DATE": "15.01.2027" } } },
+  { "id": "pdf", "do": "plot.pdf", "with": { "plot_style": "monochrome.ctb" } }
+ ]
+}

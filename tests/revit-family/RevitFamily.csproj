@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The add-in's real code for family files (Agent/Rfa.cs, RfaWork.cs) with the shared core, on a make-believe title block family.
+       dotnet run -c Release (from this folder, or with the project option from anywhere); -p:Year=2027 for the Revit that reads labels -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Year Condition="'$(Year)' == ''">2025</Year>
+    <DefineConstants>$(DefineConstants);REVIT$(Year)</DefineConstants>
+    <IntermediateOutputPath>obj/$(Year)/</IntermediateOutputPath>
+    <OutputPath>bin/$(Year)/</OutputPath>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="bin/**;obj/**" />
+    <Compile Include="../../revit/BIMja.Bridge/Agent/Rfa*.cs" LinkBase="Agent" />
+    <Compile Include="../../agent/core/*.cs" LinkBase="core" />
+    <EmbeddedResource Include="../../agent/actions/revit.json" LogicalName="actions.revit.json" />
+  </ItemGroup>
+</Project>

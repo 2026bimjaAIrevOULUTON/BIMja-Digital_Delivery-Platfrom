@@ -1,0 +1,9 @@
+{ "app": "testapp", "units": "Millimetres.", "actions": {
+ "rooms.list": { "level": "read", "about": "The rooms." },
+ "room.create": { "level": "write", "about": "Makes a room.", "args": { "name": "string! Name", "area": "number Area", "size": "point Size", "kind": "one(office|store) Kind", "tags": "strings Tags" } },
+ "room.rename": { "level": "write", "preview": true, "about": "Renames rooms of an earlier step.", "args": { "from": "string! Step", "prefix": "string! Text before the name" } },
+ "room.delete": { "level": "delete", "about": "Deletes a room.", "args": { "name": "string! Name" } },
+ "file.save": { "level": "file", "about": "Saves." },
+ "wait": { "level": "read", "about": "Waits.", "args": { "seconds": "number! Seconds" } },
+ "api.call": { "level": "write", "about": "Calls.", "args": { "steps": "list! Calls" } }
+ }, "gaps": [ { "wanted": "Rendering", "why": "No API", "instead": "BIMja Render" } ] }

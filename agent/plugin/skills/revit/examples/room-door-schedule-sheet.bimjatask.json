@@ -1,0 +1,13 @@
+{
+ "format": "bimjatask", "version": 1, "app": "revit",
+ "title": "A room with a door, a schedule and a sheet",
+ "about": "Draws four walls and a floor on Level 1, puts a door in the first wall, places a room, and makes a wall schedule on a new sheet.",
+ "steps": [
+  { "id": "walls", "do": "wall.create", "with": { "points": [[0, 0], [6000, 0], [6000, 4000], [0, 4000]], "closed": true, "level": "Level 1", "height_mm": 3000 } },
+  { "id": "floor", "do": "floor.create", "with": { "boundary": [[0, 0], [6000, 0], [6000, 4000], [0, 4000]], "level": "Level 1" } },
+  { "id": "door", "do": "family.place", "with": { "category": "Doors", "level": "Level 1", "at": [2000, 0], "host": "$walls.ids.0" } },
+  { "id": "room", "do": "room.create", "with": { "level": "Level 1", "at": [3000, 2000], "name": "Meeting", "number": "101" } },
+  { "id": "schedule", "do": "schedule.create", "with": { "name": "Wall schedule (BIMja)", "category": "Walls", "fields": ["Family and Type", "Length", "Area"], "sort": ["Family and Type"] } },
+  { "id": "sheet", "do": "sheet.create", "with": { "number": "BJ-01", "name": "Wall schedule", "views": [{ "view": "Wall schedule (BIMja)", "at": [60, 500] }] } }
+ ]
+}

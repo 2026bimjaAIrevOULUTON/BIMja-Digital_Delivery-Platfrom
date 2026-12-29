@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The add-in's real code that reads a drawing (Host.cs, Read.cs) with the shared core, on a make-believe drawing.
+       dotnet run -c Release (from this folder, or with the project option from anywhere) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0649;CS0660;CS0661</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../agent/autocad/Host.cs;../../agent/autocad/Read.cs" LinkBase="autocad" />
+    <Compile Include="../../agent/core/*.cs" LinkBase="core" />
+    <EmbeddedResource Include="../../agent/actions/autocad.json" LogicalName="actions.autocad.json" />
+  </ItemGroup>
+</Project>

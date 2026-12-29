@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The make-believe Navisworks: see Navisworks.cs. The assembly is named like the real one because the add-in looks types up by name. -->
+  <PropertyGroup><TargetFrameworks>net48;net8.0</TargetFrameworks><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><AssemblyName>Autodesk.Navisworks.Api</AssemblyName><RootNamespace>Autodesk.Navisworks.Api</RootNamespace></PropertyGroup>
+  <ItemGroup><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" /></ItemGroup>
+</Project>

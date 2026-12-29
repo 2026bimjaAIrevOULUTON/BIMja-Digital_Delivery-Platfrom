@@ -1,0 +1,12 @@
+.bimja-preview{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text-primary,light-dark(#1d2126,#eceef0));max-width:1000px;margin:0 auto}
+.bimja-preview canvas{display:block;width:100%;height:clamp(240px,56vw,460px);border-radius:10px;background:light-dark(#e6eaee,#22262b);touch-action:pan-y;cursor:grab}
+.bimja-preview canvas:active{cursor:grabbing}
+.bimja-preview :focus-visible{outline:2px solid #e63346;outline-offset:2px}
+.bj-say{margin:10px 2px 8px;min-height:1.45em}
+.bj-say b{font-weight:600;font-variant-numeric:tabular-nums;margin-right:.5em}
+.bj-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bj-row input{flex:1 1 140px;min-width:100px;accent-color:#e63346;height:32px;margin:0 4px}
+.bj-row button{font:inherit;color:inherit;min-height:34px;padding:4px 11px;border-radius:7px;border:1px solid light-dark(#c3c9cf,#454b52);background:light-dark(#fff,#2b3036);cursor:pointer}
+.bj-row button:hover{background:light-dark(#f1f3f5,#353b42)}
+.bj-row button[data-do=play]{background:#c92a3b;border-color:#c92a3b;color:#fff;min-width:74px}
+.bj-row button:disabled{opacity:.45;cursor:default}

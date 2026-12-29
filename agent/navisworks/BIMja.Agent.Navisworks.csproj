@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The BIMja add-in for Navisworks Manage and Simulate (.NET Framework 4.8). Navisworks needs a build for each year, made against its own
+       DLLs; the installer does that on the PC. By hand:
+         dotnet build -c Release -p:NavisworksDir="C:\Program Files\Autodesk\Navisworks Manage 2026"
+       The Autodesk DLLs stay where they are: they are never copied or shipped.
+       -p:Stubs=true builds against the make-believe Navisworks in stubs/ instead, to check the code. That build is not usable. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>BIMja.Agent.Navisworks</AssemblyName><RootNamespace>BIMja.Agent.Navisworks</RootNamespace><Version>1.8.2</Version>
+    <Company>BIMja</Company><Product>BIMja for Navisworks</Product><Copyright>Copyright (c) 2026 Angad Tiwari (BIMja). All rights reserved.</Copyright>
+    <BimjaDefines Condition="'$(BimjaDefines)' == ''">BIMJA_RIBBON;BIMJA_HIDE;BIMJA_COM</BimjaDefines><BimjaDefines Condition="'$(BimjaDefines)' == 'none'"></BimjaDefines>
+    <DefineConstants>$(DefineConstants);$(BimjaDefines)</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NavisworksDir Condition="'$(NavisworksDir)' == ''">C:\Program Files\Autodesk\Navisworks Manage 2026</NavisworksDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" /><Compile Include="../core/**/*.cs" LinkBase="core" /><EmbeddedResource Include="../actions/navisworks.json" LogicalName="actions.navisworks.json" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="Microsoft.CSharp" />
+    <None Include="ribbon/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Stubs)' == 'true'"><ProjectReference Include="stubs/Stubs.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(Stubs)' != 'true'">
+    <Reference Include="Autodesk.Navisworks.Api"><HintPath>$(NavisworksDir)\Autodesk.Navisworks.Api.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Autodesk.Navisworks.ComApi"><HintPath>$(NavisworksDir)\Autodesk.Navisworks.ComApi.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Autodesk.Navisworks.Interop.ComApi"><HintPath>$(NavisworksDir)\Autodesk.Navisworks.Interop.ComApi.dll</HintPath><Private>false</Private><EmbedInteropTypes>false</EmbedInteropTypes></Reference>
+  </ItemGroup>
+</Project>

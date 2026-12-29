@@ -1,0 +1,160 @@
+name: Agent for Navisworks, Revit and AutoCAD
+# Checks BIMja's agent: the shared part and the chat's server, the three add-ins (AutoCAD and Revit against the makers' reference
+# assemblies, Navisworks against the make-believe one in agent/navisworks/stubs), the chat plugin, and the installer on Windows.
+# It leaves the one package people install from as an artifact: the BIMja app, the add-ins, and the plugin with its server. Nothing from Autodesk is in it.
+# Run by hand with draft_release, the package goes to one draft release, v<version>.
+on:
+  push: { branches: [main], paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
+  pull_request: { paths: ["agent/**", "revit/BIMja.Bridge/**", "tests/agent/**", "tests/autocad/**", "tests/fixtures/package.mjs", "tests/app-pack.mjs", "tests/chatgpt-desktop.mjs", "scripts/pack-*.mjs", "plugin/chatgpt/**", "mcp/**", "src/commands/files.js", "src/app/agent-files.js", "revit/pyrevit/**", "plugin/inside/**", "tests/inside.mjs", ".github/workflows/agent.yml"] }
+  workflow_dispatch:
+    inputs:
+      draft_release: { description: Attach the package to one DRAFT release (nothing is public until it is published on the Releases page), type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Shared part
+        run: dotnet build agent/testhost -c Release --nologo && dotnet agent/testhost/bin/Release/net8.0/BIMja.Agent.TestHost.dll self
+      - name: Actions, task rules, server and plugin files
+        run: BIMJA_AGENT_HOST=$PWD/agent/testhost/bin/Release/net8.0/BIMja.Agent.TestHost.dll npm run test:agent
+      - name: Navisworks actions on an invented model
+        run: dotnet run --project agent/navisworks/try -c Release
+      - name: Task Context and finding items in AutoCAD on an invented drawing (make-believe AutoCAD)
+        run: dotnet run --project tests/autocad -c Release
+      - name: The Navisworks add-in compiles with all its parts and without them
+        run: |
+          for d in "BIMJA_RIBBON%3BBIMJA_HIDE%3BBIMJA_COM" "BIMJA_RIBBON%3BBIMJA_HIDE" BIMJA_RIBBON none; do dotnet build agent/navisworks -c Release -p:Stubs=true "-p:BimjaDefines=$d" --nologo -warnaserror; done
+  addins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x\n10.0.x" }
+      - name: AutoCAD
+        run: for v in 2024 2025 2027; do dotnet build agent/autocad -c Release -p:Acad=$v --nologo -warnaserror; done
+      - name: Revit
+        run: for v in 2025 2026 2027; do dotnet build revit/BIMja.Bridge -c Release -p:RevitVersion=$v --nologo -warnaserror; done
+      - uses: actions/upload-artifact@v4
+        with: { name: built-addins, path: "agent/autocad/bin/Release/*/BIMja.*.dll\nrevit/BIMja.Bridge/bin/Release/*/BIMja.*.dll", if-no-files-found: error, retention-days: 3 }
+  inside:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: The plugin that runs inside the chat, with no server
+        run: node scripts/pack-agent.mjs && node tests/inside.mjs --packed dist-agent/inside
+      - name: The same in OpenAI's Codex and its closed sandbox (only here, not in the package; no account)
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex" --no-audit --no-fund @openai/codex@0.180.0; sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0 || true
+          BIMJA_CODEX="$RUNNER_TEMP/codex/node_modules/.bin/codex" node tests/agent/codex-inside.mjs
+  windows:
+    needs: addins
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: npm ci
+      - name: Build the app
+        run: npm run build
+      - name: The app from a packed folder on Windows, opened from its icon and by a chat (stand-in window)
+        run: node tests/chatgpt-desktop.mjs; if ($LASTEXITCODE) { exit 1 }; node tests/app-pack.mjs
+      - uses: actions/download-artifact@v4
+        with: { name: built-addins }
+      - name: OpenAI's tunnel-client for ChatGPT on the web, checked against its release's SHA-256 list
+        env: { GH_TOKEN: "${{ github.token }}", TC_TAG: v0.0.23 }
+        run: |
+          $ErrorActionPreference = "Stop"; $dl = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\tc-download"; $zip = "tunnel-client-$($env:TC_TAG)-windows-amd64.zip"
+          gh release download $env:TC_TAG --repo openai/tunnel-client --dir $dl --pattern $zip --pattern "SHA256SUMS.txt"; if ($LASTEXITCODE) { exit 1 }
+          $want = (Get-Content "$dl\SHA256SUMS.txt" | Where-Object { ($_.Trim() -split "\s+\*?", 2)[1] -eq $zip }) -split "\s+" | Select-Object -First 1
+          if (-not $want -or $want -ne (Get-FileHash "$dl\$zip" -Algorithm SHA256).Hash.ToLower()) { throw "$zip does not match the release's SHA256SUMS.txt" }
+          Expand-Archive "$dl\$zip" "$env:RUNNER_TEMP\tc"; $exe = Get-ChildItem "$env:RUNNER_TEMP\tc" -Recurse -Filter tunnel-client.exe | Select-Object -First 1; Get-ChildItem $exe.DirectoryName | Select-Object Name, Length
+          "TC_DIR=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+      - name: The link and the server as Navisworks uses them (.NET Framework, Windows pipes), and the web connection with OpenAI's program
+        run: |
+          $env:BIMJA_TUNNEL_CLIENT = "$env:TC_DIR\tunnel-client.exe"
+          dotnet build agent/testhost -c Release --nologo; if ($LASTEXITCODE) { exit 1 }
+          $env:BIMJA_AGENT_HOST = "$PWD\agent\testhost\bin\Release\net48\BIMja.Agent.TestHost.exe"
+          & $env:BIMJA_AGENT_HOST self; if ($LASTEXITCODE) { exit 1 }
+          npm run test:agent; if ($LASTEXITCODE) { exit 1 }
+      - name: Node.js for the package, checked against nodejs.org's SHA-256 list
+        run: |
+          $ErrorActionPreference = "Stop"; $v = node -p "process.version"; $dir = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\node"; $PSDefaultParameterValues["Invoke-WebRequest:MaximumRetryCount"] = 5; $PSDefaultParameterValues["Invoke-WebRequest:RetryIntervalSec"] = 10
+          Invoke-WebRequest "https://nodejs.org/dist/$v/win-x64/node.exe" -OutFile "$dir\node.exe"; Invoke-WebRequest "https://nodejs.org/dist/$v/SHASUMS256.txt" -OutFile "$env:RUNNER_TEMP\SHASUMS256.txt"; Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$v/LICENSE" -OutFile "$dir\LICENSE"
+          $want = (Select-String -Path "$env:RUNNER_TEMP\SHASUMS256.txt" -Pattern "\s+win-x64/node\.exe$").Line.Split(" ")[0]; if (-not $want -or $want -ne (Get-FileHash "$dir\node.exe" -Algorithm SHA256).Hash.ToLower()) { throw "node.exe does not match nodejs.org's SHA-256 list" }
+      - name: Make the package
+        run: |
+          Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.Net.Compilers.Toolset/4.11.0" -MaximumRetryCount 5 -RetryIntervalSec 10 -OutFile "$env:RUNNER_TEMP\microsoft.net.compilers.toolset.4.11.0.nupkg"
+          node scripts/pack-agent.mjs --package --dist dist --node "$env:RUNNER_TEMP\node\node.exe" --node-licence "$env:RUNNER_TEMP\node\LICENSE" --compiler "$env:RUNNER_TEMP\microsoft.net.compilers.toolset.4.11.0.nupkg" --tunnel $env:TC_DIR; if ($LASTEXITCODE) { exit 1 }
+      - name: The plugin that runs inside the chat, on Windows
+        run: node tests/inside.mjs --packed dist-agent/inside
+      - name: OpenAI's Codex, the engine of the ChatGPT desktop app, to try the plugin in (only here, not in the package; no account)
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP\codex" --no-audit --no-fund @openai/codex@0.180.0; if ($LASTEXITCODE) { exit 1 }
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\codex" -Recurse -Filter codex.exe | Select-Object -First 1; if (-not $exe) { throw "no codex.exe" }; & $exe.FullName --version; "BIMJA_CODEX=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Install, open, work through the plugin, install again, take out (Windows PowerShell 5.1, make-believe Autodesk programs)
+        run: ./tests/agent/installer.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: BIMja-windows, path: "dist-agent/BIMja-*\n!dist-agent/BIMja-plugin-*\n!dist-agent/BIMja-plugin-*/**", include-hidden-files: true, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: BIMja-chatgpt-plugin, path: dist-agent/BIMja-plugin-*, include-hidden-files: true, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        with: { name: bimjaagent-chat-files, path: dist-agent/chat, if-no-files-found: error }
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.draft_release
+    needs: [checks, inside, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: BIMja-windows, path: package }
+      - uses: actions/download-artifact@v4
+        with: { name: BIMja-chatgpt-plugin, path: plugin }
+      - uses: actions/download-artifact@v4
+        with: { name: bimjaagent-chat-files, path: chat }
+      - name: Zip, and attach it to one draft release
+        run: |
+          v=$(tr -d '[:space:]' < agent/version.txt); [ -d "package/BIMja-$v" ] || { mkdir p2; mv package "p2/BIMja-$v"; mv p2 package; }
+          [ -f "package/BIMja-$v/chatgpt/.agents/plugins/marketplace.json" ] && [ -f "package/BIMja-$v/app/dist/index.html" ] && [ -f "package/BIMja-$v/chatgpt-inside/.agents/plugins/marketplace.json" ]; ! find "package/BIMja-$v/chatgpt-inside" -name "*mcp*" | grep -q .
+          (cd package && zip -qr ../BIMja-windows.zip "BIMja-$v")
+          [ -f plugin/plugin.json ] || { mkdir p3; mv plugin/BIMja-plugin-"$v" p3/plugin; rm -r plugin; mv p3/plugin plugin; } # one folder is handed over without its name
+          (cd plugin && [ -f mcp.json ] && [ -f tools/node/node.exe ] && zip -qr ../BIMja-chatgpt-plugin.zip .); [ "$(stat -c %s BIMja-chatgpt-plugin.zip)" -lt 100000000 ] # OpenAI takes up to 100 MB
+          cp chat/bimjaagent.zip BIMja-inside-chatgpt.zip; unzip -l BIMja-inside-chatgpt.zip | grep -q skills/bimja-app/scripts/bimja.mjs; ! unzip -l BIMja-inside-chatgpt.zip | grep -qi mcp.json
+          cat > notes.md <<END
+          **BIMja-windows.zip** is everything in one package: the BIMja app for this PC, which works without the internet; the BIMja tab for Navisworks, Revit (with Project Standards and Revit handover, which need pyRevit) and AutoCAD; and the plugin bimjaagent for ChatGPT's desktop app. The installer puts the one without a server into the app, and each later run replaces it; the one with a local server, which also works directly in the BIMja window and in the three programs, is a question that you can answer with no. BIMja runs no agent and asks no AI of its own.
+
+          Close Navisworks, Revit, AutoCAD and ChatGPT, extract the zip and run INSTALL-BIMJA.cmd. START-HERE.md in it has the first steps. It also brings earlier versions up to date: there is one BIMja in the chat afterwards.
+
+          **BIMja-chatgpt-plugin.zip** is the plugin alone, for a PC where you want only ChatGPT and BIMja: the whole web app is inside it, so nothing else is installed. Upload it in ChatGPT as it is (Plugins, Add, Upload plugin archive) and use it in the desktop app for Windows. It starts a local server.
+
+          **BIMja-inside-chatgpt.zip** is the plugin without any server: all of BIMja as a script and one HTML file that the chat runs in its own workspace. Upload it the same way; the chat has to be able to run code. It models, opens and checks IFC files, draws and exports, shows pictures, and gives back the app with your project as one HTML file. It cannot reach Navisworks, Revit or AutoCAD on your PC: for those it writes task files. All three files hold the same plugin name: use one of them in a chat.
+
+          Checked by machine, on Windows also with OpenAI's own Codex program; not yet proven in the ChatGPT desktop app itself and inside the real Autodesk programs. Try it on a copy of a model. What is new: docs/STATUS.md.
+
+          The zips hold Node.js, and the first also OpenAI's tunnel-client, with their licences, checked against their publishers' lists. No key is in them. Not made or endorsed by Autodesk, pyRevit or OpenAI.
+
+          SHA-256: BIMja-windows.zip $(sha256sum BIMja-windows.zip | cut -d' ' -f1), BIMja-chatgpt-plugin.zip $(sha256sum BIMja-chatgpt-plugin.zip | cut -d' ' -f1), BIMja-inside-chatgpt.zip $(sha256sum BIMja-inside-chatgpt.zip | cut -d' ' -f1)
+          END
+          cat notes.md
+          # The draft of this version may be there already: it gets the new files. One that is public is never changed.
+          state=$(gh release view "v$v" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "$state" = false ]; then echo "v$v is public already: raise the version" >&2; exit 1; fi
+          if [ "$state" = true ]; then gh release upload "v$v" BIMja-windows.zip BIMja-chatgpt-plugin.zip BIMja-inside-chatgpt.zip --clobber && gh release edit "v$v" --draft --target "$GITHUB_SHA" --notes-file notes.md; exit; fi
+          gh release create "v$v" BIMja-windows.zip BIMja-chatgpt-plugin.zip BIMja-inside-chatgpt.zip --draft --target "$GITHUB_SHA" --title "BIMja $v: one package with the app, the add-ins and the ChatGPT plugin" --notes-file notes.md

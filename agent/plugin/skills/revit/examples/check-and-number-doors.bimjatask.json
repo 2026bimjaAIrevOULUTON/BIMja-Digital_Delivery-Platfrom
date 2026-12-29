@@ -1,0 +1,10 @@
+{
+ "format": "bimjatask", "version": 1, "app": "revit",
+ "title": "Check and number the doors",
+ "about": "Lists doors with no fire rating, numbers all doors by place and shows Revit's warnings.",
+ "steps": [
+  { "id": "empty", "do": "items.find", "with": { "items": { "category": "Doors", "where": [["Fire Rating", "empty"]] }, "parameters": ["Fire Rating", "Mark"] } },
+  { "id": "numbers", "do": "parameter.number", "with": { "items": { "category": "Doors" }, "parameter": "Mark", "prefix": "D-", "digits": 3 } },
+  { "id": "warnings", "do": "warnings.list", "with": {} }
+ ]
+}

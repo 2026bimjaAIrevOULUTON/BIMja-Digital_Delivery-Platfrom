@@ -1,0 +1,11 @@
+{
+ "format": "bimjatask", "version": 1, "app": "revit",
+ "title": "First try on a title block",
+ "about": "For a copy of any title block, open in Revit as a family. Draws a red frame on its outer edge and writes a note in the bottom left corner. It changes nothing that is there, and one Undo takes it back.",
+ "steps": [
+  { "id": "size", "do": "rfa.summary", "with": {}, "note": "How large it is and what is drawn" },
+  { "id": "red", "do": "style.line", "with": { "name": "BIMja first try", "weight": 8, "colour": "#C8102E" } },
+  { "id": "frame", "do": "detail.line", "with": { "points": [["$size.from_to.0", "$size.from_to.1"], ["$size.from_to.2", "$size.from_to.1"], ["$size.from_to.2", "$size.from_to.3"], ["$size.from_to.0", "$size.from_to.3"]], "closed": true, "style": "BIMja first try" } },
+  { "id": "note", "do": "text.create", "with": { "text": "BIMja was here: press Undo once", "at": ["$size.from_to.0", "$size.from_to.1"] } }
+ ]
+}

@@ -1,0 +1,3 @@
+title: Save this file as the standard
+tooltip: Writes a standards file from the open project, with its templates, title blocks and types in a content file beside it. Changes nothing in the project.
+context: doc-project

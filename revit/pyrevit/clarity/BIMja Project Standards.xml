@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TaskParameters>
+  <TaskParameter type="Textbox" name="BIMjaStandard" default="" hintTip="Full path of the project standards file (.xml). The task server must be able to read it and the content file beside it." />
+  <TaskParameter type="Combobox" name="BIMjaMode" default="Check only" hintTip="Check only changes nothing. Fix changes the model; it also needs Live Model Update set to Yes.">
+    <Item name="Check only" />
+    <Item name="Fix" />
+  </TaskParameter>
+  <TaskParameter type="Textbox" name="BIMjaRecords" default="" hintTip="Folder for the records. Empty: a records folder beside the standards file." />
+  <TaskParameter type="Textbox" name="BIMjaFolder" default="C:\ProgramData\BIMja\Handover.extension" hintTip="Where the BIMja extension folder is on the task server." />
+</TaskParameters>

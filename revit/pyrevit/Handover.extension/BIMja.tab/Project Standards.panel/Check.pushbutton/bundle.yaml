@@ -1,0 +1,3 @@
+title: Check only
+tooltip: Compares the open file with the project standard. Changes nothing.
+context: doc-project

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A make-believe app (no Autodesk software): the shared core with a few invented rooms, for the tests and the server's end-to-end run.
+       net48 on Windows runs the same pipe code Navisworks uses. -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net8.0;net48</TargetFrameworks>
+    <OutputType>Exe</OutputType><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>BIMja.Agent.TestHost</AssemblyName><RootNamespace>BIMja.Agent</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../core/*.cs" LinkBase="core" />
+    <EmbeddedResource Include="../actions/*.json" LogicalName="actions.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="testapp.json" LogicalName="actions.testapp.json" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+</Project>

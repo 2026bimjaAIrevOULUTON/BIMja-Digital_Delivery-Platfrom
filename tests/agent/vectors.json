@@ -1,0 +1,16 @@
+[
+ {"name":"good task","app":"revit","task":{"format":"bimjatask","version":1,"app":"revit","title":"Walls","steps":[{"id":"w","do":"wall.create","with":{"points":[[0,0],[5000,0]],"level":"Level 1"}},{"do":"parameter.set","with":{"items":{"from":"w"},"values":{"Mark":"${w.count}"}}}]}},
+ {"name":"references everywhere","app":"navisworks","task":{"format":"bimjatask","version":1,"app":"navisworks","title":"Sets","about":"x","for_document":"a.nwd","made_by":"y","steps":[{"id":"c","do":"model.count_by","with":{"property":"Item/Layer"}},{"id":"s","do":"sets.create_search","each":"$c.values","with":{"name":"${item.value}","where":[["Item","Layer","equals","$item.value"]]},"on_error":"continue","note":"one each"},{"do":"view.go","with":{"from_point":"$c.at","to_point":["$c.x",0,1]}}]}},
+ {"name":"not a task","app":"revit","task":{"hello":1}},
+ {"name":"a context file","app":"revit","task":{"format":"bimjacontext","version":1}},
+ {"name":"newer version","app":"revit","task":{"format":"bimjatask","version":2,"app":"revit"}},
+ {"name":"version as text","app":"revit","task":{"format":"bimjatask","version":"1","app":"revit"}},
+ {"name":"other app","app":"revit","task":{"format":"bimjatask","version":1,"app":"autocad","title":"x","steps":[]}},
+ {"name":"no app","app":"revit","task":{"format":"bimjatask","version":1,"title":"x","steps":[]}},
+ {"name":"no steps, no title, extra","app":"revit","task":{"format":"bimjatask","version":1,"app":"revit","steps":[],"code":"x"}},
+ {"name":"unknown action","app":"navisworks","task":{"format":"bimjatask","version":1,"app":"navisworks","title":"x","steps":[{"do":"clash.runn"},{"do":"set.create"},{"with":{}},7]}},
+ {"name":"wrong arguments","app":"autocad","task":{"format":"bimjatask","version":1,"app":"autocad","title":"x","steps":[{"do":"draw.circle","with":{"centre":[1],"radius":"5","colour":1}},{"do":"draw.line","with":{"points":[]}},{"do":"layer.state","with":{"layers":[1],"state":"gone"}},{"do":"drawing.summary","with":{"x":1}},{"do":"items.find","with":[]},{"do":"items.find","with":{"items":[],"limit":1.5}},{"do":"layer.set","with":{"name":"A","plot":"yes"}},{"do":"app.command","with":{"input":"LINE"}},{"do":"draw.text","with":{"at":null,"text":"x","height":1}}]}},
+ {"name":"ids","app":"autocad","task":{"format":"bimjatask","version":1,"app":"autocad","title":"x","steps":[{"id":"a","do":"layers.list"},{"id":"a","do":"layers.list"},{"id":"1b","do":"layers.list"},{"id":"item","do":"layers.list"},{"id":"q","do":"layers.list","on_error":"ignore","when":1}]}},
+ {"name":"references to nothing","app":"autocad","task":{"format":"bimjatask","version":1,"app":"autocad","title":"x","steps":[{"id":"a","do":"draw.text","with":{"at":[0,0],"text":"${b.x} ${a.y} $c","height":"$a.h"}},{"id":"b","do":"draw.text","each":"$z.items","with":{"at":[0,0],"text":"$$item","height":"$item"}},{"id":"c","do":"draw.text","with":{"at":[0,0],"text":"$index","height":1}},{"id":"d","do":"layers.list","each":"items"}]}},
+ {"name":"in a code block","app":"revit","text":"```json\n{\"format\":\"bimjatask\",\"version\":1,\"app\":\"revit\",\"title\":\"x\",\"steps\":[{\"do\":\"levels.list\"}]}\n```"}
+]

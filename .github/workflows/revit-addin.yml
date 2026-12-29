@@ -1,0 +1,59 @@
+name: Revit add-in
+# Builds the BIMja Bridge for each supported Revit version against Revit's reference assemblies from NuGet
+# (compile-time only; nothing from Autodesk is shipped) and uploads a ready-to-install zip per version.
+on:
+  push: { branches: [main], paths: ["revit/**", "agent/core/**", "agent/actions/revit.json", "tests/revit-family/**", ".github/workflows/revit-addin.yml"] }
+  pull_request: { paths: ["revit/**", "agent/core/**", "agent/actions/revit.json", "tests/revit-family/**", "src/revit/**", "tests/revit.mjs", "tests/revit-handover.mjs", "tests/revit-standards.mjs", "tests/pyrevit/**", "tests/revit-tab/**", ".github/workflows/revit-addin.yml"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { revit: [2025, 2026, 2027] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x\n10.0.x" }
+      - name: Build for Revit ${{ matrix.revit }}
+        run: dotnet build revit/BIMja.Bridge -c Release -p:RevitVersion=${{ matrix.revit }} --nologo -warnaserror
+      - name: Package
+        run: |
+          out=revit/BIMja.Bridge/bin/Release/${{ matrix.revit }}
+          mkdir -p pkg/BIMja.Bridge
+          cp $out/BIMja.Bridge.dll pkg/BIMja.Bridge/
+          cp revit/BIMja.Bridge/BIMja.Bridge.addin pkg/
+          cp revit/scripts/install.ps1 revit/README.md pkg/
+          if ls pkg/BIMja.Bridge/RevitAPI*.dll 1>/dev/null 2>&1; then echo "Autodesk assemblies must never be packaged"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "BIMja.Bridge-Revit${{ matrix.revit }}", path: pkg }
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - run: npm ci
+      - run: dotnet build revit/BIMja.Bridge.Harness -c Release --nologo
+      - name: Bridge protocol end to end (Node link ↔ the add-in's C# WebSocket server)
+        run: node tests/revit.mjs
+      - name: One BIMja tab with pyRevit, whichever loads first, also after its Reload (the add-in's Ribbon.cs, make-believe ribbon)
+        run: dotnet run --project tests/revit-tab -c Release
+      - name: Family files (.rfa), an invented title block read and changed by the add-in's own code (make-believe Revit; 2027 reads labels)
+        run: for y in 2025 2027; do dotnet run --project tests/revit-family -c Release -p:Year=$y; done
+      # pyRevit's default engine is IronPython 2.7. Revit itself is simulated: this checks the calls, not real Revit.
+      - name: IronPython 2.7
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ipy.zip" https://github.com/IronLanguages/ironpython2/releases/download/ipy-2.7.12/IronPython.2.7.12.zip
+          echo "fe01eb6037411036f7f600736f9557b2eb44874cf1979252a4541349846505d7  $RUNNER_TEMP/ipy.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/ipy.zip" -d "$RUNNER_TEMP/ipy"
+      - name: Handover file to pyRevit buttons (Python 3 and IronPython 2.7, simulated Revit)
+        run: BIMJA_IPY="$RUNNER_TEMP/ipy/netcoreapp3.1/ipy.dll" node tests/revit-handover.mjs
+      - name: Project standards buttons and Clarity script (Python 3 and IronPython 2.7, simulated Revit)
+        run: BIMJA_IPY="$RUNNER_TEMP/ipy/netcoreapp3.1/ipy.dll" node tests/revit-standards.mjs
+      - name: One-step install of the buttons
+        run: |
+          APPDATA="$RUNNER_TEMP/appdata" pwsh -NoProfile -File revit/pyrevit/install.ps1
+          diff -r revit/pyrevit/Handover.extension "$RUNNER_TEMP/appdata/pyRevit/Extensions/Handover.extension"
