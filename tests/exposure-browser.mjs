@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { REGISTRY } from "../src/commands/registry.js";
+import "../src/commands/examples.js";
 
 const PORT = 5175, URL_ = `http://127.0.0.1:${PORT}`, server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", String(PORT), "--strictPort"], { stdio: "ignore" }); let browser;
 try {
