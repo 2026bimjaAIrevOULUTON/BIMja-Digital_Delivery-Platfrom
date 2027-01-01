@@ -8,6 +8,7 @@ import { join, extname, normalize, resolve, sep } from "node:path";
 import { Bus } from "../src/core/bus.js";
 import { installCore } from "../src/core/handlers.js";
 import { REGISTRY } from "../src/commands/registry.js";
+import "../src/commands/examples.js";
 import { buildTables, toCsv } from "../src/analytics/export.js";
 import { checkRequest } from "../src/app/feedback.js";
 import { openStore, checkPassword, hashPassword, ROLES } from "./store.js";

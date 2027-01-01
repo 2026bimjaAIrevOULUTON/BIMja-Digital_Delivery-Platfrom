@@ -7,22 +7,23 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 export function initSessionUI({ bus, viewer, run, toast, download, onAuthoredChange }) {
   // ---------- palette ----------
-  const dlg = $("#palette"); let current = null, active = 0;
+  const dlg = $("#palette"); let active = 0;
   const list = () => REGISTRY.filter((r) => r.status === "live" || r.status === "stub");
-  function openPalette(name) {
-    $("#paletteSearch").value = ""; renderList(""); $("#paletteEdit").hidden = true; $("#paletteList").hidden = false;
+  function openPalette(name, given, find = "") {
+    active = 0; $("#paletteSearch").value = find; renderList(find); $("#paletteEdit").hidden = true; $("#paletteList").hidden = false;
     if (!dlg.open) dlg.showModal();
-    if (name) pick(name); else $("#paletteSearch").focus();
+    if (name) pick(name, given); else $("#paletteSearch").focus();
   }
   function renderList(q) {
     const f = q.toLowerCase(); const items = list().filter((r) => !f || r.name.includes(f) || r.help.toLowerCase().includes(f) || r.domain.includes(f));
     active = Math.min(active, Math.max(0, items.length - 1));
     $("#paletteList").innerHTML = items.map((r, i) => `<div class="pal-item${i === active ? " on" : ""}" data-name="${r.name}"><span><b>${r.name}</b> <small>${esc(r.help)}</small></span><span class="st">${r.domain}${r.status === "stub" ? " · soon" : ""}</span></div>`).join("");
   }
-  function pick(name) {
-    current = byName[name]; $("#paletteList").hidden = true; $("#paletteEdit").hidden = false;
+  let form = null; const loadForm = () => (form ||= import("./palette-form.js").then((m) => m.installPaletteForm({ bus, run })));
+  async function pick(name, given) {
+    const current = byName[name]; $("#paletteList").hidden = true; $("#paletteEdit").hidden = false;
     $("#palName").textContent = name; $("#palHelp").textContent = current.help;
-    $("#palArgs").value = JSON.stringify(current.example || {}, null, 2); $("#palOut").textContent = ""; $("#palArgs").focus();
+    try { (await loadForm()).show(name, given); } catch (e) { form = null; toast(e.message); }
   }
   $("#paletteSearch").addEventListener("input", (e) => { active = 0; renderList(e.target.value); });
   $("#paletteSearch").addEventListener("keydown", (e) => {
@@ -34,14 +35,10 @@ export function initSessionUI({ bus, viewer, run, toast, download, onAuthoredCha
   $("#paletteList").addEventListener("click", (e) => { const it = e.target.closest(".pal-item"); if (it) pick(it.dataset.name); });
   $("#paletteForm").addEventListener("submit", async (e) => {
     const how = e.submitter?.value; if (how === "cancel") return; e.preventDefault();
-    let args; try { args = JSON.parse($("#palArgs").value || "{}"); } catch (err) { $("#palOut").textContent = `Arguments are not valid JSON: ${err.message}`; return; }
-    const r = await run(current.name, args, { dry_run: how === "dry" });
-    $("#palOut").textContent = JSON.stringify(r.ok ? { ok: true, rev: r.rev, changed: r.changed, dry_run: r.dry_run, data: summarise(r.data) } : r, null, 2);
-    if (r.ok && how === "run" && current.kind !== "read") setTimeout(() => dlg.close(), 350);
+    if (how) (await loadForm()).send(how);
   });
-  const summarise = (d) => (typeof d === "string" && d.length > 300 ? `${d.slice(0, 80)}… (${d.length} chars)` : d);
   $("#paletteBtn").onclick = () => openPalette();
-  document.querySelectorAll("[data-cmd]").forEach((b) => (b.onclick = () => openPalette(b.dataset.cmd)));
+  document.querySelectorAll("[data-cmd],[data-find]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); openPalette(b.dataset.cmd, null, b.dataset.find); }));
 
   // ---------- session controls ----------
   $("#undo").onclick = () => run("undo", {});

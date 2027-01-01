@@ -19,6 +19,7 @@ import { OPENS, splitFiles } from "../src/commands/files.js";
 import { findCommands } from "./agent-core.mjs";
 import { folder, keep, readFor } from "./disk.mjs";
 
+const VERSION = (() => { try { return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version; } catch { return "0"; } })(); // a packed copy may have no package.json
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : true; };
 const HEADLESS = !!opt("headless", false);
@@ -128,7 +129,7 @@ rl.on("line", async (line) => {
   try {
     if (method === "initialize") {
       clientName = String(params?.clientInfo?.name || "agent").replace(/[^\w.-]/g, "").slice(0, 32) || "agent"; link?.rename();
-      reply(id, { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "bimja", version: "0.3.0" },
+      reply(id, { protocolVersion: params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "bimja", version: VERSION },
         instructions: `BIMja: agentic BIM delivery in the browser, from brief to handover. Call "commands" to learn the surface and "describe" for the model. Your writes are proposals a person applies unless you pass apply:true. Units: mm.${HEADLESS ? " Headless mode." : " You connect to the app the user has open; if none is open, the first command opens it. Send work in batches: script for writes that belong together, bimja_batch for a mix. The user can set changes to apply directly in the bar at the top left of the view."}` });
     } else if (method === "notifications/initialized" || method?.startsWith("notifications/")) { /* no reply */ }
     else if (method === "ping") reply(id, {});

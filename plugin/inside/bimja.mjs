@@ -4,7 +4,7 @@
 // BIMja's engine into skills/bimja/scripts/bimja.mjs of the chat plugin. How a chat uses it: agent/plugin/inside/SKILL.md.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path"; import { fileURLToPath } from "node:url"; import { totalmem } from "node:os";
-import { Bus } from "../../src/core/bus.js"; import { installCore } from "../../src/core/handlers.js"; import { loadKernel } from "../../src/author/kernel.js"; import { REGISTRY } from "../../src/commands/registry.js";
+import "../../src/commands/examples.js"; import { Bus } from "../../src/core/bus.js"; import { installCore } from "../../src/core/handlers.js"; import { loadKernel } from "../../src/author/kernel.js"; import { REGISTRY } from "../../src/commands/registry.js";
 import { OPENS, extOf, refuseFile, splitFiles } from "../../src/commands/files.js"; import { fileArgs, filed } from "../../src/app/agent-files.js";
 import { openIfc } from "./open-ifc.mjs"; import { moving, parts, picture } from "./picture.mjs"; import { preview } from "./preview.mjs"; import { follow, frames, states } from "./story.mjs"; import { Model } from "../../src/author/model.js"; import { findBrowser, inBrowser } from "./browser.mjs"; import { withProject } from "./page.mjs";
 

@@ -1,0 +1,6 @@
+#palForm{max-height:42vh;overflow:auto;margin:8px 0}
+.pf{display:grid;grid-template-columns:minmax(90px,26%) 1fr;gap:1px 10px;align-items:center;margin:5px 0;font-size:12.5px}
+.pf>span{overflow-wrap:anywhere}.pf.must>span::after{content:" *";color:var(--sel)}
+.pf input,.pf select{width:100%;min-width:0}.pf small{grid-column:2;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.pf .bad{border-color:#d9534f}
+#palForm summary,#palJson summary{cursor:pointer;color:var(--muted);font-size:12px;margin:6px 0}
+@media (max-width:520px){.pf{grid-template-columns:1fr}.pf small{grid-column:1}}

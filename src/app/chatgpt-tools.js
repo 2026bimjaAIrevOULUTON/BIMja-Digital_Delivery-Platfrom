@@ -2,6 +2,7 @@
 // tools as the tunnel route (plugin/chatgpt/gateway.mjs in front of mcp/bimja-mcp.mjs --compact); tests/online-link.mjs
 // holds the two lists against each other. No browser API here, so Node can load it (tests, scripts/relay-tools.mjs).
 import { REGISTRY, byName } from "../commands/registry.js";
+import "../commands/examples.js";
 import { splitFiles } from "../commands/files.js";
 
 export const VERSION = "1.1.0";
@@ -29,8 +30,8 @@ export function findCommands({ search, domain } = {}) {
   const live = REGISTRY.filter((r) => r.status === "live");
   if (!search && !domain) { const by = {}; for (const r of live) (by[r.domain] ||= []).push(r.name); return { domains: by, hint: "Call again with search or domain to get arguments and examples." }; }
   const words = String(search || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const hit = live.filter((r) => (!domain || r.domain === domain) && (!words.length || words.every((w) => r.name.includes(w) || r.help.toLowerCase().includes(w) || r.domain.includes(w))));
-  return { count: hit.length, commands: hit.slice(0, 40).map((r) => ({ name: r.name, domain: r.domain, kind: r.kind || "write", help: r.help, args: r.args, example: r.example, needs: r.needs })) };
+  const hit = live.filter((r) => (!domain || r.domain === domain) && (!words.length || words.every((w) => r.name.includes(w) || r.help.toLowerCase().includes(w) || r.domain.includes(w) || Object.keys(r.args).some((k) => k.includes(w)))));
+  return { count: hit.length, ...(hit.length > 60 ? { more: "only the first 60 are here: add a word or a domain" } : {}), commands: hit.slice(0, 60).map((r) => ({ name: r.name, domain: r.domain, kind: r.kind || "write", help: r.help, args: r.args, example: r.example, needs: r.needs })) };
 }
 
 const MAX = 400000; // characters of one answer; more than that is cut, with a note, so one call cannot flood the chat
