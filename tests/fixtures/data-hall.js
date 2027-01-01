@@ -127,8 +127,9 @@ function build() {
     const LET = [["A", 0], ["B", 10000], ["C", 20000], ["D", 26000], ["E", 29000], ["F", 43600], ["G", D]];
     for (const [n, v] of LET) c.push({ name: "grid", owner: S, args: { name: n, zone: `H${k}`, start: P2(-3000, v), end: P2(L + 3000, v) } });
     for (let n = 1; n <= NG; n++) for (const v of [0, 20000, 29000, 43600, D]) { const u = gU(n); mass(`Hall ${k} column ${n}/${LET.find((q) => q[1] === v)[0]}`, R(u - 250, v - 250, u + 250, v + 250), 0, ROOF, "IfcColumn", "S", "S-COLUMN", "#b7b2a8", { material: "Steel" }, S); }
-    // walls (centrelines on the grids); long walls break at the matchline so each sheet part holds whole walls
-    let wn = 0; const wall = (name, a, b, type = "Fire wall 300 EI120", as = null) => { const id = as || `W${++wn}`; c.push({ name: "wall", owner: /Fire|Block/.test(type) ? "fire_engineer" : A, as: `${k}_${id}`, args: { name: `Hall ${k} ${name}`, start: P2(...a), end: P2(...b), type, height: HT } }); return id; };
+    // walls (centrelines on the grids); long walls break at the matchline so each sheet part holds whole walls.
+    // The facade runs 1.2 m past the roof deck as the parapet (HT); internal walls stop at the underside of the deck (ROOF).
+    let wn = 0; const wall = (name, a, b, type = "Fire wall 300 EI120", as = null) => { const id = as || `W${++wn}`; c.push({ name: "wall", owner: /Fire|Block/.test(type) ? "fire_engineer" : A, as: `${k}_${id}`, args: { name: `Hall ${k} ${name}`, start: P2(...a), end: P2(...b), type, height: type === "Precast 300" ? HT : ROOF } }); return id; };
     let dn = 0; const door = (w, offset, type) => c.push({ name: "door", owner: A, args: { wall: `$${k}_${w}`, offset, type, mark: `${k}-D${String(++dn).padStart(3, "0")}` } });
     const room = (name, number, u0, v0, u1, v1) => c.push({ name: "room", owner: A, args: { name, number, boundary: R(u0, v0, u1, v1) } });
     const ext = "Precast 300";
