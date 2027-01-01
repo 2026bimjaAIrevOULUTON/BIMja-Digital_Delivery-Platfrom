@@ -34,7 +34,7 @@ try {
   await page.evaluate(() => document.querySelector("#palette").close());
 
   // the button that did nothing, and a list opened for one subject
-  await page.evaluate(() => document.querySelector("#handoverMark").click()); await page.waitForFunction(async () => (await window.bimja.run("save", {}, { actor: "human" })).data.handover?.at || /Handed over/.test(document.body.textContent));
+  await page.evaluate(() => document.querySelector("#handoverMark").click()); await page.waitForFunction(() => /Handed over on \d{4}/.test(document.querySelector("#toast")?.textContent)); assert.match((await run("save")).data.extra.handover.at, /^\d{4}-\d\d-\d\d$/);
   await page.evaluate(() => document.querySelector('[data-find="im_"]').click()); assert.ok((await page.locator('.pal-item[data-name^="im_"]').count()) >= 25); await page.evaluate(() => document.querySelector("#palette").close());
 
   // every command that needs the view answers there: done, or a reason of its own, never "needs the browser" or an error of the program
