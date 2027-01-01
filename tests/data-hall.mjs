@@ -25,6 +25,9 @@ assert.equal(L.model.data.zones.length, 4, "the hall, its two plan parts and its
 const rows = {}; for (const e of els.filter((e) => e.family === "NVL72 rack")) { const k = e.mark.replace(/-\d+$/, ""); rows[k] = (rows[k] || 0) + 1; }
 assert.equal(Object.keys(rows).length, 12); assert.ok(Object.values(rows).every((n) => n === 8), "8 racks per row");
 assert.equal(els.filter((e) => /busway/.test(e.name || "")).length, 48, "4 busways per row");
+// wall heights: internal walls (fire walls, blockwork) stop at the underside of the roof deck; only the facade runs past it, as the parapet
+const overDeck = (els) => els.filter((e) => e.kind === "wall").filter((w) => { const deck = els.find((e) => e.name === `${w.name.match(/^Hall \w+/)[0]} roof deck`); return (w.base_offset || 0) + w.height > deck.base; });
+assert.deepEqual([...new Set(overDeck(els).map((w) => w.type))], ["Precast 300"], "only the facade passes the roof deck"); assert.equal(overDeck(els).length, 6, "the six facade walls");
 
 // stages: location, cost, programme, drawings, then the asset register
 for (const s of hallStages()) { const q = ex(s.name, s.args); assert.ok(q.ok, `${s.name}: ${JSON.stringify(q.refusals)}`); }
