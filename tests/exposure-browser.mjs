@@ -26,7 +26,7 @@ try {
   // a person fills in a form
   await open("walls"); await field("points").fill("[[0,0],[8000,0],[8000,6000],[0,6000]]"); await field("closed").selectOption("yes"); await page.click("#palDry"); await page.waitForFunction(() => /would add 4/.test(document.querySelector("#palOut").textContent));
   assert.equal((await run("describe")).data.authored.counts.wall || 0, 0, "a dry run changes nothing"); await page.click("#palRun"); await page.waitForFunction(() => !document.querySelector("#palette").open); assert.equal((await run("describe")).data.authored.counts.wall, 4);
-  await open("walls"); await field("points").fill("[[0,0],[80"); await page.click("#palRun"); await page.waitForFunction(() => /points: Not complete/.test(document.querySelector("#palOut").textContent));
+  await open("walls"); await field("points").fill("[[0,0],[80"); await page.click("#palRun"); await page.waitForFunction(() => /points: Not complete/.test(document.querySelector("#palOut").textContent)); await page.click('#paletteForm [value="cancel"]'); await page.waitForFunction(() => !document.querySelector("#palette").open);
   // what a command makes as a file is downloaded
   ok(await run("im_setup"), "im_setup"); await open("im_midp"); let wait = page.waitForEvent("download"); await page.click("#palRun"); assert.match((await wait).suggestedFilename(), /\.xlsx$/);
   // a command that opens a file takes it in the form, and the address in its example is left out

@@ -33,7 +33,7 @@ export function installPaletteForm({ bus, run }) {
   });
   json.addEventListener("change", () => { try { draw(args()); } catch { /* said when it is run */ } });
   async function send(how) {
-    const wrong = box.querySelector(".bad"); if (wrong) { out.textContent = `${wrong.name}: ${wrong.validationMessage}`; wrong.focus(); return; }
+    const wrong = box.querySelector(".bad"); if (wrong) { out.textContent = `${wrong.name}: ${wrong.validationMessage}`; if (wrong.closest("details")) wrong.closest("details").open = true; wrong.focus(); return; }
     let a; try { a = args(); } catch (err) { out.textContent = `Arguments are not valid JSON: ${err.message}`; return; }
     const { name } = command; out.textContent = "Running…"; let given = null;
     if (file) try { const m = await import("./agent-files.js"); given = { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }; for (const k of Object.keys(command.example || {})) if (JSON.stringify(a[k]) === JSON.stringify(command.example[k])) delete a[k]; a = { ...a, ...await m.fileArgs(name, given, { bus }) }; } catch (err) { out.textContent = err.message; return; }
