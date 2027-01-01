@@ -118,7 +118,7 @@ function selectAuthored(id, fly) {
   box.hidden = false;
   $("#closeProps").onclick = () => select(null);
   $("#propDelete").onclick = () => run("delete", { ids: [id] });
-  $("#propEdit").onclick = () => ui.openPalette("set") || setTimeout(() => ($("#palArgs").value = JSON.stringify({ id, name: e.name }, null, 2)), 0);
+  $("#propEdit").onclick = () => ui.openPalette("set", { id, name: e.name });
 }
 function showProps(id) {
   const e = id && state.model?.index.elements.get(id); const box = $("#props");
@@ -420,7 +420,7 @@ if (!document.documentElement.dataset.package) { // Agent chat loads on first us
 }
 import("./app/shell-ui.js").then((m) => { m.installShellUI({ bus, viewer, run, toast, download, plan, state, select }); if (window.__bimjaChatgptLink) document.querySelector("#settingsBtn")?.click(); }).catch((e) => console.error("BIMja shell UI failed to load", e)); // icons, folding sections, views, storyboard: off the first-load budget
 // window.bimja: one function per registered command (same names, args, refusals as MCP), plus run() and helpers
-window.bimja = { version: "0.3.0", run: (name, args, opts = {}) => run(name, args, { actor: "agent:console", ...opts }) };
+window.bimja = { version: __BIMJA_BUILD__.version, run: (name, args, opts = {}) => run(name, args, { actor: "agent:console", ...opts }) };
 for (const r of REGISTRY) window.bimja[r.name] = (args = {}, opts = {}) => window.bimja.run(r.name, args, opts);
 Object.assign(window.bimja, {
   summary,

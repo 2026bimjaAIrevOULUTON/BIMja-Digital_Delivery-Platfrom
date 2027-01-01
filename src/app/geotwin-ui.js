@@ -101,6 +101,7 @@ export function installGeoTwin({ bus, viewer, run, toast, resolveElement, select
   $("#addOverlay").onclick = () => run("overlay", { url: $("#overlayUrl").value.trim() });
   $("#addSensor").onclick = () => { const el = window.__bimjaSelectedAuthored || (window.__bimjaSelectedIfc != null ? window.bimja.get(window.__bimjaSelectedIfc)?.globalId : null);
     run("sensor", { kind: $("#sensorKind").value, name: $("#sensorName").value || undefined, ...(el ? { element: el } : {}) }); };
+  $("#handoverMark").onclick = async () => { const r = await run("handover_mark", {}); toast(r.ok ? `Handed over on ${r.data.at}` : r.refusals[0].message); };
   $("#feedSim").onclick = () => run("feed", { mode: "simulated", interval_ms: 800 });
   $("#feedStop").onclick = () => run("feed", { mode: "off" });
   $("#feedMqtt").onclick = () => run("feed", { mode: "mqtt", url: $("#mqttUrl").value.trim(), topic: $("#mqttTopic").value.trim() || "bimja/#" });

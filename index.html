@@ -155,6 +155,11 @@ addEventListener("error", function (e) {
         <button class="tool" id="toolFamily" data-cmd="family" data-ico="family" title="Define a reusable family">Family</button>
         <button class="tool" id="toolPlace" data-cmd="place" data-ico="place" title="Place a family">Place</button>
         <button class="tool" id="toolConnect" data-cmd="connect" data-ico="connect" title="Connect two elements in a system (power, chilled water…) for schematics">Connect</button>
+        <button class="tool" data-cmd="grid" data-ico="array" title="Structural grid line">Grid</button>
+        <button class="tool" data-cmd="zone" data-ico="room" title="Name a zone: drawing packs add sheets cropped to it">Zone</button>
+        <button class="tool" data-cmd="level" data-ico="floor" title="Add a level">Level</button>
+        <button class="tool" data-cmd="type" data-ico="family" title="Add or change a wall, door, window, floor or roof type">Type</button>
+        <button class="tool" data-cmd="named_model" data-ico="copy" title="A model of its own in the federation: shown, hidden and exported apart">Model</button>
         <button class="tool danger" id="deleteSel" data-ico="delete" title="Delete selected (Del)">Delete</button>
       </div>
       <h4 class="sec">Start from an example</h4>
@@ -207,7 +212,7 @@ addEventListener("error", function (e) {
       <h4 class="sec">Revit (BIMja Bridge add-in)</h4>
       <div class="note">BIMja stays the source of truth. Approved changes are rebuilt natively in Revit by the BIMja Bridge add-in on this PC. In Revit: BIMja tab → Connect, then paste the pairing address here.</div>
       <div class="row"><input id="revitPair" placeholder="ws://127.0.0.1:port/token" autocomplete="off" spellcheck="false"><button class="btn" id="revitConnect">Connect</button></div>
-      <div class="row"><button class="btn primary" id="revitSync" title="Send the model to Revit: levels, grids, families, walls, floors, roofs, doors, windows, rooms, instances, sheets">Send model to Revit</button><button class="btn" id="revitStatus" title="Bridge status and the Revit model as last reported">Status</button></div>
+      <div class="row"><button class="btn primary" id="revitSync" title="Send the model to Revit: levels, grids, families, walls, floors, roofs, doors, windows, rooms, instances, sheets">Send model to Revit</button><button class="btn" id="revitStatus" title="Bridge status and the Revit model as last reported">Status</button><button class="btn" data-find="revit_" title="Create, change and read anything in Revit">All commands</button></div>
       <div class="row"><select id="revitFamily"><option value="">Build a Revit family…</option></select><button class="btn" id="revitFamilyBuild">Build family</button></div>
       <div class="note" id="revitInfo">Not connected.</div>
       <h4 class="sec">Revit handover (pyRevit)</h4>
@@ -220,12 +225,12 @@ addEventListener("error", function (e) {
       <h4 class="sec">Information management (ISO 19650)</h4>
       <div class="note">Requirements, BEP, responsibility matrix, TIDP/MIDP, naming and CDE status, level of information need with IDS checks, security triage and H&amp;S register. Every step is also a command (im_*) for agents.</div>
       <div class="row"><button class="btn primary" id="imSetup" title="Start: information standard, starter OIR/PIR/AIR/EIR, task teams">Start ISO 19650</button><button class="btn" id="imAudit" title="Audit the project's information management and model data">Audit project</button></div>
-      <div class="row"><button class="btn" id="imBep">BEP</button><button class="btn" id="imExport" title="Requirements, matrix, MIDP, containers, LOIN, risks, picklists">Workbook</button><button class="btn" id="imIds" title="Level of information need as a buildingSMART IDS file">IDS</button><button class="btn" id="imParams" title="Revit shared parameter file">Shared parameters</button></div>
+      <div class="row"><button class="btn" id="imBep">BEP</button><button class="btn" id="imExport" title="Requirements, matrix, MIDP, containers, LOIN, risks, picklists">Workbook</button><button class="btn" id="imIds" title="Level of information need as a buildingSMART IDS file">IDS</button><button class="btn" id="imParams" title="Revit shared parameter file">Shared parameters</button><button class="btn" data-find="im_" title="Requirements, teams, TIDP, containers, LOIN, checks, risks">All steps</button></div>
       <div class="note" id="imInfo"></div>
       <h4 class="sec">Scan to BIM (point clouds)</h4>
       <div class="note">E57, LAS, LAZ, PLY, PTS, PTX, XYZ/TXT/CSV. Autodesk RCP/RCS: link them in Revit through the bridge, then sample them here.</div>
       <div class="row"><label class="btn" title="Read a point cloud">Open point cloud…<input type="file" id="scanFile" accept=".e57,.las,.laz,.ply,.pts,.ptx,.xyz,.txt,.csv,.asc" hidden></label><button class="btn" id="scanDetect" title="Find floors, walls, columns and pipes">Detect</button><button class="btn primary" id="scanToBim" title="Model what was detected (a proposal you apply)">Model it</button></div>
-      <div class="row"><input id="scanRcp" placeholder="RCP/RCS path on the Revit PC" autocomplete="off" spellcheck="false"><button class="btn" id="scanRevit" title="Link in Revit and sample the points back">Via Revit</button></div>
+      <div class="row"><input id="scanRcp" placeholder="RCP/RCS path on the Revit PC" autocomplete="off" spellcheck="false"><button class="btn" id="scanRevit" title="Link in Revit and sample the points back">Via Revit</button><button class="btn" data-cmd="scan_deviation" title="How well the model fits the scan">Fit to scan</button></div>
       <div class="note" id="scanInfo">No point cloud loaded.</div>
       <h4 class="sec">Shared project (team server)</h4>
       <div id="srvBox"><div class="note" id="srvState">Checking for a team server…</div>
@@ -311,7 +316,7 @@ addEventListener("error", function (e) {
       <div class="row"><button class="btn" id="pdfAlign" title="Match the drawing's grid bubbles to the model grids">Align to grids</button><button class="btn" id="pdfShow">Show in 3D</button></div>
       <div class="note" id="pdfInfo">Import a PDF plan. Grid bubbles that match the model's grids align it automatically; otherwise use sheet_align with picked points.</div>
       <h4 class="sec">Drawing packs</h4>
-      <div class="row"><select id="packKind"><option value="construction">Full construction set (CD)</option><option value="submission">Authority submission (UP 2026)</option><option value="data_centre">Data centre</option><option value="building">Building</option><option value="process_plant">Process plant</option><option value="airport">Airport</option><option value="institute">Institute</option><option value="infrastructure">Infrastructure</option><option value="excavation">Excavation</option><option value="heritage">Heritage</option></select><button class="btn primary" id="packAdd">Add drawing pack</button></div>
+      <div class="row"><select id="packKind"><option value="construction">Full construction set (CD)</option><option value="submission">Authority submission (UP 2026)</option><option value="data_centre">Data centre</option><option value="building">Building</option><option value="process_plant">Process plant</option><option value="airport">Airport</option><option value="institute">Institute</option><option value="infrastructure">Infrastructure</option><option value="excavation">Excavation</option><option value="heritage">Heritage</option></select><button class="btn primary" id="packAdd">Add drawing pack</button><button class="btn" data-cmd="bwic">Builder's work</button><button class="btn" data-cmd="spools">Pipe spools</button></div>
       <p class="note">Each pack adds only the sheets the model can fill: services by discipline, coordinated services with clashes ringed, isometrics, spools, builder's work, plant, containment, single-line diagrams, whitespace, equipment and fire strategy.</p>
       <h4 class="sec">Issue</h4>
       <div class="row"><select id="publishStatus"></select><button class="btn primary" id="publishBtn">Publish (PDF + DXF + Excel)</button><button class="btn" id="asBuilt" title="Re-issue every sheet with status CR (as constructed)">Issue as-built</button><button class="btn" id="stdCheck" title="Check every sheet against the drafting standard: paper, frame, title block, line widths, lettering, scale, numbering, north point, completeness">Check standards</button></div>
@@ -454,7 +459,7 @@ addEventListener("error", function (e) {
     <div id="paletteList"></div>
     <div id="paletteEdit" hidden>
       <div class="pal-head"><b id="palName"></b> <span id="palHelp" class="note"></span></div>
-      <textarea id="palArgs" spellcheck="false"></textarea>
+      <div id="palForm"></div><details id="palJson"><summary>As JSON</summary><textarea id="palArgs" spellcheck="false"></textarea></details>
       <div class="row"><button class="btn" id="palDry" value="dry">Dry run</button><button class="btn primary" id="palRun" value="run">Run</button><button class="btn" value="cancel">Close</button></div>
       <pre id="palOut"></pre>
     </div>
@@ -474,7 +479,7 @@ addEventListener("error", function (e) {
 <label>Render scale <input name="renderScale" type="number" min="0.5" max="1" step="0.01" value="0.67"></label></p>
 <p><label>Local OIDN auxiliary weights (.tza) <input name="oidnFile" type="file" accept=".tza"></label></p>
 <p>Optional: import the auxiliary HDR OIDN weights yourself. No weights download automatically. FSR is spatial EASU/RCAS, not temporal FSR 2/3.</p>
-<button class="btn" data-look>Apply look</button><button class="btn" data-probe>Probe GPU and codecs</button><button class="btn" data-qualify>Save device check report</button>
+<button class="btn" data-look>Apply look</button><button class="btn" data-cmd="render_preset">Ready looks</button><button class="btn" data-cmd="render_job" title="A package for the Blender Cycles worker">Cycles package</button><button class="btn" data-find="render">All commands</button><button class="btn" data-probe>Probe GPU and codecs</button><button class="btn" data-qualify>Save device check report</button>
 <button class="btn" data-live>Start live preview</button><button class="btn" data-stop-live>Return to WebGL</button>
 <p><label>Sun date <input name="sunDate" type="date" value="2026-12-05"></label> <label>Time <input name="sunTime" type="time" value="15:30"></label> <button class="btn" data-sun>Use project sun</button></p>
 </details>
@@ -488,7 +493,7 @@ addEventListener("error", function (e) {
 <label>Face <select name="face"><option>all</option><option>top</option><option>bottom</option><option>east</option><option>west</option><option>north</option><option>south</option></select></label>
 <label>Mapping <select name="projection"><option value="existing">Existing UVs</option><option value="box">Generated box</option><option value="planar">Generated planar</option></select></label>
 <label>Texture scale (metres for generated UVs) <input name="scale" type="number" min=".001" step=".1" value="1"></label>
-<button class="btn" data-assign>Assign appearance</button>
+<button class="btn" data-assign>Assign appearance</button> <button class="btn" data-cmd="material_presets">Starter materials</button> <button class="btn" data-cmd="material_suggest">Suggest materials</button>
 </details>
 <details><summary>Camera</summary>
 <p>Capture two views to create a ten-second tour. Camera coordinates are metres, Y-up.</p>

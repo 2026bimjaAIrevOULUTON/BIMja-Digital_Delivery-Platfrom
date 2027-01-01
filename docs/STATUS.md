@@ -20,7 +20,7 @@ What BIMja 1.10.0 does, what has been checked and what has not.
 
 ## What BIMja does
 
-There are 261 commands, and every one is reachable from the UI, from `window.bimja` and from the runner. Over MCP, the 220 that do not need the 3D view run headless. All of them go through one command bus, which keeps an attributed, undoable log. Agent writes are proposals until a person applies them.
+There are 261 commands, and every one is reachable from the UI, from `window.bimja` and from the runner. Over MCP, the 220 that do not need the 3D view run headless. In the app, `Ctrl+K` opens each one as a form with a field for every option. A test fails when a command reads an option that is not listed. All of them go through one command bus, which keeps an attributed, undoable log. Agent writes are proposals until a person applies them.
 
 | Area | What works |
 |---|---|

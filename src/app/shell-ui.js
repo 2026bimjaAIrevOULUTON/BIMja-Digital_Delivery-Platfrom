@@ -72,10 +72,6 @@ export function installShellUI({ bus, viewer, run, toast, download, plan, state,
     else if ((e.key === "f" || e.key === "F") && !plan.on && !viewer.walk && !stage.on) run("camera", {});
   });
 
-  // ---------- copy / rotate / mirror start from the selection ----------
-  for (const [btn, extra] of [["#toolCopy", { by: [0, 3000] }], ["#toolRotate", { angle_deg: 90 }], ["#toolMirror", { line: [[0, 0], [0, 1000]], copy: true }]]) $(btn).addEventListener("click", () => {
-    const id = window.__bimjaSelectedAuthored; if (id) setTimeout(() => ($("#palArgs").value = JSON.stringify({ ids: [id], ...extra }, null, 2)), 0); else toast("Tip: select an element first and its id is filled in"); });
-
   // ---------- start screen ----------
   $("#wlNew").onclick = () => { document.querySelector('#subtabs [data-tab="create"]').click(); if (!plan.on) $("#viewMode").click(); toast("Pick Wall, then click points in the plan. Enter finishes the run."); };
   $("#wlTeam").onclick = () => document.querySelector('#subtabs [data-tab="brief"]').click();

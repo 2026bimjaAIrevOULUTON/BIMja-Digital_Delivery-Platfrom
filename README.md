@@ -39,7 +39,7 @@ Each delivery phase has a lead agent: Planner, Surveyor, Architect, Coordinator,
 2. Open your own model with **Import** (from Revit, use *Export → IFC*).
 3. No model yet? Press **Start a model** and draw walls, doors and columns in plan.
 4. Move through the phases on the bar along the top: **Brief → Site → Design → Coordinate → Document → Construct → Handover**.
-5. Press `Ctrl+K` (`⌘K` on Mac) to search for and run any command.
+5. Press `Ctrl+K` (`⌘K` on Mac) to search for and run any command: it opens as a form with a field for each option, filled with an example.
 
 ## The seven delivery phases
 

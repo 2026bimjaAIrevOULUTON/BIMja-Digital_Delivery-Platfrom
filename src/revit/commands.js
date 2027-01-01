@@ -92,18 +92,18 @@ export function installRevit(bus) {
     return { ...queue(bus, [op]), bimja_id: op.bimja_id, route: PLACEMENTS[placement].route };
   });
 
-  const MODIFY_OPS = ["modify", "delete", "copy", "move", "rotate", "mirror", "array", "join", "cut", "host"];
+  const MODIFY_OPS = ["modify", "delete", "copy", "move", "rotate", "mirror", "array", "join", "cut"];
   bus.register("revit_modify", (a) => {
-    const operation = a.operation || "modify"; if (!MODIFY_OPS.includes(operation)) fail(`operation must be one of ${MODIFY_OPS.join(", ")}`);
+    const operation = a.operation || "modify"; if (operation === "host") fail("Revit cannot give an element another host: send it again with revit_create, the same bimja_id and the new host"); if (!MODIFY_OPS.includes(operation)) fail(`operation must be one of ${MODIFY_OPS.join(", ")}`);
     const targets = (Array.isArray(a.targets) ? a.targets : [a.target]).filter((x) => x != null).map((x) => target(x));
     if (!targets.length) fail("target (or targets) is required");
     const op = { op: "modify", operation, targets };
     if (a.by != null) op.by = p3(a.by, "by"); if (a.axis_at != null) op.axis_at = p3(a.axis_at, "axis_at"); if (a.angle_deg != null) op.angle_deg = num(a.angle_deg, "angle_deg", { min: -360, max: 360 });
     if (a.plane != null) op.plane = { origin: p3(a.plane.origin, "plane.origin"), normal: p3(a.plane.normal, "plane.normal") };
     if (a.count != null) op.count = num(a.count, "count", { min: 2, max: 200 }); if (a.with != null) op.with = target(a.with, "with");
-    if (a.type != null) op.type = txt(a.type, "type"); if (a.level != null) Object.assign(op, levelRef(bus, a.level)); if (a.host != null) op.host = target(a.host, "host");
+    if (a.type != null) op.type = txt(a.type, "type"); if (a.level != null) Object.assign(op, levelRef(bus, a.level));
     if (a.start != null) op.start = p3(a.start, "start"); if (a.end != null) op.end = p3(a.end, "end"); if (a.at != null) op.at = p3(a.at, "at");
-    const req = { move: ["by"], copy: ["by"], rotate: ["angle_deg"], mirror: ["plane"], array: ["count", "by"], join: ["with"], cut: ["with"], host: ["host"] }[operation] || [];
+    const req = { move: ["by"], copy: ["by"], rotate: ["angle_deg"], mirror: ["plane"], array: ["count", "by"], join: ["with"], cut: ["with"] }[operation] || [];
     for (const k of req) if (op[k] == null) fail(`${operation} needs ${k}`);
     if (operation === "modify" && !["type", "level", "start", "end", "at"].some((k) => op[k] != null)) fail("modify needs at least one of type, level, start, end, at (use revit_param for parameters)");
     return queue(bus, [op]);

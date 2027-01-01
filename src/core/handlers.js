@@ -55,6 +55,7 @@ export function installCore(bus) {
     m().emit(); return { steps: results.length, results };
   });
 
+  (bus.prepare ||= {}).commands = () => import("../commands/examples.js"); // the examples load when the list is first asked for
   bus.register("commands", () => REGISTRY.map(({ name, domain, status, ui_path, headless_only, args, example, refusals, help }) => ({ name, domain, status, help, args, example, refusals, ui_path: ui_path || null, headless_only: headless_only || null })), { kind: "read" });
   bus.register("describe", () => describeModel(bus), { kind: "read" });
   const ifc = (m, o) => (o.time ? import("../author/ifc-schedule.js").then(({ writeSchedule }) => exportIFC(m, { ...o, writeSchedule })) : exportIFC(m, o)); // the programme writer loads when first used

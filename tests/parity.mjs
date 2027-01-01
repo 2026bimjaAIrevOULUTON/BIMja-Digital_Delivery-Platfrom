@@ -21,3 +21,5 @@ if (!/for \(const r of REGISTRY\) window\.bimja\[r\.name\]/.test(main)) problems
 const by = (s) => REGISTRY.filter((c) => c.status === s).length;
 if (problems.length) { console.error("PARITY FAIL\n" + problems.join("\n")); process.exit(1); }
 console.log(`ok parity: ${by("live")} live (all reachable from UI and window.bimja), ${by("spec")} spec, ${by("stub")} stub, ${REGISTRY.length} registered`);
+// What each command says of itself is checked with it.
+await import("./exposure.mjs");
