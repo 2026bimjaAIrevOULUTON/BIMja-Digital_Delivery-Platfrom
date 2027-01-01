@@ -43,7 +43,7 @@ export const EXAMPLES = {
   named_model: { code: "EX-ARC", title: "Existing architecture" },
   model_visibility: { models: { "EX-ARC": false } },
   mesh: { verts: [[0, 0, 0], [4000, 0, 0], [0, 4000, 0], [0, 0, 3000]], faces: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]] },
-  survey_import: { format: "csv", data: "Easting,Northing,Level\n482150,2047320,512.4\n…" },
+  survey_import: { format: "csv", data: "Easting,Northing,Level\n482150,2047320,512.4\n482170,2047320,512.9\n482170,2047340,513.1\n482150,2047340,512.6" },
   geolocate: { lat: 27.175, lon: 78.0421, height_m: 170, timezone: 5.5, label: "Taj Mahal" },
   control_check: { csv: "CP1,500000.000,2650000.000,12.500,0,0,0" },
   sun: { date: "2026-12-21", time: "09:00" },
